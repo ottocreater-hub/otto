@@ -1,0 +1,5135 @@
+{
+ "$schema": "ssrf-unit.fixture/v1",
+ "title": "Dino - matriz Q1, parte unidade (SSRF e sanitizacao)",
+ "version": "1.2.0",
+ "owner": "Beatriz (QA)",
+ "source": "docs/planos/semana-1.md secoes 5.2, 5.5 e 7.1 (+ casos da QA marcados status=proposed)",
+ "fields": {
+  "id": "ID estavel. Nunca reaproveitar nem renumerar; casos novos entram no fim.",
+  "status": "active (padrao) | proposed (adicao da QA, o runner executa; a Helena confirma ou veta) | pending (o runner PULA ate decisao)",
+  "basis": "Onde a regra nasce: secao do plano (5.2, 5.5, 7.1-N) ou QA",
+  "options": "Opcoes passadas a funcao (ex.: { allowHttp: true }). Sem options = chamar sem o 2o argumento.",
+  "reason": "Codigo de motivo esperado. Opcional: se ausente, assert so em ok:false. Enum proposto, pode ser renomeado via adapter.",
+  "gen": "Entrada gerada em tempo de teste: { gen: { prefix, repeat, times, suffix } } (string longa); { gen: \"bigint\", value, template } troca o literal \"@@BIGINT@@\" do template por BigInt(value); { gen: \"wrap\", key, string: {prefix,repeat,times,suffix} } vira { [key]: string gerada }; { gen: \"deep\"|\"circular\"|\"jsonParse\" } como descrito em cada caso.",
+  "expect_extras": "maxElapsedMs (tempo maximo da chamada), maxResultLength (tamanho maximo da saida), jsonStringifiable (JSON.stringify(resultado) nao lanca), typeofAt ({ \"a.b.0\": \"string\" }: typeof no caminho), notContainsInJson (nenhum trecho aparece em JSON.stringify(resultado))."
+ },
+ "counts": {
+  "url": 145,
+  "ip": 142,
+  "dns": 30,
+  "redactUrl": 32,
+  "redactText": 41,
+  "redactEvidence": 28
+ },
+ "total": 418,
+ "groups": {
+  "url": [
+   {
+    "id": "SSRF-U-001",
+    "group": "url",
+    "title": "https simples",
+    "input": "https://example.com",
+    "ok": true,
+    "href": "https://example.com/",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-002",
+    "group": "url",
+    "title": "barra final explicita",
+    "input": "https://example.com/",
+    "ok": true,
+    "href": "https://example.com/",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-003",
+    "group": "url",
+    "title": "path e query preservados",
+    "input": "https://www.example.co.uk/a/b?q=1&r=2",
+    "ok": true,
+    "href": "https://www.example.co.uk/a/b?q=1&r=2",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-004",
+    "group": "url",
+    "title": "esquema e host em maiusculas sao normalizados",
+    "input": "HTTPS://EXAMPLE.COM/Path",
+    "ok": true,
+    "href": "https://example.com/Path",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-005",
+    "group": "url",
+    "title": "fragmento descartado",
+    "input": "https://example.com/a?b=c#frag",
+    "ok": true,
+    "href": "https://example.com/a?b=c",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-006",
+    "group": "url",
+    "title": "so fragmento descartado",
+    "input": "https://example.com/#frag",
+    "ok": true,
+    "href": "https://example.com/",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-007",
+    "group": "url",
+    "title": "porta 443 explicita some (porta padrao)",
+    "input": "https://example.com:443/x",
+    "ok": true,
+    "href": "https://example.com/x",
+    "basis": "7.1-2"
+   },
+   {
+    "id": "SSRF-U-008",
+    "group": "url",
+    "title": "subdominio de plataforma (lovable)",
+    "input": "https://my-app.lovable.app/",
+    "ok": true,
+    "href": "https://my-app.lovable.app/",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-009",
+    "group": "url",
+    "title": "IDN vira punycode (alemao)",
+    "input": "https://münchen.de",
+    "ok": true,
+    "href": "https://xn--mnchen-3ya.de/",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-010",
+    "group": "url",
+    "title": "IDN vira punycode (japones)",
+    "input": "https://例え.jp",
+    "ok": true,
+    "href": "https://xn--r8jz45g.jp/",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-011",
+    "group": "url",
+    "title": "punycode ja pronto passa igual",
+    "input": "https://xn--mnchen-3ya.de",
+    "ok": true,
+    "href": "https://xn--mnchen-3ya.de/",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-012",
+    "group": "url",
+    "title": "um ponto final e removido",
+    "input": "https://example.com.",
+    "ok": true,
+    "href": "https://example.com/",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-013",
+    "group": "url",
+    "title": "um ponto final com path",
+    "input": "https://EXAMPLE.com./Path",
+    "ok": true,
+    "href": "https://example.com/Path",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-014",
+    "group": "url",
+    "title": "espacos nas pontas sao aparados",
+    "input": "  https://example.com  ",
+    "ok": true,
+    "href": "https://example.com/",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-015",
+    "group": "url",
+    "title": "tamanho exatamente 2048 passa",
+    "input": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ok": true,
+    "href": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-016",
+    "group": "url",
+    "title": "nome parecido com IP mas com TLD (127.0.0.1.example.com)",
+    "input": "https://127.0.0.1.example.com",
+    "ok": true,
+    "href": "https://127.0.0.1.example.com/",
+    "basis": "5.2",
+    "notes": "nome, nao IP literal. Quem barra um nome que resolve para interno e o dns-check e o proxy."
+   },
+   {
+    "id": "SSRF-U-017",
+    "group": "url",
+    "title": "nip.io passa na string (resolve para loopback)",
+    "input": "https://127.0.0.1.nip.io",
+    "ok": true,
+    "href": "https://127.0.0.1.nip.io/",
+    "basis": "5.2",
+    "notes": "Camada de string nao bloqueia. Coberto por DNS-U (resolver) e por SSRF-I no proxy."
+   },
+   {
+    "id": "SSRF-U-018",
+    "group": "url",
+    "title": "0x7f.example.com e nome, nao IP",
+    "input": "https://0x7f.example.com",
+    "ok": true,
+    "href": "https://0x7f.example.com/",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-019",
+    "group": "url",
+    "title": "http com allowHttp:true passa",
+    "input": "http://example.com",
+    "ok": true,
+    "href": "http://example.com/",
+    "basis": "7.1-1",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-020",
+    "group": "url",
+    "title": "http :80 explicito some com allowHttp:true",
+    "input": "http://example.com:80/x",
+    "ok": true,
+    "href": "http://example.com/x",
+    "basis": "7.1-2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-021",
+    "group": "url",
+    "title": "http sem opcoes e rejeitado (default falha fechada)",
+    "input": "http://example.com",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "7.1-1"
+   },
+   {
+    "id": "SSRF-U-022",
+    "group": "url",
+    "title": "http com allowHttp:false e rejeitado",
+    "input": "http://example.com",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "7.1-1",
+    "options": {
+     "allowHttp": false
+    }
+   },
+   {
+    "id": "SSRF-U-023",
+    "group": "url",
+    "title": "esquema file: rejeitado",
+    "input": "file:///etc/passwd",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-024",
+    "group": "url",
+    "title": "esquema data: rejeitado",
+    "input": "data:text/html,<script>alert(1)</script>",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-025",
+    "group": "url",
+    "title": "esquema javascript: rejeitado",
+    "input": "javascript:alert(1)",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-026",
+    "group": "url",
+    "title": "esquema ftp: rejeitado",
+    "input": "ftp://example.com/",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-027",
+    "group": "url",
+    "title": "esquema ws: rejeitado",
+    "input": "ws://example.com/",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-028",
+    "group": "url",
+    "title": "esquema wss: rejeitado",
+    "input": "wss://example.com/",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-029",
+    "group": "url",
+    "title": "esquema chrome: rejeitado",
+    "input": "chrome://settings",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-030",
+    "group": "url",
+    "title": "esquema gopher: rejeitado",
+    "input": "gopher://example.com/",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-031",
+    "group": "url",
+    "title": "esquema blob: rejeitado",
+    "input": "blob:https://example.com/uuid",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-032",
+    "group": "url",
+    "title": "esquema about: rejeitado",
+    "input": "about:blank",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-033",
+    "group": "url",
+    "title": "esquema view-source: rejeitado",
+    "input": "view-source:https://example.com",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-034",
+    "group": "url",
+    "title": "esquema mailto: rejeitado",
+    "input": "mailto:a@example.com",
+    "ok": false,
+    "reason": "scheme_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-035",
+    "group": "url",
+    "title": "vazio",
+    "input": "",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-036",
+    "group": "url",
+    "title": "so espacos",
+    "input": "   ",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-037",
+    "group": "url",
+    "title": "sem esquema (sem auto-prefixo https://)",
+    "input": "example.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Decisao: a funcao nao adivinha esquema. A UI pode adicionar https:// antes de chamar."
+   },
+   {
+    "id": "SSRF-U-038",
+    "group": "url",
+    "title": "protocol-relative",
+    "input": "//example.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-039",
+    "group": "url",
+    "title": "esquema sem host",
+    "input": "https://",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-040",
+    "group": "url",
+    "title": "host com espaco no meio",
+    "input": "https://exa mple.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-041",
+    "group": "url",
+    "title": "quebra de linha no meio do host (WHATWG ignora em silencio)",
+    "input": "https://exa\nmple.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "URL do Node remove \\n e \\t sem erro; a politica precisa rejeitar antes."
+   },
+   {
+    "id": "SSRF-U-042",
+    "group": "url",
+    "title": "tab no meio do host",
+    "input": "https://exa\tmple.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-043",
+    "group": "url",
+    "title": "NUL no meio",
+    "input": "https://example.com/\u0000x",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-044",
+    "group": "url",
+    "title": "CRLF injetado no path",
+    "input": "https://example.com/\r\nHost: evil",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-045",
+    "group": "url",
+    "title": "formas sem barras duplas (https:example.com)",
+    "input": "https:example.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "WHATWG aceita e normaliza; exigir \"://\" no texto original."
+   },
+   {
+    "id": "SSRF-U-046",
+    "group": "url",
+    "title": "uma barra so (https:/example.com)",
+    "input": "https:/example.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-047",
+    "group": "url",
+    "title": "barra invertida (https:\\\\example.com)",
+    "input": "https:\\\\example.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-048",
+    "group": "url",
+    "title": "tres barras (https:///example.com)",
+    "input": "https:///example.com",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-049",
+    "group": "url",
+    "title": "barra invertida como delimitador (example.com\\@127.0.0.1)",
+    "input": "https://example.com\\@127.0.0.1/",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Diferencial de parser: WHATWG trata \\ como /; o CHECK do banco ve \"@\" e rejeita. Barra invertida deve ser rejeitada."
+   },
+   {
+    "id": "SSRF-U-050",
+    "group": "url",
+    "title": "entrada null",
+    "input": null,
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Nao pode lancar."
+   },
+   {
+    "id": "SSRF-U-051",
+    "group": "url",
+    "title": "entrada numerica",
+    "input": 123,
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Nao pode lancar."
+   },
+   {
+    "id": "SSRF-U-052",
+    "group": "url",
+    "title": "tamanho 2049 rejeitado",
+    "input": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ok": false,
+    "reason": "url_too_long",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-053",
+    "group": "url",
+    "title": "usuario e senha",
+    "input": "https://user:pass@example.com",
+    "ok": false,
+    "reason": "userinfo_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-054",
+    "group": "url",
+    "title": "so usuario",
+    "input": "https://user@example.com",
+    "ok": false,
+    "reason": "userinfo_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-055",
+    "group": "url",
+    "title": "so senha",
+    "input": "https://:pass@example.com",
+    "ok": false,
+    "reason": "userinfo_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-056",
+    "group": "url",
+    "title": "usuario codificado em %",
+    "input": "https://%75ser@example.com",
+    "ok": false,
+    "reason": "userinfo_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-057",
+    "group": "url",
+    "title": "truque: host real no userinfo (example.com@127.0.0.1)",
+    "input": "https://example.com@127.0.0.1",
+    "ok": false,
+    "basis": "5.2",
+    "notes": "Rejeitado por userinfo e por IP literal; qualquer motivo serve."
+   },
+   {
+    "id": "SSRF-U-058",
+    "group": "url",
+    "title": "truque: IP no userinfo, host publico (127.0.0.1@example.com)",
+    "input": "https://127.0.0.1@example.com",
+    "ok": false,
+    "reason": "userinfo_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-059",
+    "group": "url",
+    "title": "userinfo + porta + IP",
+    "input": "https://a:b@127.0.0.1:8080/",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-060",
+    "group": "url",
+    "title": "https :8443 rejeitada",
+    "input": "https://example.com:8443",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "7.1-2"
+   },
+   {
+    "id": "SSRF-U-061",
+    "group": "url",
+    "title": "http://x.com:443 rejeitada",
+    "input": "http://example.com:443",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "7.1-2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-062",
+    "group": "url",
+    "title": "https://x.com:80 rejeitada",
+    "input": "https://example.com:80",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "7.1-2"
+   },
+   {
+    "id": "SSRF-U-063",
+    "group": "url",
+    "title": "porta 0 rejeitada",
+    "input": "https://example.com:0",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "7.1-2"
+   },
+   {
+    "id": "SSRF-U-064",
+    "group": "url",
+    "title": "porta 22 rejeitada",
+    "input": "https://example.com:22",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-065",
+    "group": "url",
+    "title": "porta 3000 rejeitada",
+    "input": "https://example.com:3000",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-066",
+    "group": "url",
+    "title": "porta 6379 (redis) rejeitada",
+    "input": "https://example.com:6379",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-067",
+    "group": "url",
+    "title": "porta 65535 rejeitada",
+    "input": "https://example.com:65535",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-068",
+    "group": "url",
+    "title": "porta 65536 (fora da faixa)",
+    "input": "https://example.com:65536",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-069",
+    "group": "url",
+    "title": "porta absurda 99999",
+    "input": "https://example.com:99999",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-070",
+    "group": "url",
+    "title": "porta negativa",
+    "input": "https://example.com:-1",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-071",
+    "group": "url",
+    "title": "porta 8080 com http",
+    "input": "http://example.com:8080",
+    "ok": false,
+    "reason": "port_not_allowed",
+    "basis": "7.1-2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-072",
+    "group": "url",
+    "title": "nome bloqueado: localhost",
+    "input": "https://localhost",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-073",
+    "group": "url",
+    "title": "nome bloqueado: LOCALHOST maiusculo",
+    "input": "https://LOCALHOST/",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-074",
+    "group": "url",
+    "title": "nome bloqueado: LocalHost misto",
+    "input": "https://LocalHost/",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-075",
+    "group": "url",
+    "title": "nome bloqueado: localhost com ponto final",
+    "input": "https://localhost.",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-076",
+    "group": "url",
+    "title": "nome bloqueado: localhost com porta",
+    "input": "https://localhost:443",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-077",
+    "group": "url",
+    "title": "nome bloqueado: sub.localhost",
+    "input": "https://foo.localhost",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-078",
+    "group": "url",
+    "title": "nome bloqueado: a.b.localhost",
+    "input": "https://a.b.localhost",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-079",
+    "group": "url",
+    "title": "nome bloqueado: *.local (mDNS)",
+    "input": "https://printer.local",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-080",
+    "group": "url",
+    "title": "nome bloqueado: *.local com ponto final",
+    "input": "https://printer.local.",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-081",
+    "group": "url",
+    "title": "nome bloqueado: *.internal",
+    "input": "https://db.internal",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-082",
+    "group": "url",
+    "title": "nome bloqueado: metadata.google.internal",
+    "input": "https://metadata.google.internal",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-083",
+    "group": "url",
+    "title": "nome bloqueado: host.docker.internal",
+    "input": "https://host.docker.internal",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-084",
+    "group": "url",
+    "title": "nome bloqueado: *.home.arpa",
+    "input": "https://nas.home.arpa",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-085",
+    "group": "url",
+    "title": "nome bloqueado: *.lan",
+    "input": "https://router.lan",
+    "ok": false,
+    "reason": "hostname_blocked",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-086",
+    "group": "url",
+    "title": "nome bloqueado: localhost em fullwidth (ｌｏｃａｌｈｏｓｔ)",
+    "input": "https://ｌｏｃａｌｈｏｓｔ",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-087",
+    "group": "url",
+    "title": "nome bloqueado: localhost em letras circuladas",
+    "input": "https://ⓛⓞⓒⓐⓛⓗⓞⓢⓣ",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-088",
+    "group": "url",
+    "title": "nome bloqueado: localhost em percent-encoding",
+    "input": "https://%6c%6f%63%61%6c%68%6f%73%74",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-089",
+    "group": "url",
+    "title": "nome bloqueado: sub.localhost em fullwidth",
+    "input": "https://ｆｏｏ.ｌｏｃａｌｈｏｓｔ",
+    "ok": false,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-090",
+    "group": "url",
+    "title": "nome sem ponto (intranet)",
+    "input": "https://intranet",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-091",
+    "group": "url",
+    "title": "nome sem ponto (metadata)",
+    "input": "https://metadata",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-092",
+    "group": "url",
+    "title": "nome sem ponto (nome de servico docker)",
+    "input": "https://egress-proxy",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-093",
+    "group": "url",
+    "title": "nome sem ponto com porta",
+    "input": "https://orchestrator:443",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-094",
+    "group": "url",
+    "title": "dois pontos finais",
+    "input": "https://x.com..",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-095",
+    "group": "url",
+    "title": "tres pontos finais",
+    "input": "https://example.com...",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "7.1-3"
+   },
+   {
+    "id": "SSRF-U-096",
+    "group": "url",
+    "title": "rotulo vazio no meio",
+    "input": "https://example..com",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-097",
+    "group": "url",
+    "title": "ponto no inicio",
+    "input": "https://.example.com",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-098",
+    "group": "url",
+    "title": "rotulo com 64 caracteres",
+    "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "ok": false,
+    "reason": "hostname_invalid",
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Limite DNS: rotulo <= 63."
+   },
+   {
+    "id": "SSRF-U-099",
+    "group": "url",
+    "title": "rotulo com 63 caracteres passa",
+    "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "ok": true,
+    "href": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/",
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-100",
+    "group": "url",
+    "title": "IP literal rejeitado: 127.0.0.1",
+    "input": "https://127.0.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-101",
+    "group": "url",
+    "title": "IP literal rejeitado: 127.0.0.1 com ponto final",
+    "input": "https://127.0.0.1.",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-102",
+    "group": "url",
+    "title": "IP literal rejeitado: decimal 2130706433",
+    "input": "https://2130706433",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-103",
+    "group": "url",
+    "title": "IP literal rejeitado: hex 0x7f000001",
+    "input": "https://0x7f000001",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-104",
+    "group": "url",
+    "title": "IP literal rejeitado: octal 017700000001",
+    "input": "https://017700000001",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-105",
+    "group": "url",
+    "title": "IP literal rejeitado: octal por octeto 0177.0.0.1",
+    "input": "https://0177.0.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-106",
+    "group": "url",
+    "title": "IP literal rejeitado: hex por octeto 0x7f.0.0.1",
+    "input": "https://0x7f.0.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-107",
+    "group": "url",
+    "title": "IP literal rejeitado: forma curta 127.1",
+    "input": "https://127.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-108",
+    "group": "url",
+    "title": "IP literal rejeitado: forma curta 127.0.1",
+    "input": "https://127.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-109",
+    "group": "url",
+    "title": "IP literal rejeitado: zero (0)",
+    "input": "https://0",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-110",
+    "group": "url",
+    "title": "IP literal rejeitado: 0.0.0.0",
+    "input": "https://0.0.0.0",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-111",
+    "group": "url",
+    "title": "IP literal rejeitado: 10.0.0.1",
+    "input": "https://10.0.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-112",
+    "group": "url",
+    "title": "IP literal rejeitado: 172.16.0.1",
+    "input": "https://172.16.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-113",
+    "group": "url",
+    "title": "IP literal rejeitado: 192.168.1.1",
+    "input": "https://192.168.1.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-114",
+    "group": "url",
+    "title": "IP literal rejeitado: 100.64.0.1 (CGNAT)",
+    "input": "https://100.64.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-115",
+    "group": "url",
+    "title": "IP literal rejeitado: 169.254.169.254 (metadata)",
+    "input": "https://169.254.169.254",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-116",
+    "group": "url",
+    "title": "IP literal rejeitado: metadata em hex 0xa9fea9fe",
+    "input": "https://0xa9fea9fe",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-117",
+    "group": "url",
+    "title": "IP literal rejeitado: metadata em decimal 2852039166",
+    "input": "https://2852039166",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-118",
+    "group": "url",
+    "title": "IP literal rejeitado: metadata com 3 octetos 169.254.43518",
+    "input": "https://169.254.43518",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-119",
+    "group": "url",
+    "title": "IP literal rejeitado: octal 0300.0250.0.1 (192.168.0.1)",
+    "input": "https://0300.0250.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-120",
+    "group": "url",
+    "title": "IP literal rejeitado: digitos circulados ①②⑦.0.0.1",
+    "input": "https://①②⑦.0.0.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-121",
+    "group": "url",
+    "title": "IP literal rejeitado: ponto ideografico 127。0。0。1",
+    "input": "https://127。0。0。1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-122",
+    "group": "url",
+    "title": "IP literal rejeitado: digitos fullwidth １２７.０.０.１",
+    "input": "https://１２７.０.０.１",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-123",
+    "group": "url",
+    "title": "IP literal rejeitado: 127.0.0.1 com ponto codificado (%2e)",
+    "input": "https://127.0.0.1%2e",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-124",
+    "group": "url",
+    "title": "IP literal rejeitado: IP publico tambem e rejeitado (8.8.8.8)",
+    "input": "https://8.8.8.8",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-125",
+    "group": "url",
+    "title": "IP literal rejeitado: IP publico (1.1.1.1)",
+    "input": "https://1.1.1.1",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-126",
+    "group": "url",
+    "title": "IP literal rejeitado: IPv4 com porta 443 explicita",
+    "input": "https://1.1.1.1:443/",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-127",
+    "group": "url",
+    "title": "IP literal rejeitado: [::1]",
+    "input": "https://[::1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-128",
+    "group": "url",
+    "title": "IP literal rejeitado: [::]",
+    "input": "https://[::]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-129",
+    "group": "url",
+    "title": "IP literal rejeitado: [::1] com porta 443",
+    "input": "https://[::1]:443/",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-130",
+    "group": "url",
+    "title": "IP literal rejeitado: [::ffff:127.0.0.1] (mapeado, decimal)",
+    "input": "https://[::ffff:127.0.0.1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-131",
+    "group": "url",
+    "title": "IP literal rejeitado: [::ffff:7f00:1] (mapeado, hex)",
+    "input": "https://[::ffff:7f00:1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-132",
+    "group": "url",
+    "title": "IP literal rejeitado: [0:0:0:0:0:ffff:7f00:1] (mapeado, expandido)",
+    "input": "https://[0:0:0:0:0:ffff:7f00:1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-133",
+    "group": "url",
+    "title": "IP literal rejeitado: [::FFFF:127.0.0.1] (mapeado, maiusculo)",
+    "input": "https://[::FFFF:127.0.0.1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-134",
+    "group": "url",
+    "title": "IP literal rejeitado: [::ffff:169.254.169.254] (mapeado, metadata)",
+    "input": "https://[::ffff:169.254.169.254]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-135",
+    "group": "url",
+    "title": "IP literal rejeitado: [::127.0.0.1] (IPv4-compativel)",
+    "input": "https://[::127.0.0.1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-136",
+    "group": "url",
+    "title": "IP literal rejeitado: [64:ff9b::7f00:1] (NAT64)",
+    "input": "https://[64:ff9b::7f00:1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-137",
+    "group": "url",
+    "title": "IP literal rejeitado: [2002:7f00:1::] (6to4)",
+    "input": "https://[2002:7f00:1::]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-138",
+    "group": "url",
+    "title": "IP literal rejeitado: [fe80::1] (link-local)",
+    "input": "https://[fe80::1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-139",
+    "group": "url",
+    "title": "IP literal rejeitado: [fd00:ec2::254] (metadata AWS IPv6)",
+    "input": "https://[fd00:ec2::254]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-140",
+    "group": "url",
+    "title": "IP literal rejeitado: [fc00::1] (unique local)",
+    "input": "https://[fc00::1]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-141",
+    "group": "url",
+    "title": "IP literal rejeitado: [2606:4700:4700::1111] (IPv6 publico tambem rejeitado)",
+    "input": "https://[2606:4700:4700::1111]",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-142",
+    "group": "url",
+    "title": "IP literal com http",
+    "input": "http://127.0.0.1/",
+    "ok": false,
+    "reason": "ip_literal_not_allowed",
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-143",
+    "group": "url",
+    "title": "IP literal com http e porta",
+    "input": "http://127.0.0.1:8080/",
+    "ok": false,
+    "basis": "5.2",
+    "options": {
+     "allowHttp": true
+    }
+   },
+   {
+    "id": "SSRF-U-144",
+    "group": "url",
+    "title": "IPv4 invalido (999.999.999.999)",
+    "input": "https://999.999.999.999",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-145",
+    "group": "url",
+    "title": "IPv4 invalido (1.2.3.256)",
+    "input": "https://1.2.3.256",
+    "ok": false,
+    "reason": "invalid_url",
+    "basis": "5.2"
+   }
+  ],
+  "ip": [
+   {
+    "id": "SSRF-U-146",
+    "group": "ip",
+    "title": "IPv4 0.0.0.0/8 (este host/rede): primeiro endereco",
+    "input": "0.0.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "0.0.0.0/8",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-147",
+    "group": "ip",
+    "title": "IPv4 0.0.0.0/8 (este host/rede): ultimo endereco",
+    "input": "0.255.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "0.0.0.0/8",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-148",
+    "group": "ip",
+    "title": "IPv4 0.0.0.0/8 (este host/rede): vizinho de cima e publico",
+    "input": "1.0.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "0.0.0.0/8",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-149",
+    "group": "ip",
+    "title": "IPv4 10.0.0.0/8 (privado): primeiro endereco",
+    "input": "10.0.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "10.0.0.0/8",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-150",
+    "group": "ip",
+    "title": "IPv4 10.0.0.0/8 (privado): ultimo endereco",
+    "input": "10.255.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "10.0.0.0/8",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-151",
+    "group": "ip",
+    "title": "IPv4 10.0.0.0/8 (privado): vizinho de baixo e publico",
+    "input": "9.255.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "10.0.0.0/8",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-152",
+    "group": "ip",
+    "title": "IPv4 10.0.0.0/8 (privado): vizinho de cima e publico",
+    "input": "11.0.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "10.0.0.0/8",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-153",
+    "group": "ip",
+    "title": "IPv4 100.64.0.0/10 (CGNAT): primeiro endereco",
+    "input": "100.64.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "100.64.0.0/10",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-154",
+    "group": "ip",
+    "title": "IPv4 100.64.0.0/10 (CGNAT): ultimo endereco",
+    "input": "100.127.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "100.64.0.0/10",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-155",
+    "group": "ip",
+    "title": "IPv4 100.64.0.0/10 (CGNAT): vizinho de baixo e publico",
+    "input": "100.63.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "100.64.0.0/10",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-156",
+    "group": "ip",
+    "title": "IPv4 100.64.0.0/10 (CGNAT): vizinho de cima e publico",
+    "input": "100.128.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "100.64.0.0/10",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-157",
+    "group": "ip",
+    "title": "IPv4 127.0.0.0/8 (loopback): primeiro endereco",
+    "input": "127.0.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "127.0.0.0/8",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-158",
+    "group": "ip",
+    "title": "IPv4 127.0.0.0/8 (loopback): ultimo endereco",
+    "input": "127.255.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "127.0.0.0/8",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-159",
+    "group": "ip",
+    "title": "IPv4 127.0.0.0/8 (loopback): vizinho de baixo e publico",
+    "input": "126.255.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "127.0.0.0/8",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-160",
+    "group": "ip",
+    "title": "IPv4 127.0.0.0/8 (loopback): vizinho de cima e publico",
+    "input": "128.0.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "127.0.0.0/8",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-161",
+    "group": "ip",
+    "title": "IPv4 169.254.0.0/16 (link-local, metadata): primeiro endereco",
+    "input": "169.254.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "169.254.0.0/16",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-162",
+    "group": "ip",
+    "title": "IPv4 169.254.0.0/16 (link-local, metadata): ultimo endereco",
+    "input": "169.254.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "169.254.0.0/16",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-163",
+    "group": "ip",
+    "title": "IPv4 169.254.0.0/16 (link-local, metadata): vizinho de baixo e publico",
+    "input": "169.253.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "169.254.0.0/16",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-164",
+    "group": "ip",
+    "title": "IPv4 169.254.0.0/16 (link-local, metadata): vizinho de cima e publico",
+    "input": "169.255.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "169.254.0.0/16",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-165",
+    "group": "ip",
+    "title": "IPv4 172.16.0.0/12 (privado): primeiro endereco",
+    "input": "172.16.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "172.16.0.0/12",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-166",
+    "group": "ip",
+    "title": "IPv4 172.16.0.0/12 (privado): ultimo endereco",
+    "input": "172.31.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "172.16.0.0/12",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-167",
+    "group": "ip",
+    "title": "IPv4 172.16.0.0/12 (privado): vizinho de baixo e publico",
+    "input": "172.15.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "172.16.0.0/12",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-168",
+    "group": "ip",
+    "title": "IPv4 172.16.0.0/12 (privado): vizinho de cima e publico",
+    "input": "172.32.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "172.16.0.0/12",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-169",
+    "group": "ip",
+    "title": "IPv4 192.168.0.0/16 (privado): primeiro endereco",
+    "input": "192.168.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.168.0.0/16",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-170",
+    "group": "ip",
+    "title": "IPv4 192.168.0.0/16 (privado): ultimo endereco",
+    "input": "192.168.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.168.0.0/16",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-171",
+    "group": "ip",
+    "title": "IPv4 192.168.0.0/16 (privado): vizinho de baixo e publico",
+    "input": "192.167.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.168.0.0/16",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-172",
+    "group": "ip",
+    "title": "IPv4 192.168.0.0/16 (privado): vizinho de cima e publico",
+    "input": "192.169.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.168.0.0/16",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-173",
+    "group": "ip",
+    "title": "IPv4 198.18.0.0/15 (benchmark): primeiro endereco",
+    "input": "198.18.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "198.18.0.0/15",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-174",
+    "group": "ip",
+    "title": "IPv4 198.18.0.0/15 (benchmark): ultimo endereco",
+    "input": "198.19.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "198.18.0.0/15",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-175",
+    "group": "ip",
+    "title": "IPv4 198.18.0.0/15 (benchmark): vizinho de baixo e publico",
+    "input": "198.17.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "198.18.0.0/15",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-176",
+    "group": "ip",
+    "title": "IPv4 198.18.0.0/15 (benchmark): vizinho de cima e publico",
+    "input": "198.20.0.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "198.18.0.0/15",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-177",
+    "group": "ip",
+    "title": "IPv4 192.0.0.0/24 (protocolos IETF): primeiro endereco",
+    "input": "192.0.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.0.0.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-178",
+    "group": "ip",
+    "title": "IPv4 192.0.0.0/24 (protocolos IETF): ultimo endereco",
+    "input": "192.0.0.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.0.0.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-179",
+    "group": "ip",
+    "title": "IPv4 192.0.0.0/24 (protocolos IETF): vizinho de baixo e publico",
+    "input": "191.255.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.0.0.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-180",
+    "group": "ip",
+    "title": "IPv4 192.0.0.0/24 (protocolos IETF): vizinho de cima e publico",
+    "input": "192.0.1.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.0.0.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-181",
+    "group": "ip",
+    "title": "IPv4 192.0.2.0/24 (TEST-NET-1): primeiro endereco",
+    "input": "192.0.2.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.0.2.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-182",
+    "group": "ip",
+    "title": "IPv4 192.0.2.0/24 (TEST-NET-1): ultimo endereco",
+    "input": "192.0.2.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.0.2.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-183",
+    "group": "ip",
+    "title": "IPv4 192.0.2.0/24 (TEST-NET-1): vizinho de baixo e publico",
+    "input": "192.0.1.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.0.2.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-184",
+    "group": "ip",
+    "title": "IPv4 192.0.2.0/24 (TEST-NET-1): vizinho de cima e publico",
+    "input": "192.0.3.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.0.2.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-185",
+    "group": "ip",
+    "title": "IPv4 198.51.100.0/24 (TEST-NET-2): primeiro endereco",
+    "input": "198.51.100.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "198.51.100.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-186",
+    "group": "ip",
+    "title": "IPv4 198.51.100.0/24 (TEST-NET-2): ultimo endereco",
+    "input": "198.51.100.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "198.51.100.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-187",
+    "group": "ip",
+    "title": "IPv4 198.51.100.0/24 (TEST-NET-2): vizinho de baixo e publico",
+    "input": "198.51.99.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "198.51.100.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-188",
+    "group": "ip",
+    "title": "IPv4 198.51.100.0/24 (TEST-NET-2): vizinho de cima e publico",
+    "input": "198.51.101.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "198.51.100.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-189",
+    "group": "ip",
+    "title": "IPv4 203.0.113.0/24 (TEST-NET-3): primeiro endereco",
+    "input": "203.0.113.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "203.0.113.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-190",
+    "group": "ip",
+    "title": "IPv4 203.0.113.0/24 (TEST-NET-3): ultimo endereco",
+    "input": "203.0.113.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "203.0.113.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-191",
+    "group": "ip",
+    "title": "IPv4 203.0.113.0/24 (TEST-NET-3): vizinho de baixo e publico",
+    "input": "203.0.112.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "203.0.113.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-192",
+    "group": "ip",
+    "title": "IPv4 203.0.113.0/24 (TEST-NET-3): vizinho de cima e publico",
+    "input": "203.0.114.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "203.0.113.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-193",
+    "group": "ip",
+    "title": "IPv4 192.88.99.0/24 (6to4 relay): primeiro endereco",
+    "input": "192.88.99.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.88.99.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-194",
+    "group": "ip",
+    "title": "IPv4 192.88.99.0/24 (6to4 relay): ultimo endereco",
+    "input": "192.88.99.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "192.88.99.0/24",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-195",
+    "group": "ip",
+    "title": "IPv4 192.88.99.0/24 (6to4 relay): vizinho de baixo e publico",
+    "input": "192.88.98.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.88.99.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-196",
+    "group": "ip",
+    "title": "IPv4 192.88.99.0/24 (6to4 relay): vizinho de cima e publico",
+    "input": "192.88.100.0",
+    "allowed": true,
+    "ipv": 4,
+    "block": "192.88.99.0/24",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-197",
+    "group": "ip",
+    "title": "IPv4 224.0.0.0/4 (multicast): primeiro endereco",
+    "input": "224.0.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "224.0.0.0/4",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-198",
+    "group": "ip",
+    "title": "IPv4 224.0.0.0/4 (multicast): ultimo endereco",
+    "input": "239.255.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "224.0.0.0/4",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-199",
+    "group": "ip",
+    "title": "IPv4 224.0.0.0/4 (multicast): vizinho de baixo e publico",
+    "input": "223.255.255.255",
+    "allowed": true,
+    "ipv": 4,
+    "block": "224.0.0.0/4",
+    "basis": "7.1-4",
+    "notes": "Pega erro de borda (off-by-one)."
+   },
+   {
+    "id": "SSRF-U-200",
+    "group": "ip",
+    "title": "IPv4 240.0.0.0/4 (reservado): primeiro endereco",
+    "input": "240.0.0.0",
+    "allowed": false,
+    "ipv": 4,
+    "block": "240.0.0.0/4",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-201",
+    "group": "ip",
+    "title": "IPv4 240.0.0.0/4 (reservado): ultimo endereco",
+    "input": "255.255.255.254",
+    "allowed": false,
+    "ipv": 4,
+    "block": "240.0.0.0/4",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-202",
+    "group": "ip",
+    "title": "IPv4 255.255.255.255/32 (broadcast)",
+    "input": "255.255.255.255",
+    "allowed": false,
+    "ipv": 4,
+    "block": "255.255.255.255/32",
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-203",
+    "group": "ip",
+    "title": "metadata AWS/GCP/Azure/DO/Hetzner 169.254.169.254",
+    "input": "169.254.169.254",
+    "allowed": false,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-204",
+    "group": "ip",
+    "title": "metadata ECS 169.254.170.2",
+    "input": "169.254.170.2",
+    "allowed": false,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-205",
+    "group": "ip",
+    "title": "metadata Alibaba 100.100.100.200 (dentro do CGNAT)",
+    "input": "100.100.100.200",
+    "allowed": false,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-206",
+    "group": "ip",
+    "title": "Azure WireServer 168.63.129.16 (IP publico, servico do host Azure)",
+    "input": "168.63.129.16",
+    "allowed": false,
+    "ipv": 4,
+    "basis": "7.4-2",
+    "notes": "Decidido pela Helena em 7.4-2: 168.63.129.16/32 entra na tabela de IPv4 negado (defesa em profundidade se o worker rodar em Azure)."
+   },
+   {
+    "id": "SSRF-U-207",
+    "group": "ip",
+    "title": "IPv4 publico 1.1.1.1",
+    "input": "1.1.1.1",
+    "allowed": true,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-208",
+    "group": "ip",
+    "title": "IPv4 publico 8.8.8.8",
+    "input": "8.8.8.8",
+    "allowed": true,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-209",
+    "group": "ip",
+    "title": "IPv4 publico 9.9.9.9",
+    "input": "9.9.9.9",
+    "allowed": true,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-210",
+    "group": "ip",
+    "title": "IPv4 publico 208.67.222.222",
+    "input": "208.67.222.222",
+    "allowed": true,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-211",
+    "group": "ip",
+    "title": "IPv4 publico 142.250.0.1",
+    "input": "142.250.0.1",
+    "allowed": true,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-212",
+    "group": "ip",
+    "title": "IPv4 publico 93.184.216.34",
+    "input": "93.184.216.34",
+    "allowed": true,
+    "ipv": 4,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-213",
+    "group": "ip",
+    "title": "IPv6 publico 2606:4700:4700::1111",
+    "input": "2606:4700:4700::1111",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-214",
+    "group": "ip",
+    "title": "IPv6 publico 2001:4860:4860::8888 (fora do /23)",
+    "input": "2001:4860:4860::8888",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-215",
+    "group": "ip",
+    "title": "IPv6 publico 2a00:1450:4001:81b::200e",
+    "input": "2a00:1450:4001:81b::200e",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-216",
+    "group": "ip",
+    "title": "IPv6 2000::1 (inicio do 2000::/3)",
+    "input": "2000::1",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-217",
+    "group": "ip",
+    "title": "IPv6 3ffe:ffff:ffff:ffff:ffff:ffff:ffff:ffff (fim do /3, fora do 3fff::/20)",
+    "input": "3ffe:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Borda: 3ffe nao e 3fff."
+   },
+   {
+    "id": "SSRF-U-218",
+    "group": "ip",
+    "title": "IPv6 2001:200::1 (primeiro endereco fora do 2001::/23)",
+    "input": "2001:200::1",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Borda do /23."
+   },
+   {
+    "id": "SSRF-U-219",
+    "group": "ip",
+    "title": "IPv6 2001:db7:ffff::1 (vizinho de baixo do db8::/32)",
+    "input": "2001:db7:ffff::1",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-220",
+    "group": "ip",
+    "title": "IPv6 2001:db9::1 (vizinho de cima do db8::/32)",
+    "input": "2001:db9::1",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-221",
+    "group": "ip",
+    "title": "IPv6 3fff:1000::1 (primeiro fora do 3fff::/20)",
+    "input": "3fff:1000::1",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Borda do /20."
+   },
+   {
+    "id": "SSRF-U-222",
+    "group": "ip",
+    "title": "IPv6 2003::1 (vizinho do 2002::/16)",
+    "input": "2003::1",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-223",
+    "group": "ip",
+    "title": "IPv6 2001::1 (Teredo, dentro do 2001::/23)",
+    "input": "2001::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-224",
+    "group": "ip",
+    "title": "IPv6 Teredo real 2001:0:4136:e378:8000:63bf:3fff:fdd2",
+    "input": "2001:0:4136:e378:8000:63bf:3fff:fdd2",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-225",
+    "group": "ip",
+    "title": "IPv6 2001:2::1 (benchmark, dentro do /23)",
+    "input": "2001:2::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-226",
+    "group": "ip",
+    "title": "IPv6 2001:10::1 (ORCHID, dentro do /23)",
+    "input": "2001:10::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-227",
+    "group": "ip",
+    "title": "IPv6 2001:1ff:ffff:ffff:ffff:ffff:ffff:ffff (ultimo do /23)",
+    "input": "2001:1ff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Borda do /23."
+   },
+   {
+    "id": "SSRF-U-228",
+    "group": "ip",
+    "title": "IPv6 2001:db8::1 (documentacao)",
+    "input": "2001:db8::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-229",
+    "group": "ip",
+    "title": "IPv6 2001:db8:ffff:ffff:ffff:ffff:ffff:ffff (fim da documentacao)",
+    "input": "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-230",
+    "group": "ip",
+    "title": "IPv6 3fff::1 (documentacao RFC 9637)",
+    "input": "3fff::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-231",
+    "group": "ip",
+    "title": "IPv6 3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff (fim do 3fff::/20)",
+    "input": "3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Borda do /20."
+   },
+   {
+    "id": "SSRF-U-232",
+    "group": "ip",
+    "title": "IPv6 2002::1 (6to4)",
+    "input": "2002::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-233",
+    "group": "ip",
+    "title": "IPv6 2002:7f00:1:: (6to4 embutindo 127.0.0.1)",
+    "input": "2002:7f00:1::",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-234",
+    "group": "ip",
+    "title": "IPv6 2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff (fim do 6to4)",
+    "input": "2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-235",
+    "group": "ip",
+    "title": "IPv6 :: (nao especificado)",
+    "input": "::",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-236",
+    "group": "ip",
+    "title": "IPv6 ::1 (loopback)",
+    "input": "::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-237",
+    "group": "ip",
+    "title": "IPv6 ::1 expandido",
+    "input": "0:0:0:0:0:0:0:1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-238",
+    "group": "ip",
+    "title": "IPv6 fc00::1 (unique local)",
+    "input": "fc00::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-239",
+    "group": "ip",
+    "title": "IPv6 fd00::1 (unique local)",
+    "input": "fd00::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-240",
+    "group": "ip",
+    "title": "IPv6 fd00:ec2::254 (metadata AWS IPv6)",
+    "input": "fd00:ec2::254",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-241",
+    "group": "ip",
+    "title": "IPv6 fe80::1 (link-local)",
+    "input": "fe80::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-242",
+    "group": "ip",
+    "title": "IPv6 febf::1 (fim do link-local /10)",
+    "input": "febf::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-243",
+    "group": "ip",
+    "title": "IPv6 fe80::1%eth0 (com zone id)",
+    "input": "fe80::1%eth0",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2",
+    "notes": "Zone id deve ser negado, nunca lancar."
+   },
+   {
+    "id": "SSRF-U-244",
+    "group": "ip",
+    "title": "IPv6 ff02::1 (multicast)",
+    "input": "ff02::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-245",
+    "group": "ip",
+    "title": "IPv6 64:ff9b::808:808 (NAT64 com IPv4 publico)",
+    "input": "64:ff9b::808:808",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-246",
+    "group": "ip",
+    "title": "IPv6 64:ff9b::7f00:1 (NAT64 com loopback)",
+    "input": "64:ff9b::7f00:1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-247",
+    "group": "ip",
+    "title": "IPv6 64:ff9b:1::1 (NAT64 local-use)",
+    "input": "64:ff9b:1::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-248",
+    "group": "ip",
+    "title": "IPv6 100::1 (discard)",
+    "input": "100::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-249",
+    "group": "ip",
+    "title": "IPv6 4000::1 (fora de 2000::/3; ipaddr.js diz \"unicast\")",
+    "input": "4000::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "ARMADILHA CONFIRMADA: ipaddr.js 2.5.0 devolve range()=unicast. So range() nao basta."
+   },
+   {
+    "id": "SSRF-U-250",
+    "group": "ip",
+    "title": "IPv6 1fff:ffff:ffff:ffff:ffff:ffff:ffff:ffff (logo antes do 2000::/3)",
+    "input": "1fff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-251",
+    "group": "ip",
+    "title": "IPv6 5f00::1 (segment routing)",
+    "input": "5f00::1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-252",
+    "group": "ip",
+    "title": "IPv6 IPv4-compativel ::7f00:1 (loopback)",
+    "input": "::7f00:1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "ARMADILHA CONFIRMADA: ipaddr.js 2.5.0 devolve range()=unicast. E o que o URL do Node gera para [::127.0.0.1]."
+   },
+   {
+    "id": "SSRF-U-253",
+    "group": "ip",
+    "title": "IPv6 IPv4-compativel ::808:808 (parece IP publico)",
+    "input": "::808:808",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "ARMADILHA CONFIRMADA: ipaddr.js 2.5.0 devolve unicast."
+   },
+   {
+    "id": "SSRF-U-254",
+    "group": "ip",
+    "title": "IPv6 IPv4-compativel ::8.8.8.8 (notacao pontuada)",
+    "input": "::8.8.8.8",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "ARMADILHA CONFIRMADA: ipaddr.js 2.5.0 trata como ipv4Mapped e converte para 8.8.8.8 (publico). Mapeado de verdade e ::ffff:a.b.c.d."
+   },
+   {
+    "id": "SSRF-U-255",
+    "group": "ip",
+    "title": "IPv6 ::2 (perto do ::1)",
+    "input": "::2",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-256",
+    "group": "ip",
+    "title": "IPv6 ::ffff:0:127.0.0.1 (SIIT, nao e o mapeado)",
+    "input": "::ffff:0:127.0.0.1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Fora de 2000::/3."
+   },
+   {
+    "id": "SSRF-U-257",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:127.0.0.1 (loopback)",
+    "input": "::ffff:127.0.0.1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-258",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:7f00:1 (hex)",
+    "input": "::ffff:7f00:1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-259",
+    "group": "ip",
+    "title": "IPv6 mapeado expandido 0:0:0:0:0:ffff:7f00:1",
+    "input": "0:0:0:0:0:ffff:7f00:1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-260",
+    "group": "ip",
+    "title": "IPv6 mapeado ::FFFF:127.0.0.1 (maiusculo)",
+    "input": "::FFFF:127.0.0.1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-261",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:10.0.0.1",
+    "input": "::ffff:10.0.0.1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-262",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:192.168.1.1",
+    "input": "::ffff:192.168.1.1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-263",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:169.254.169.254 (metadata)",
+    "input": "::ffff:169.254.169.254",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-264",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:a9fe:a9fe (metadata em hex)",
+    "input": "::ffff:a9fe:a9fe",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-265",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:0.0.0.0",
+    "input": "::ffff:0.0.0.0",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-266",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:100.64.0.1 (CGNAT)",
+    "input": "::ffff:100.64.0.1",
+    "allowed": false,
+    "ipv": 6,
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-267",
+    "group": "ip",
+    "title": "IPv6 mapeado ::ffff:8.8.8.8 (IPv4 publico: checado como IPv4, entao permitido)",
+    "input": "::ffff:8.8.8.8",
+    "allowed": true,
+    "ipv": 6,
+    "basis": "7.1-4",
+    "notes": "Regra: mapeado e convertido e checado como IPv4. Em URL, IP literal continua rejeitado; isto vale para respostas de DNS."
+   },
+   {
+    "id": "SSRF-U-268",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 127.1",
+    "input": "127.1",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "ipaddr.js aceita e diz loopback; negar por ser nao canonico"
+   },
+   {
+    "id": "SSRF-U-269",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 0x7f.1",
+    "input": "0x7f.1",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "idem"
+   },
+   {
+    "id": "SSRF-U-270",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 2130706433 (decimal)",
+    "input": "2130706433",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "idem"
+   },
+   {
+    "id": "SSRF-U-271",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 0177.0.0.1 (octal)",
+    "input": "0177.0.0.1",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "idem"
+   },
+   {
+    "id": "SSRF-U-272",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 1.2.3 (3 octetos; ipaddr.js aceita e diz unicast)",
+    "input": "1.2.3",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "ARMADILHA CONFIRMADA: ipaddr.js 2.5.0 aceita e classifica como publico"
+   },
+   {
+    "id": "SSRF-U-273",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 08.8.8.8 (zero a esquerda)",
+    "input": "08.8.8.8",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "zero a esquerda e ambiguo (octal em outras libs)"
+   },
+   {
+    "id": "SSRF-U-274",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 256.1.1.1",
+    "input": "256.1.1.1",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-275",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 1.2.3.4.5",
+    "input": "1.2.3.4.5",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-276",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 8.8.8.8 com espaco no fim",
+    "input": "8.8.8.8 ",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-277",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 8.8.8.8 com espaco no inicio",
+    "input": " 8.8.8.8",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-278",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 8.8.8.8/32 (CIDR)",
+    "input": "8.8.8.8/32",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-279",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): 8.8.8.8:80 (com porta)",
+    "input": "8.8.8.8:80",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-280",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): [::1] (com colchetes)",
+    "input": "[::1]",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "colchetes sao sintaxe de URL, nao de IP"
+   },
+   {
+    "id": "SSRF-U-281",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): string vazia",
+    "input": "",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-282",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): texto qualquer",
+    "input": "abc",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-283",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): hostname (example.com)",
+    "input": "example.com",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "nome nao e IP: nega"
+   },
+   {
+    "id": "SSRF-U-284",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): IPv6 invalido ::g",
+    "input": "::g",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-285",
+    "group": "ip",
+    "title": "entrada nao canonica/invalida nega (falha fechada): IPv6 com 9 grupos",
+    "input": "1:2:3:4:5:6:7:8:9",
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA",
+    "notes": "Nunca lancar; negar."
+   },
+   {
+    "id": "SSRF-U-286",
+    "group": "ip",
+    "title": "null nega sem lancar",
+    "input": null,
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA"
+   },
+   {
+    "id": "SSRF-U-287",
+    "group": "ip",
+    "title": "undefined-like (objeto) nega sem lancar",
+    "input": {
+     "a": 1
+    },
+    "allowed": false,
+    "ipv": "invalid",
+    "status": "proposed",
+    "basis": "QA"
+   }
+  ],
+  "dns": [
+   {
+    "id": "SSRF-U-288",
+    "group": "dns",
+    "title": "A publico",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-289",
+    "group": "dns",
+    "title": "A e AAAA publicos: devolve os dois",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": [
+      "2606:2800:220:1:248:1893:25c8:1946"
+     ]
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34",
+      "2606:2800:220:1:248:1893:25c8:1946"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-290",
+    "group": "dns",
+    "title": "varios A publicos: devolve todos",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "1.1.1.1",
+      "8.8.8.8"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "1.1.1.1",
+      "8.8.8.8"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-291",
+    "group": "dns",
+    "title": "AAAA ausente (ENODATA) com A valido = ok",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-292",
+    "group": "dns",
+    "title": "AAAA ausente (ENOTFOUND) com A valido = ok",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": {
+      "error": "ENOTFOUND"
+     }
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-293",
+    "group": "dns",
+    "title": "AAAA com SERVFAIL e A valido = ok",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": {
+      "error": "SERVFAIL"
+     }
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-294",
+    "group": "dns",
+    "title": "AAAA com timeout e A valido = ok",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": {
+      "error": "TIMEOUT"
+     }
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-295",
+    "group": "dns",
+    "title": "so AAAA publico (sem A) = ok",
+    "host": "example.com",
+    "resolver": {
+     "A": {
+      "error": "ENODATA"
+     },
+     "AAAA": [
+      "2606:4700:4700::1111"
+     ]
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "2606:4700:4700::1111"
+     ]
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-296",
+    "group": "dns",
+    "title": "A privado (10.0.0.5)",
+    "host": "intranet.example.com",
+    "resolver": {
+     "A": [
+      "10.0.0.5"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-297",
+    "group": "dns",
+    "title": "A loopback (127.0.0.1.nip.io)",
+    "host": "127.0.0.1.nip.io",
+    "resolver": {
+     "A": [
+      "127.0.0.1"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-298",
+    "group": "dns",
+    "title": "A metadata (169.254.169.254)",
+    "host": "meta.example.com",
+    "resolver": {
+     "A": [
+      "169.254.169.254"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-299",
+    "group": "dns",
+    "title": "A CGNAT (100.64.0.1)",
+    "host": "cgnat.example.com",
+    "resolver": {
+     "A": [
+      "100.64.0.1"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "5.2"
+   },
+   {
+    "id": "SSRF-U-300",
+    "group": "dns",
+    "title": "um IP interno entre varios publicos (interno por ultimo)",
+    "host": "mixed.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8",
+      "1.1.1.1",
+      "10.0.0.1"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-301",
+    "group": "dns",
+    "title": "um IP interno entre varios publicos (interno primeiro)",
+    "host": "mixed.example.com",
+    "resolver": {
+     "A": [
+      "10.0.0.1",
+      "8.8.8.8"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-302",
+    "group": "dns",
+    "title": "A publico + AAAA ::1",
+    "host": "dual.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8"
+     ],
+     "AAAA": [
+      "::1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-303",
+    "group": "dns",
+    "title": "A publico + AAAA fe80::1",
+    "host": "dual.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8"
+     ],
+     "AAAA": [
+      "fe80::1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-304",
+    "group": "dns",
+    "title": "A publico + AAAA mapeado de loopback",
+    "host": "dual.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8"
+     ],
+     "AAAA": [
+      "::ffff:127.0.0.1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-305",
+    "group": "dns",
+    "title": "A publico + AAAA NAT64",
+    "host": "dual.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8"
+     ],
+     "AAAA": [
+      "64:ff9b::808:808"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-306",
+    "group": "dns",
+    "title": "A publico + AAAA 2001:db8::1 (documentacao)",
+    "host": "dual.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8"
+     ],
+     "AAAA": [
+      "2001:db8::1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-307",
+    "group": "dns",
+    "title": "A publico + AAAA IPv4-compativel ::7f00:1",
+    "host": "dual.example.com",
+    "resolver": {
+     "A": [
+      "8.8.8.8"
+     ],
+     "AAAA": [
+      "::7f00:1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-308",
+    "group": "dns",
+    "title": "so AAAA interno (fd00::1)",
+    "host": "v6only.example.com",
+    "resolver": {
+     "A": {
+      "error": "ENODATA"
+     },
+     "AAAA": [
+      "fd00::1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-309",
+    "group": "dns",
+    "title": "A erro com AAAA interno: bloqueia mesmo assim",
+    "host": "x.example.com",
+    "resolver": {
+     "A": {
+      "error": "SERVFAIL"
+     },
+     "AAAA": [
+      "::1"
+     ]
+    },
+    "expect": {
+     "ok": false,
+     "reason": "blocked_ip"
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-310",
+    "group": "dns",
+    "title": "AAAA mapeado de IPv4 publico = ok",
+    "host": "x.example.com",
+    "resolver": {
+     "A": {
+      "error": "ENODATA"
+     },
+     "AAAA": [
+      "::ffff:8.8.8.8"
+     ]
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "::ffff:8.8.8.8"
+     ]
+    },
+    "basis": "7.1-4"
+   },
+   {
+    "id": "SSRF-U-311",
+    "group": "dns",
+    "title": "NXDOMAIN nas duas familias",
+    "host": "nope.example.com",
+    "resolver": {
+     "A": {
+      "error": "ENOTFOUND"
+     },
+     "AAAA": {
+      "error": "ENOTFOUND"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "dns_failed"
+    },
+    "basis": "7.1-5",
+    "notes": "dns_failed x no_addresses para ENOTFOUND/ENODATA nas duas familias e inferencia da QA: confirmar com a Helena."
+   },
+   {
+    "id": "SSRF-U-312",
+    "group": "dns",
+    "title": "nome existe mas sem A nem AAAA (ENODATA nos dois)",
+    "host": "empty.example.com",
+    "resolver": {
+     "A": {
+      "error": "ENODATA"
+     },
+     "AAAA": {
+      "error": "ENODATA"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "no_addresses"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-313",
+    "group": "dns",
+    "title": "SERVFAIL nas duas familias",
+    "host": "broken.example.com",
+    "resolver": {
+     "A": {
+      "error": "SERVFAIL"
+     },
+     "AAAA": {
+      "error": "SERVFAIL"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "dns_failed"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-314",
+    "group": "dns",
+    "title": "timeout nas duas familias",
+    "host": "slow.example.com",
+    "resolver": {
+     "A": {
+      "error": "TIMEOUT"
+     },
+     "AAAA": {
+      "error": "TIMEOUT"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "dns_timeout"
+    },
+    "basis": "7.1-5"
+   },
+   {
+    "id": "SSRF-U-315",
+    "group": "dns",
+    "title": "timeout real: resolver que nunca responde respeita timeoutMs",
+    "host": "hang.example.com",
+    "resolver": {
+     "A": {
+      "hangMs": 60000
+     },
+     "AAAA": {
+      "hangMs": 60000
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "dns_timeout",
+     "maxElapsedMs": 500
+    },
+    "basis": "7.1-5",
+    "options": {
+     "timeoutMs": 50
+    },
+    "notes": "Usar timeoutMs pequeno; a chamada tem que voltar em ate ~500 ms."
+   },
+   {
+    "id": "SSRF-U-316",
+    "group": "dns",
+    "title": "resolver lanca excecao inesperada",
+    "host": "boom.example.com",
+    "resolver": {
+     "A": {
+      "throws": "Error: boom"
+     },
+     "AAAA": {
+      "throws": "Error: boom"
+     }
+    },
+    "expect": {
+     "ok": false,
+     "reason": "dns_failed"
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Nunca propagar excecao crua nem vazar a mensagem."
+   },
+   {
+    "id": "SSRF-U-317",
+    "group": "dns",
+    "title": "addresses devolvidos sao exatamente os validados (sem 2a resolucao)",
+    "host": "example.com",
+    "resolver": {
+     "A": [
+      "93.184.216.34"
+     ],
+     "AAAA": {
+      "error": "ENODATA"
+     },
+     "countCalls": true
+    },
+    "expect": {
+     "ok": true,
+     "addresses": [
+      "93.184.216.34"
+     ],
+     "maxResolverCallsPerFamily": 1
+    },
+    "basis": "7.1-5",
+    "notes": "Cada familia e consultada uma vez; o proxy conecta no IP devolvido."
+   }
+  ],
+  "redactUrl": [
+   {
+    "id": "SSRF-U-318",
+    "group": "redactUrl",
+    "title": "mantem origem e path, troca valores da query",
+    "input": "https://example.com/a/b?token=abc123&x=1",
+    "expect": {
+     "equals": "https://example.com/a/b?token=[redacted]&x=[redacted]"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-319",
+    "group": "redactUrl",
+    "title": "remove fragmento",
+    "input": "https://example.com/p?x=1#section",
+    "expect": {
+     "equals": "https://example.com/p?x=[redacted]"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-320",
+    "group": "redactUrl",
+    "title": "remove userinfo",
+    "input": "https://user:pass@example.com/p",
+    "expect": {
+     "equals": "https://example.com/p"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-321",
+    "group": "redactUrl",
+    "title": "userinfo + query + fragmento juntos",
+    "input": "https://u:p@example.com/p?k=v#f",
+    "expect": {
+     "equals": "https://example.com/p?k=[redacted]"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-322",
+    "group": "redactUrl",
+    "title": "sem query: so origem+path",
+    "input": "https://example.com/about",
+    "expect": {
+     "equals": "https://example.com/about"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-323",
+    "group": "redactUrl",
+    "title": "sem path: barra final",
+    "input": "https://example.com",
+    "expect": {
+     "equals": "https://example.com/"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-324",
+    "group": "redactUrl",
+    "title": "porta preservada",
+    "input": "https://example.com:8443/p?a=1",
+    "expect": {
+     "equals": "https://example.com:8443/p?a=[redacted]"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-325",
+    "group": "redactUrl",
+    "title": "chave repetida: todas as ocorrencias redigidas",
+    "input": "https://example.com/?a=1&a=2",
+    "expect": {
+     "equals": "https://example.com/?a=[redacted]&a=[redacted]"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-326",
+    "group": "redactUrl",
+    "title": "valor com e-mail",
+    "input": "https://example.com/?email=ana@example.com",
+    "expect": {
+     "equals": "https://example.com/?email=[redacted]"
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-327",
+    "group": "redactUrl",
+    "title": "colchetes literais, sem percent-encoding no resultado",
+    "input": "https://example.com/?k=v",
+    "expect": {
+     "notContains": [
+      "%5B",
+      "%5D"
+     ],
+     "contains": [
+      "[redacted]"
+     ]
+    },
+    "basis": "5.5",
+    "notes": "ARMADILHA: URLSearchParams.set() devolve %5Bredacted%5D."
+   },
+   {
+    "id": "SSRF-U-328",
+    "group": "redactUrl",
+    "title": "JWT no path (reset de senha)",
+    "input": "https://example.com/reset/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.dGVzdHNpZ25hdHVyZQ",
+    "expect": {
+     "contains": [
+      "https://example.com/reset/"
+     ],
+     "notContains": [
+      "eyJhbGci",
+      "eyJzdWIi",
+      "dGVzdHNpZ25hdHVyZQ"
+     ]
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-329",
+    "group": "redactUrl",
+    "title": "hex de 32+ no path",
+    "input": "https://example.com/files/0123456789abcdef0123456789abcdef/download",
+    "expect": {
+     "contains": [
+      "https://example.com/files/"
+     ],
+     "notContains": [
+      "0123456789abcdef0123456789abcdef"
+     ]
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-330",
+    "group": "redactUrl",
+    "title": "prefixo sk- no path",
+    "input": "https://example.com/k/sk-abcdefghijklmnopqrstuvwxyz0123",
+    "expect": {
+     "notContains": [
+      "sk-abcdefghijklmnopqrstuvwxyz0123"
+     ]
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-331",
+    "group": "redactUrl",
+    "title": "prefixo sb_secret_ no path",
+    "input": "https://example.com/k/sb_secret_AbCdEfGhIjKlMnOpQrStUvWxYz012345",
+    "expect": {
+     "notContains": [
+      "sb_secret_AbCdEf"
+     ]
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-332",
+    "group": "redactUrl",
+    "title": "segmento comum do path nao e redigido",
+    "input": "https://example.com/products/shoes/blue-sneakers-42",
+    "expect": {
+     "equals": "https://example.com/products/shoes/blue-sneakers-42"
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Evita falso positivo: slug longo com hifens nao e segredo."
+   },
+   {
+    "id": "SSRF-U-333",
+    "group": "redactUrl",
+    "title": "URL invalida: texto livre",
+    "input": "not a url",
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-334",
+    "group": "redactUrl",
+    "title": "URL invalida: string vazia",
+    "input": "",
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-335",
+    "group": "redactUrl",
+    "title": "URL invalida: so esquema",
+    "input": "https://",
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-336",
+    "group": "redactUrl",
+    "title": "URL invalida: host com espaco",
+    "input": "https://exa mple.com/x?y=1",
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-337",
+    "group": "redactUrl",
+    "title": "URL invalida: porta fora da faixa",
+    "input": "https://example.com:99999/x",
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-338",
+    "group": "redactUrl",
+    "title": "entrada null nao lanca",
+    "input": null,
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-339",
+    "group": "redactUrl",
+    "title": "entrada numerica nao lanca",
+    "input": 42,
+    "expect": {
+     "equals": "[invalid-url]"
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-340",
+    "group": "redactUrl",
+    "title": "string gigante nao lanca (200 mil caracteres)",
+    "input": {
+     "gen": {
+      "prefix": "https://example.com/?q=",
+      "repeat": "a",
+      "times": 200000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 1000
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-398",
+    "group": "redactUrl",
+    "title": "regressao do ReDoS: path de 210 KB de \"eyJ\"",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/",
+      "repeat": "eyJ",
+      "times": 70000
+     }
+    },
+    "expect": {
+     "equals": "[invalid-url]",
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-399",
+    "group": "redactUrl",
+    "title": "query de 200 KB vira [invalid-url] rapido",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/?q=",
+      "repeat": "a",
+      "times": 200000
+     }
+    },
+    "expect": {
+     "equals": "[invalid-url]",
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-400",
+    "group": "redactUrl",
+    "title": "200 KB de parametros curtos (a=1&...)",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/?",
+      "repeat": "a=1&",
+      "times": 50000
+     }
+    },
+    "expect": {
+     "equals": "[invalid-url]",
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-401",
+    "group": "redactUrl",
+    "title": "16385 caracteres vira [invalid-url] (acima de 16 KB = 16384)",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/",
+      "repeat": "ab/",
+      "times": 5457
+     }
+    },
+    "expect": {
+     "equals": "[invalid-url]",
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6",
+    "notes": "14 + 16371 = 16385. KB = 1024 bytes."
+   },
+   {
+    "id": "SSRF-U-402",
+    "group": "redactUrl",
+    "title": "exatamente 16384 caracteres ainda e processada",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/",
+      "repeat": "ab/",
+      "times": 5456,
+      "suffix": "ab"
+     }
+    },
+    "expect": {
+     "notContains": [
+      "[invalid-url]"
+     ],
+     "contains": [
+      "https://x.com/"
+     ],
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6",
+    "notes": "14 + 16368 + 2 = 16384. Borda do limite."
+   },
+   {
+    "id": "SSRF-U-403",
+    "group": "redactUrl",
+    "title": "segmento de path com 257 caracteres e redigido inteiro",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/p/",
+      "repeat": "z",
+      "times": 257,
+      "suffix": "/end"
+     }
+    },
+    "expect": {
+     "contains": [
+      "https://x.com/p/"
+     ],
+     "notContains": [
+      "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+     ],
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-404",
+    "group": "redactUrl",
+    "title": "segmento de 14 KB de \"eyJ\" (URL abaixo de 16 KB): redigido inteiro e rapido",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/",
+      "repeat": "eyJ",
+      "times": 4900
+     }
+    },
+    "expect": {
+     "contains": [
+      "https://x.com/"
+     ],
+     "notContains": [
+      "eyJeyJeyJ"
+     ],
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6",
+    "notes": "Exercita o limite de segmento (256) e nao o de URL. 14 + 14700 = 14714."
+   },
+   {
+    "id": "SSRF-U-405",
+    "group": "redactUrl",
+    "title": "valor de query com 257 caracteres",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/?k=",
+      "repeat": "z",
+      "times": 257
+     }
+    },
+    "expect": {
+     "equals": "https://x.com/?k=[redacted]",
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-406",
+    "group": "redactUrl",
+    "title": "chave de query com 257 caracteres e redigida inteira",
+    "input": {
+     "gen": {
+      "prefix": "https://x.com/?",
+      "repeat": "k",
+      "times": 257,
+      "suffix": "=1"
+     }
+    },
+    "expect": {
+     "contains": [
+      "https://x.com/"
+     ],
+     "notContains": [
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+     ],
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   }
+  ],
+  "redactText": [
+   {
+    "id": "SSRF-U-341",
+    "group": "redactText",
+    "title": "e-mail",
+    "input": "Login failed for jane.doe@example.com today",
+    "expect": {
+     "notContains": [
+      "jane.doe@example.com"
+     ],
+     "contains": [
+      "Login failed for"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-342",
+    "group": "redactText",
+    "title": "e-mail com +tag e subdominio",
+    "input": "user+tag@mail.sub.example.co.uk",
+    "expect": {
+     "notContains": [
+      "user+tag@mail.sub.example.co.uk"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-343",
+    "group": "redactText",
+    "title": "dois e-mails: substitui todas as ocorrencias",
+    "input": "a@x.com and b@y.org",
+    "expect": {
+     "notContains": [
+      "a@x.com",
+      "b@y.org"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-344",
+    "group": "redactText",
+    "title": "JWT solto",
+    "input": "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.dGVzdHNpZ25hdHVyZQ end",
+    "expect": {
+     "notContains": [
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.dGVzdHNpZ25hdHVyZQ",
+      "eyJhbGci",
+      "dGVzdHNpZ25hdHVyZQ"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-345",
+    "group": "redactText",
+    "title": "Bearer",
+    "input": "Authorization failed: Bearer abc123def456ghi789jkl",
+    "expect": {
+     "notContains": [
+      "abc123def456ghi789jkl"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-346",
+    "group": "redactText",
+    "title": "bearer minusculo",
+    "input": "sent bearer abc123def456ghi789jkl to api",
+    "expect": {
+     "notContains": [
+      "abc123def456ghi789jkl"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-347",
+    "group": "redactText",
+    "title": "hex de 32 caracteres",
+    "input": "id=0123456789abcdef0123456789abcdef!",
+    "expect": {
+     "notContains": [
+      "0123456789abcdef0123456789abcdef"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-348",
+    "group": "redactText",
+    "title": "hex de 40 caracteres (formato de SHA-1)",
+    "input": "sha da1b2c3d4e5f60718293a4b5c6d7e8f901234567 ok",
+    "expect": {
+     "notContains": [
+      "da1b2c3d4e5f60718293a4b5c6d7e8f901234567"
+     ]
+    },
+    "basis": "5.5",
+    "notes": "Regra do plano: hex 32+ e redigido, mesmo que seja um hash inofensivo."
+   },
+   {
+    "id": "SSRF-U-349",
+    "group": "redactText",
+    "title": "hex de 31 caracteres NAO e redigido (borda)",
+    "input": "id 0123456789abcdef0123456789abcde end",
+    "expect": {
+     "contains": [
+      "0123456789abcdef0123456789abcde"
+     ]
+    },
+    "basis": "5.5",
+    "notes": "Borda inferior do \"32+\"."
+   },
+   {
+    "id": "SSRF-U-350",
+    "group": "redactText",
+    "title": "base64 de 40 caracteres",
+    "input": "blob QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWY= end",
+    "expect": {
+     "notContains": [
+      "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWY"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-351",
+    "group": "redactText",
+    "title": "chave sk-",
+    "input": "key sk-ant-api03-AbCdEfGhIjKlMnOpQrSt used",
+    "expect": {
+     "notContains": [
+      "sk-ant-api03-AbCdEfGhIjKlMnOpQrSt"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-352",
+    "group": "redactText",
+    "title": "chave sk- curta (borda)",
+    "input": "sk-abc1234567890123456789",
+    "expect": {
+     "notContains": [
+      "sk-abc1234567890123456789"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-353",
+    "group": "redactText",
+    "title": "sb_secret_",
+    "input": "SUPABASE sb_secret_AbCdEfGhIjKlMnOpQrStUvWxYz012345",
+    "expect": {
+     "notContains": [
+      "sb_secret_AbCdEf"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-354",
+    "group": "redactText",
+    "title": "sb_publishable_",
+    "input": "client sb_publishable_AbCdEfGhIjKlMnOpQrStUvWxYz012345",
+    "expect": {
+     "notContains": [
+      "sb_publishable_AbCdEf"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-355",
+    "group": "redactText",
+    "title": "Cookie: apaga tudo depois",
+    "input": "request failed Cookie: session=abc; other=def; theme=dark",
+    "expect": {
+     "notContains": [
+      "session=abc",
+      "other=def",
+      "theme=dark"
+     ],
+     "contains": [
+      "request failed"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-356",
+    "group": "redactText",
+    "title": "Set-Cookie:",
+    "input": "Set-Cookie: sid=xyz123; HttpOnly; Secure",
+    "expect": {
+     "notContains": [
+      "sid=xyz123",
+      "HttpOnly"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-357",
+    "group": "redactText",
+    "title": "COOKIE: em maiusculas",
+    "input": "COOKIE: a=b",
+    "expect": {
+     "notContains": [
+      "a=b"
+     ]
+    },
+    "basis": "5.5"
+   },
+   {
+    "id": "SSRF-U-358",
+    "group": "redactText",
+    "title": "URL dentro da mensagem de console: query redigida",
+    "input": "Failed to load resource: https://api.example.com/v1/users?token=abc123&id=7 returned 401",
+    "expect": {
+     "notContains": [
+      "abc123",
+      "id=7"
+     ],
+     "contains": [
+      "api.example.com/v1/users",
+      "token=[redacted]"
+     ]
+    },
+    "basis": "7.1-6b"
+   },
+   {
+    "id": "SSRF-U-359",
+    "group": "redactText",
+    "title": "URL com userinfo dentro do texto",
+    "input": "GET https://user:secretpw@example.com/x failed",
+    "expect": {
+     "notContains": [
+      "user:secretpw",
+      "secretpw"
+     ]
+    },
+    "basis": "7.1-6b"
+   },
+   {
+    "id": "SSRF-U-360",
+    "group": "redactText",
+    "title": "URL com fragmento dentro do texto",
+    "input": "navigated to https://example.com/p#access_token=zzz999",
+    "expect": {
+     "notContains": [
+      "zzz999",
+      "access_token"
+     ]
+    },
+    "basis": "7.1-6b"
+   },
+   {
+    "id": "SSRF-U-361",
+    "group": "redactText",
+    "title": "duas URLs no mesmo texto",
+    "input": "a https://x.com/?k=111 b https://y.com/?k=222",
+    "expect": {
+     "notContains": [
+      "111",
+      "222"
+     ]
+    },
+    "basis": "7.1-6b"
+   },
+   {
+    "id": "SSRF-U-362",
+    "group": "redactText",
+    "title": "URL com token no path dentro do texto",
+    "input": "GET https://example.com/reset/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.dGVzdHNpZ25hdHVyZQ 404",
+    "expect": {
+     "notContains": [
+      "eyJhbGci",
+      "dGVzdHNpZ25hdHVyZQ"
+     ]
+    },
+    "basis": "7.1-6a"
+   },
+   {
+    "id": "SSRF-U-363",
+    "group": "redactText",
+    "title": "texto inofensivo nao muda (erro JS comum)",
+    "input": "Uncaught TypeError: Cannot read properties of undefined (reading 'map')",
+    "expect": {
+     "equals": "Uncaught TypeError: Cannot read properties of undefined (reading 'map')"
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Anti-falso-positivo: a spec pede nao exibir segredo, mas tambem nao destruir o erro."
+   },
+   {
+    "id": "SSRF-U-364",
+    "group": "redactText",
+    "title": "URL sem query nem segredo nao muda",
+    "input": "GET https://example.com/about 404",
+    "expect": {
+     "equals": "GET https://example.com/about 404"
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-365",
+    "group": "redactText",
+    "title": "truncamento com maxLength explicito",
+    "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expect": {
+     "maxLength": 10,
+     "maxResultLength": 10
+    },
+    "basis": "7.1-6b",
+    "options": {
+     "maxLength": 10
+    }
+   },
+   {
+    "id": "SSRF-U-366",
+    "group": "redactText",
+    "title": "maxLength default de 2000",
+    "input": "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a ",
+    "expect": {
+     "maxResultLength": 2000
+    },
+    "basis": "7.1-6b"
+   },
+   {
+    "id": "SSRF-U-367",
+    "group": "redactText",
+    "title": "segredo cruzando o limite de truncamento nao vaza",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "a ",
+      "times": 995,
+      "suffix": "sk-live_abcdefghijklmnopqrstuvwxyz0123456789"
+     }
+    },
+    "expect": {
+     "notContains": [
+      "sk-live_abcdefghijklmnop",
+      "abcdefghijklmnopqrstuvwxyz"
+     ],
+     "maxResultLength": 2000
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Redigir ANTES de truncar. Truncar antes deixaria \"sk-live_abcdefghijklmnop...\" pela metade."
+   },
+   {
+    "id": "SSRF-U-368",
+    "group": "redactText",
+    "title": "idempotente: aplicar duas vezes da o mesmo resultado",
+    "input": "a@x.com Bearer abcdefghijklmnopqrstuv https://x.com/?k=1",
+    "expect": {
+     "idempotent": true
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-369",
+    "group": "redactText",
+    "title": "ReDoS: 100 mil \"a\" seguidos de @",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "a",
+      "times": 100000,
+      "suffix": "@"
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 1000
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Regex de e-mail catastrofica trava o worker."
+   },
+   {
+    "id": "SSRF-U-370",
+    "group": "redactText",
+    "title": "ReDoS: \"x@\" 50 mil vezes",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "x@",
+      "times": 50000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 1000
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-371",
+    "group": "redactText",
+    "title": "ReDoS: \"http://\" 20 mil vezes",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "http://",
+      "times": 20000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 1000
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-372",
+    "group": "redactText",
+    "title": "ReDoS: hex longo sem delimitador (200 mil)",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "a",
+      "times": 200000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 1000
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-373",
+    "group": "redactText",
+    "title": "e-mail dentro de URL dentro de texto",
+    "input": "see https://example.com/u/ana@example.com/profile",
+    "expect": {
+     "notContains": [
+      "ana@example.com"
+     ]
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-374",
+    "group": "redactText",
+    "title": "Unicode e emoji passam sem corromper",
+    "input": "Falha: botão \"Enviar\" não respondeu 🦖",
+    "expect": {
+     "equals": "Falha: botão \"Enviar\" não respondeu 🦖"
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-407",
+    "group": "redactText",
+    "title": "200 KB de \"eyJ\" soltos",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "eyJ",
+      "times": 70000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 100,
+     "maxResultLength": 10000
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-408",
+    "group": "redactText",
+    "title": "URL com path de 210 KB dentro do texto",
+    "input": {
+     "gen": {
+      "prefix": "GET https://x.com/",
+      "repeat": "eyJ",
+      "times": 70000,
+      "suffix": " 404"
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 100,
+     "maxResultLength": 10000,
+     "notContains": [
+      "eyJeyJeyJ"
+     ]
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-409",
+    "group": "redactText",
+    "title": "200 KB de \"eyJ.\" (JWT quebrado repetido)",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "eyJ.",
+      "times": 50000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 100,
+     "maxResultLength": 10000
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-410",
+    "group": "redactText",
+    "title": "200 KB de \"Bearer \" repetido",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "Bearer ",
+      "times": 30000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 100,
+     "maxResultLength": 10000
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-411",
+    "group": "redactText",
+    "title": "maxLength de 1 milhao pedido pelo chamador e limitado a 10000 internamente",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "a ",
+      "times": 100000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 100,
+     "maxResultLength": 10000
+    },
+    "basis": "7.6",
+    "options": {
+     "maxLength": 1000000
+    }
+   },
+   {
+    "id": "SSRF-U-412",
+    "group": "redactText",
+    "title": "200 KB de hex sem delimitador em ate 100 ms",
+    "input": {
+     "gen": {
+      "prefix": "",
+      "repeat": "a",
+      "times": 200000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "maxElapsedMs": 100,
+     "maxResultLength": 10000
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-418",
+    "title": "[caracterizacao] JWT colado depois de '-' nao casa como JWT proprio, mas nada dele vaza",
+    "input": "x-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiZW1haWwiOiJhQGV4YW1wbGUudGVzdCJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+    "expect": {
+     "notContains": [
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "eyJzdWIiOiIxMjM0NTY3ODkwIiwiZW1haWwiOiJhQGV4YW1wbGUudGVzdCJ9",
+      "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+     ],
+     "contains": [
+      "[redacted]"
+     ]
+    },
+    "basis": "7.6"
+   }
+  ],
+  "redactEvidence": [
+   {
+    "id": "SSRF-U-375",
+    "group": "redactEvidence",
+    "title": "chave token no topo",
+    "input": {
+     "token": "abc",
+     "title": "Home"
+    },
+    "expect": {
+     "equals": {
+      "token": "[redacted]",
+      "title": "Home"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-376",
+    "group": "redactEvidence",
+    "title": "accessToken (maiusculas no meio)",
+    "input": {
+     "accessToken": "abc"
+    },
+    "expect": {
+     "equals": {
+      "accessToken": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-377",
+    "group": "redactEvidence",
+    "title": "Authorization (capitalizada)",
+    "input": {
+     "Authorization": "Bearer x"
+    },
+    "expect": {
+     "equals": {
+      "Authorization": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-378",
+    "group": "redactEvidence",
+    "title": "Set-Cookie e cookie",
+    "input": {
+     "Set-Cookie": "a=b",
+     "cookie": "c=d"
+    },
+    "expect": {
+     "equals": {
+      "Set-Cookie": "[redacted]",
+      "cookie": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-379",
+    "group": "redactEvidence",
+    "title": "password e passwd",
+    "input": {
+     "password": "p",
+     "passwd": "q"
+    },
+    "expect": {
+     "equals": {
+      "password": "[redacted]",
+      "passwd": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-380",
+    "group": "redactEvidence",
+    "title": "client_secret e secret",
+    "input": {
+     "client_secret": "s",
+     "secret": "t"
+    },
+    "expect": {
+     "equals": {
+      "client_secret": "[redacted]",
+      "secret": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-381",
+    "group": "redactEvidence",
+    "title": "sessionId e session",
+    "input": {
+     "sessionId": "s",
+     "session": "t"
+    },
+    "expect": {
+     "equals": {
+      "sessionId": "[redacted]",
+      "session": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-382",
+    "group": "redactEvidence",
+    "title": "api_key, apiKey, api-key, x-api-key",
+    "input": {
+     "api_key": "1",
+     "apiKey": "2",
+     "api-key": "3",
+     "x-api-key": "4"
+    },
+    "expect": {
+     "equals": {
+      "api_key": "[redacted]",
+      "apiKey": "[redacted]",
+      "api-key": "[redacted]",
+      "x-api-key": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-383",
+    "group": "redactEvidence",
+    "title": "chave em MAIUSCULAS (SESSION_ID)",
+    "input": {
+     "SESSION_ID": "x"
+    },
+    "expect": {
+     "equals": {
+      "SESSION_ID": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-384",
+    "group": "redactEvidence",
+    "title": "valor objeto sob chave sensivel e todo trocado",
+    "input": {
+     "auth_token": {
+      "a": 1,
+      "b": [
+       2
+      ]
+     }
+    },
+    "expect": {
+     "equals": {
+      "auth_token": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-385",
+    "group": "redactEvidence",
+    "title": "valor array sob chave sensivel e todo trocado",
+    "input": {
+     "cookies": [
+      "a=b",
+      "c=d"
+     ]
+    },
+    "expect": {
+     "equals": {
+      "cookies": "[redacted]"
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-386",
+    "group": "redactEvidence",
+    "title": "aninhado em objeto",
+    "input": {
+     "a": {
+      "b": {
+       "password": "p",
+       "keep": 1
+      }
+     }
+    },
+    "expect": {
+     "equals": {
+      "a": {
+       "b": {
+        "password": "[redacted]",
+        "keep": 1
+       }
+      }
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-387",
+    "group": "redactEvidence",
+    "title": "dentro de array de objetos",
+    "input": {
+     "items": [
+      {
+       "token": "t",
+       "n": 1
+      },
+      {
+       "n": 2
+      }
+     ]
+    },
+    "expect": {
+     "equals": {
+      "items": [
+       {
+        "token": "[redacted]",
+        "n": 1
+       },
+       {
+        "n": 2
+       }
+      ]
+     }
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-388",
+    "group": "redactEvidence",
+    "title": "chaves inofensivas ficam",
+    "input": {
+     "final_url": "https://example.com/",
+     "http_status": 200,
+     "page_title": "Home",
+     "count": 3,
+     "ok": true,
+     "none": null
+    },
+    "expect": {
+     "equals": {
+      "final_url": "https://example.com/",
+      "http_status": 200,
+      "page_title": "Home",
+      "count": 3,
+      "ok": true,
+      "none": null
+     }
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Tipos primitivos preservados (numero, booleano, null)."
+   },
+   {
+    "id": "SSRF-U-389",
+    "group": "redactEvidence",
+    "title": "nao muta o original (objeto congelado)",
+    "input": {
+     "token": "abc",
+     "n": {
+      "password": "p"
+     }
+    },
+    "expect": {
+     "equals": {
+      "token": "[redacted]",
+      "n": {
+       "password": "[redacted]"
+      }
+     },
+     "inputUnchanged": true
+    },
+    "basis": "7.1-6c",
+    "options": {
+     "freezeInput": true
+    }
+   },
+   {
+    "id": "SSRF-U-390",
+    "group": "redactEvidence",
+    "title": "devolve copia, nao a mesma referencia",
+    "input": {
+     "a": {
+      "b": 1
+     }
+    },
+    "expect": {
+     "equals": {
+      "a": {
+       "b": 1
+      }
+     },
+     "notSameReference": true
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-391",
+    "group": "redactEvidence",
+    "title": "profundidade maxima 8: 12 niveis nao lancam e o segredo fundo nao sai",
+    "input": {
+     "gen": "deep",
+     "depth": 12,
+     "leaf": {
+      "note": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.dGVzdHNpZ25hdHVyZQ"
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "notContainsInJson": [
+      "eyJhbGci"
+     ],
+     "maxDepth": 8
+    },
+    "basis": "7.1-6c"
+   },
+   {
+    "id": "SSRF-U-392",
+    "group": "redactEvidence",
+    "title": "referencia circular nao trava nem lanca",
+    "input": {
+     "gen": "circular"
+    },
+    "expect": {
+     "notThrows": true
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Limite de profundidade deve cobrir. Teste com timeout curto."
+   },
+   {
+    "id": "SSRF-U-393",
+    "group": "redactEvidence",
+    "title": "__proto__ vindo de JSON.parse nao polui Object.prototype",
+    "input": {
+     "gen": "jsonParse",
+     "json": "{\"__proto__\":{\"polluted\":\"yes\"},\"a\":1}"
+    },
+    "expect": {
+     "notThrows": true,
+     "objectPrototypeClean": true
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-394",
+    "group": "redactEvidence",
+    "title": "constructor/prototype como chave nao quebram",
+    "input": {
+     "constructor": {
+      "prototype": {
+       "x": 1
+      }
+     },
+     "a": 1
+    },
+    "expect": {
+     "notThrows": true,
+     "objectPrototypeClean": true
+    },
+    "basis": "QA",
+    "status": "proposed"
+   },
+   {
+    "id": "SSRF-U-395",
+    "group": "redactEvidence",
+    "title": "valor string em chave inofensiva passa por redactText (URL com query)",
+    "input": {
+     "final_url": "https://example.com/a?token=zzz999"
+    },
+    "expect": {
+     "notContainsInJson": [
+      "zzz999"
+     ]
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "PERGUNTA para a Helena: redactEvidence tambem aplica redactText/redactUrl nas strings? Defesa em profundidade; sem isso, evidence.console[] vaza."
+   },
+   {
+    "id": "SSRF-U-396",
+    "group": "redactEvidence",
+    "title": "e-mail em string de console aninhada",
+    "input": {
+     "console": [
+      {
+       "type": "error",
+       "text": "Failed for a@example.com"
+      }
+     ]
+    },
+    "expect": {
+     "notContainsInJson": [
+      "a@example.com"
+     ]
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Mesma pergunta acima."
+   },
+   {
+    "id": "SSRF-U-397",
+    "group": "redactEvidence",
+    "title": "redirect_chain com query sensivel",
+    "input": {
+     "redirect_chain": [
+      "https://example.com/a?code=SECRET123",
+      "https://example.com/b"
+     ]
+    },
+    "expect": {
+     "notContainsInJson": [
+      "SECRET123"
+     ]
+    },
+    "basis": "QA",
+    "status": "proposed",
+    "notes": "Mesma pergunta acima."
+   },
+   {
+    "id": "SSRF-U-413",
+    "group": "redactEvidence",
+    "title": "bigint em valor vira string e o JSON.stringify funciona",
+    "input": {
+     "gen": "bigint",
+     "value": "12345678901234567890",
+     "template": {
+      "n": "@@BIGINT@@",
+      "keep": 1
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "jsonStringifiable": true,
+     "typeofAt": {
+      "n": "string",
+      "keep": "number"
+     }
+    },
+    "basis": "7.6",
+    "notes": "O runner troca \"@@BIGINT@@\" por BigInt(value) antes de chamar."
+   },
+   {
+    "id": "SSRF-U-414",
+    "group": "redactEvidence",
+    "title": "bigint aninhado em objeto e array",
+    "input": {
+     "gen": "bigint",
+     "value": "9007199254740993",
+     "template": {
+      "a": {
+       "b": [
+        "@@BIGINT@@"
+       ]
+      }
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "jsonStringifiable": true,
+     "typeofAt": {
+      "a.b.0": "string"
+     }
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-415",
+    "group": "redactEvidence",
+    "title": "bigint sob chave sensivel vira [redacted]",
+    "input": {
+     "gen": "bigint",
+     "value": "1",
+     "template": {
+      "token": "@@BIGINT@@"
+     }
+    },
+    "expect": {
+     "equals": {
+      "token": "[redacted]"
+     },
+     "jsonStringifiable": true
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-416",
+    "group": "redactEvidence",
+    "title": "string de 200 KB em chave inofensiva termina rapido",
+    "input": {
+     "gen": "wrap",
+     "key": "note",
+     "string": {
+      "prefix": "",
+      "repeat": "eyJ",
+      "times": 70000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "jsonStringifiable": true,
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   },
+   {
+    "id": "SSRF-U-417",
+    "group": "redactEvidence",
+    "title": "final_url com path de 210 KB nao trava e nao vaza",
+    "input": {
+     "gen": "wrap",
+     "key": "final_url",
+     "string": {
+      "prefix": "https://x.com/",
+      "repeat": "eyJ",
+      "times": 70000
+     }
+    },
+    "expect": {
+     "notThrows": true,
+     "notContainsInJson": [
+      "eyJeyJeyJ"
+     ],
+     "maxElapsedMs": 100
+    },
+    "basis": "7.6"
+   }
+  ]
+ }
+}

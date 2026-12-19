@@ -1,0 +1,53 @@
+name: Bug
+description: Algo não funciona como deveria. / Something is broken.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar! Falhas de segurança vão em privado: veja SECURITY.md.
+        Thanks for reporting! Security issues go private: see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu? / What happened?
+      description: Descreva o problema. / Describe the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir / Steps to reproduce
+      placeholder: |
+        1. Abra / Open ...
+        2. Clique em / Click ...
+        3. Veja / See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que deveria acontecer? / Expected behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Onde? / Where?
+      options:
+        - Site (useotto.vercel.app)
+        - Conector do Claude / Claude connector (MCP)
+        - Rodando localmente / Local setup
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Navegador e sistema / Browser and OS
+      placeholder: Chrome 140, macOS
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Prints ou vídeo / Screenshots
+      description: Não mostre dados pessoais nem chaves. / Do not include personal data or keys.

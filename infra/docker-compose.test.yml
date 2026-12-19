@@ -1,0 +1,277 @@
+# Laboratório SSRF (só testes; plano 7.4 D-6). Subir com:
+#   pnpm --filter @dino/egress-proxy build && pnpm --filter @dino/worker build:browser
+#   node infra/lab-env.mjs && docker compose -f infra/docker-compose.test.yml up -d --build --wait
+# (`pnpm lab:up` faz tudo isso e gera infra/.env com o BROWSER_WS_PATH aleatório; use `pnpm lab:down` para remover.)
+#
+# NENHUM alvo real. As redes do laboratório são `internal`, então nada daqui sai para a internet,
+# exceto o proxy e o lab-dns pela rede `lab-egress`, e só com DINO_TEST_ONLINE=1 (o lab-dns recusa nomes de fora sem isso).
+# `EGRESS_TEST_ALLOW_CIDR` existe SOMENTE neste arquivo (nunca em docker-compose.yml).
+name: dino-lab
+
+networks:
+  sandbox: # onde o browser ficará; o `probe` faz o papel dele
+    internal: true
+    ipam: { config: [{ subnet: 172.31.70.0/24 }] }
+  control: # orchestrator (aqui o `driver`) ↔ browser; sem saída
+    internal: true
+    ipam: { config: [{ subnet: 172.31.60.0/24 }] }
+  lab-public: # fake-public; só o CIDR 172.31.80.8/29 é liberado no proxy
+    internal: true
+    ipam: { config: [{ subnet: 172.31.80.0/24 }] }
+  lab-internal: # fake-internal (rede "privada" 10.x)
+    internal: true
+    ipam: { config: [{ subnet: 10.250.0.0/24 }] }
+  lab-metadata: # fake-metadata no IP real de metadata
+    internal: true
+    ipam: { config: [{ subnet: 169.254.169.0/24 }] }
+  lab-dns: # só o proxy fala com o lab-dns
+    internal: true
+    ipam: { config: [{ subnet: 172.31.90.0/24 }] }
+  lab-egress: {} # saída real, só para o modo online
+  lab-supabase: {} # só o orchestrator: alcança o Supabase local no host (host.docker.internal:54321); no deploy é a rede `egress`
+  lab-control: # só para publicar /__hits e /__reset em 127.0.0.1 do host
+    ipam: { config: [{ subnet: 172.31.95.0/24 }] }
+
+volumes:
+  egress-events: {}
+
+x-lab: &lab
+  build: ./ssrf-lab
+  image: dino/ssrf-lab:dev
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  mem_limit: 128m
+  init: true
+
+services:
+  egress-proxy:
+    build: ./egress-proxy
+    image: dino/egress-proxy:dev
+    networks:
+      sandbox: { ipv4_address: 172.31.70.2 }
+      lab-public: { ipv4_address: 172.31.80.2 }
+      lab-internal: { ipv4_address: 10.250.0.2 }
+      lab-metadata: { ipv4_address: 169.254.169.2 }
+      lab-dns: { ipv4_address: 172.31.90.2 }
+      lab-egress: {}
+    dns: [172.31.90.53]
+    environment:
+      DINO_ENV: test
+      EGRESS_TEST_ALLOW_CIDR: 172.31.80.8/29
+      EGRESS_LISTEN_PORT: "3128"
+      EGRESS_ALLOWED_PORTS: "80,443"
+      EGRESS_MAX_CONN: "64"
+      EGRESS_CONNECT_TIMEOUT_MS: "5000"
+    volumes:
+      - egress-events:/var/egress-events
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 256m
+    cpus: 1.0
+    init: true
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "3128"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    depends_on:
+      lab-dns: { condition: service_healthy }
+
+  fake-public:
+    <<: *lab
+    networks:
+      lab-public: { ipv4_address: 172.31.80.10 }
+      lab-control: {}
+    environment: { LAB_ROLE: public }
+    ports: ["127.0.0.1:${LAB_PORT_PUBLIC:-18101}:9000"]
+    healthcheck: &lab-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/__health"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  fake-internal:
+    <<: *lab
+    networks:
+      lab-internal: { ipv4_address: 10.250.0.10 }
+      lab-control: {}
+    environment: { LAB_ROLE: internal }
+    ports: ["127.0.0.1:${LAB_PORT_INTERNAL:-18102}:9000"]
+    healthcheck: *lab-health
+
+  fake-metadata:
+    <<: *lab
+    networks:
+      lab-metadata: { ipv4_address: 169.254.169.254 }
+      lab-control: {}
+    environment: { LAB_ROLE: metadata }
+    ports: ["127.0.0.1:${LAB_PORT_METADATA:-18103}:9000"]
+    healthcheck: *lab-health
+
+  lab-dns:
+    <<: *lab
+    command: ["node", "/lab/lab-dns.mjs"]
+    networks:
+      lab-dns: { ipv4_address: 172.31.90.53 }
+      lab-egress: {}
+      lab-control: {}
+    environment:
+      DINO_TEST_ONLINE: ${DINO_TEST_ONLINE:-0}
+    ports: ["127.0.0.1:${LAB_PORT_DNS:-18104}:9000"]
+    healthcheck: *lab-health
+
+  # Faz o papel do browser: está só na rede `sandbox` e enxerga apenas o proxy.
+  probe:
+    <<: *lab
+    command: ["sleep", "infinity"]
+    networks:
+      sandbox: { ipv4_address: 172.31.70.3 }
+    environment:
+      HTTP_PROXY: http://172.31.70.2:3128
+      HTTPS_PROXY: http://172.31.70.2:3128
+
+  # Chromium de verdade (plano 5.3 / D-4): mesmo endurecimento do docker-compose.yml, IPs do laboratório.
+  browser:
+    build:
+      context: ../apps/worker
+      dockerfile: Dockerfile.browser
+      args:
+        PLAYWRIGHT_VERSION: "1.66.0"
+    image: dino/browser:dev
+    networks:
+      control: { ipv4_address: 172.31.60.2 }
+      sandbox: { ipv4_address: 172.31.70.4 }
+    environment:
+      BROWSER_BIND_HOST: 172.31.60.2
+      BROWSER_CONTROL_CIDR: 172.31.60.0/24
+      BROWSER_SERVER_PORT: "9323"
+      BROWSER_WS_PATH: ${BROWSER_WS_PATH:?defina BROWSER_WS_PATH com 32 bytes aleatórios (openssl rand -hex 32)}
+      EGRESS_PROXY_URL: http://172.31.70.2:3128
+    user: pwuser
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /home/pwuser:size=256m,uid=1001,gid=1001,mode=0700
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=../apps/worker/seccomp/chromium.json
+    pids_limit: 512
+    mem_limit: 2g
+    cpus: 1.5
+    shm_size: 1gb
+    init: true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('net').connect(9323,'172.31.60.2').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      egress-proxy: { condition: service_healthy }
+
+  # Faz o papel do orchestrator: só está na rede `control`, onde conecta no browser-server com o caminho secreto.
+  # Os testes rodam scripts de página aqui dentro (`docker compose exec driver node ...`).
+  driver:
+    image: dino/browser:dev
+    pull_policy: never
+    command: ["sleep", "infinity"]
+    networks:
+      control: { ipv4_address: 172.31.60.3 }
+    environment:
+      BROWSER_WS_URL: ws://172.31.60.2:9323/${BROWSER_WS_PATH:?defina BROWSER_WS_PATH}
+    user: pwuser
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /home/pwuser:size=64m,uid=1001,gid=1001,mode=0700
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 512m
+    init: true
+    depends_on:
+      browser: { condition: service_healthy }
+
+  # Orchestrator real (W4). Fica atrás do perfil `orchestrator` para NÃO subir junto com o resto do laboratório:
+  # ele pega qualquer scan da fila do Supabase local, inclusive de outras pessoas. Os testes da W4 sobem e derrubam
+  # o perfil, e antes conferem que não há scan pendente de terceiros (apps/worker/tests/orchestrator.integration.test.ts).
+  #   docker compose -f infra/docker-compose.test.yml --profile orchestrator up -d --build orchestrator
+  orchestrator: &orchestrator
+    profiles: [orchestrator]
+    build:
+      context: ../apps/worker
+      dockerfile: Dockerfile.orchestrator
+      args:
+        PLAYWRIGHT_VERSION: "1.66.0"
+    image: dino/orchestrator:dev
+    networks:
+      control: { ipv4_address: 172.31.60.5 }
+      lab-dns: { ipv4_address: 172.31.90.5 } # só para o DNS do laboratório (L2 resolve `*.dino-lab.test`)
+      lab-supabase: {}
+    dns: [172.31.90.53]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      DINO_ENV: test
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?rode `node infra/lab-env.mjs` (precisa do Supabase local ligado)}
+      WORKER_ID: ${LAB_WORKER_ID:-lab-orch-1}
+      WORKER_CONCURRENCY: "1"
+      BROWSER_WS_ENDPOINT: ws://172.31.60.2:9323/${BROWSER_WS_PATH:?defina BROWSER_WS_PATH}
+      ARTIFACTS_BUCKET: scan-artifacts
+      EGRESS_DENIAL_LOG_PATH: /egress-events/denials.jsonl
+      # IP "público" falso do laboratório; só vale com DINO_ENV=test (config.ts recusa em produção).
+      ORCHESTRATOR_TEST_ALLOW_IPS: 172.31.80.10
+      SCAN_POLL_INTERVAL_MS: "500"
+      SCAN_LEASE_SECONDS: "10"
+      NAV_TIMEOUT_MS: "8000"
+      SCAN_MAX_DURATION_MS: "60000"
+      LOG_LEVEL: info
+    volumes:
+      - egress-events:/egress-events:ro
+    user: node
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 512m
+    init: true
+    depends_on:
+      browser: { condition: service_healthy }
+
+  # Segundo worker, para os testes de retomada depois que o primeiro morre.
+  orchestrator-2:
+    <<: *orchestrator
+    profiles: [orchestrator-2]
+    networks:
+      control: { ipv4_address: 172.31.60.6 }
+      lab-dns: { ipv4_address: 172.31.90.6 }
+      lab-supabase: {}
+    environment:
+      DINO_ENV: test
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?rode `node infra/lab-env.mjs`}
+      WORKER_ID: lab-orch-2
+      WORKER_CONCURRENCY: "1"
+      BROWSER_WS_ENDPOINT: ws://172.31.60.2:9323/${BROWSER_WS_PATH:?defina BROWSER_WS_PATH}
+      ARTIFACTS_BUCKET: scan-artifacts
+      EGRESS_DENIAL_LOG_PATH: /egress-events/denials.jsonl
+      ORCHESTRATOR_TEST_ALLOW_IPS: 172.31.80.10
+      SCAN_POLL_INTERVAL_MS: "500"
+      SCAN_LEASE_SECONDS: "10"
+      NAV_TIMEOUT_MS: "8000"
+      SCAN_MAX_DURATION_MS: "60000"
+      LOG_LEVEL: info

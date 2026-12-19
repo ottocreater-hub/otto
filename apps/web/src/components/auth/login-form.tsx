@@ -1,0 +1,76 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useActionState } from "react";
+import { FormMessage } from "@/components/auth/form-message";
+import { PasswordInput } from "@/components/auth/password-input";
+import { useFieldErrorText } from "@/components/auth/use-field-error";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { login } from "@/lib/auth/actions";
+import { initialFormState } from "@/lib/auth/form-state";
+
+export function LoginForm({ next }: { next?: string }) {
+  const t = useTranslations("auth.login");
+  const tAuth = useTranslations("auth.fields");
+  const fieldError = useFieldErrorText();
+  const [state, formAction, isPending] = useActionState(login, initialFormState);
+  const errors = state.fieldErrors ?? {};
+
+  return (
+    <form action={formAction} className="flex flex-col gap-5">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
+      <FormMessage state={state} />
+      <FieldGroup className="gap-5">
+        <Field data-invalid={errors.email ? true : undefined}>
+          <FieldLabel htmlFor="email">{tAuth("email")}</FieldLabel>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder={tAuth("emailPlaceholder")}
+            defaultValue={state.email}
+            required
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
+          />
+          {errors.email ? (
+            <FieldError id="email-error">{fieldError(errors.email)}</FieldError>
+          ) : null}
+        </Field>
+        <Field data-invalid={errors.password ? true : undefined}>
+          <div className="flex items-center justify-between">
+            <FieldLabel htmlFor="password">{tAuth("password")}</FieldLabel>
+            <Link
+              // Os segmentos de prefetch das rotas reescritas pelo proxy dão 404; a navegação normal funciona.
+              prefetch={false}
+              href="/forgot-password"
+              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:underline"
+            >
+              {t("forgot")}
+            </Link>
+          </div>
+          <PasswordInput
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={errors.password ? "password-error" : undefined}
+          />
+          {errors.password ? (
+            <FieldError id="password-error">{fieldError(errors.password)}</FieldError>
+          ) : null}
+        </Field>
+      </FieldGroup>
+      <Button type="submit" size="xl" disabled={isPending} className="mt-2 w-full">
+        {isPending ? <Spinner data-icon="inline-start" role="presentation" /> : null}
+        {isPending ? t("pending") : t("button")}
+      </Button>
+    </form>
+  );
+}

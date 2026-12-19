@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# env: nunca versionar segredos (só os .env.example)
+.env
+.env.*
+!.env.example
+
+# builds / caches
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vercel/
+playwright-report/
+test-results/
+
+# supabase local
+supabase/.temp/
+supabase/.branches/
+
+# os
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*

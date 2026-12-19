@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_LOCALE, LOCALES, isLocale, localeFromSegment, segmentOf } from "./locales";
+import { classifyPath } from "./routing";
+
+describe("segmentos de URL", () => {
+  it("en/es/pt ↔ en/es/pt-BR, sem aceitar pt-BR no URL", () => {
+    expect(LOCALES.map(segmentOf)).toEqual(["en", "es", "pt"]);
+    expect(localeFromSegment("pt")).toBe("pt-BR");
+    expect(localeFromSegment("pt-BR")).toBeNull();
+    expect(localeFromSegment("fr")).toBeNull();
+    expect(localeFromSegment(undefined)).toBeNull();
+  });
+
+  it("isLocale aceita só valores da lista", () => {
+    expect(isLocale("pt-BR")).toBe(true);
+    expect(isLocale("pt")).toBe(false);
+    expect(isLocale(DEFAULT_LOCALE)).toBe(true);
+    expect(isLocale(5)).toBe(false);
+  });
+});
+
+describe("classifyPath", () => {
+  it.each([
+    ["/api/cards", { type: "pass" }],
+    ["/api", { type: "pass" }],
+    ["/auth/callback", { type: "pass" }],
+    ["/auth/session-expired", { type: "pass" }],
+    ["/_next/data/x.json", { type: "pass" }],
+    ["/robots.txt", { type: "pass" }],
+    ["/sitemap.xml", { type: "pass" }],
+    ["/", { type: "root" }],
+    ["/waitlist", { type: "legacy-waitlist" }],
+    ["/en", { type: "public-prefixed", locale: "en" }],
+    ["/es", { type: "public-prefixed", locale: "es" }],
+    ["/pt", { type: "public-prefixed", locale: "pt-BR" }],
+    ["/pt/waitlist", { type: "public-prefixed", locale: "pt-BR" }],
+    ["/pt/signup", { type: "cookie-route-prefixed", locale: "pt-BR", rest: "/signup" }],
+    ["/es/login", { type: "cookie-route-prefixed", locale: "es", rest: "/login" }],
+    ["/en/board", { type: "cookie-route-prefixed", locale: "en", rest: "/board" }],
+    ["/pt/connect/abc", { type: "cookie-route-prefixed", locale: "pt-BR", rest: "/connect/abc" }],
+    ["/pt/qualquer-coisa", { type: "unknown-prefixed" }],
+    ["/pt-BR", { type: "rewrite" }],
+    ["/login", { type: "rewrite" }],
+    ["/signup", { type: "rewrite" }],
+    ["/board", { type: "rewrite" }],
+    ["/connect/new", { type: "rewrite" }],
+    ["/reset-password", { type: "rewrite" }],
+    ["/nao-existe", { type: "rewrite" }],
+  ])("%s", (pathname, expected) => {
+    expect(classifyPath(pathname)).toEqual(expected);
+  });
+});

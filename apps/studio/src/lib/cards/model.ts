@@ -1,0 +1,113 @@
+/**
+ * Modelo do cartão de conteúdo no front. Os nomes são os do banco (plano da Helena): `platform`,
+ * `status`, `scheduled_date`, `source`. O texto que a pessoa vê vem sempre do i18n (`studio.*`).
+ * A data é um dia do calendário (`YYYY-MM-DD`), sem hora nem fuso: o cartão não "pula de dia".
+ */
+export const PLATFORMS = ["tiktok", "youtube", "instagram", "x", "linkedin"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+
+export const STATUSES = ["idea", "script", "recording", "editing", "published"] as const;
+export type CardStatus = (typeof STATUSES)[number];
+
+/** Limites do banco (CHECK constraints). */
+export const LIMITS = {
+  title: 200,
+  hook: 500,
+  script: 20000,
+  caption: 5000,
+  notes: 10000,
+} as const;
+
+/** Limite recomendado da legenda em cada rede (aviso, nunca bloqueia). Confirmar antes de divulgar. */
+export const CAPTION_HINT: Record<Platform, number> = {
+  tiktok: 4000,
+  youtube: 5000,
+  instagram: 2200,
+  x: 280,
+  linkedin: 3000,
+};
+
+export type ContentCard = {
+  id: string;
+  title: string;
+  platform: Platform;
+  status: CardStatus;
+  /** Dia de publicar (`YYYY-MM-DD`) ou `null` quando ainda não tem data. */
+  scheduled_date: string | null;
+  /** Dia de gravar ou produzir (`YYYY-MM-DD`) ou `null`. */
+  record_date: string | null;
+  hook: string;
+  script: string;
+  caption: string;
+  notes: string;
+  position: number;
+  source: "web" | "mcp";
+  created_at: string;
+  updated_at: string;
+};
+
+/** Campos que o navegador pode gravar (os mesmos do GRANT por coluna). */
+export type CardFields = Pick<
+  ContentCard,
+  | "title"
+  | "platform"
+  | "status"
+  | "scheduled_date"
+  | "record_date"
+  | "hook"
+  | "script"
+  | "caption"
+  | "notes"
+>;
+
+export const CARD_COLUMNS =
+  "id,title,platform,status,scheduled_date,record_date,hook,script,caption,notes,position,source,created_at,updated_at";
+
+export function isPlatform(value: unknown): value is Platform {
+  return typeof value === "string" && (PLATFORMS as readonly string[]).includes(value);
+}
+
+export function isStatus(value: unknown): value is CardStatus {
+  return typeof value === "string" && (STATUSES as readonly string[]).includes(value);
+}
+
+/** Filtro por rede: lista vazia mostra todas. */
+export function filterByPlatform(cards: readonly ContentCard[], platforms: readonly Platform[]) {
+  return platforms.length === 0 ? [...cards] : cards.filter((c) => platforms.includes(c.platform));
+}
+
+/** `?platform=tiktok,youtube` → lista válida, sem repetidos e na ordem fixa das redes. */
+export function parsePlatforms(raw: string | null | undefined): Platform[] {
+  if (!raw) return [];
+  const wanted = new Set(raw.split(","));
+  return PLATFORMS.filter((p) => wanted.has(p));
+}
+
+/** Ordem dentro da coluna: data crescente (sem data por último), depois ordem de criação. */
+export function compareInColumn(a: ContentCard, b: ContentCard): number {
+  if (a.scheduled_date !== b.scheduled_date) {
+    if (a.scheduled_date === null) return 1;
+    if (b.scheduled_date === null) return -1;
+    return a.scheduled_date < b.scheduled_date ? -1 : 1;
+  }
+  if (a.position !== b.position) return a.position - b.position;
+  return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0;
+}
+
+/** Agrupa por coluna do quadro, sempre com todas as colunas (mesmo vazias), na ordem do fluxo. */
+export function groupByStatus(cards: readonly ContentCard[]): Record<CardStatus, ContentCard[]> {
+  const columns = Object.fromEntries(STATUSES.map((s) => [s, [] as ContentCard[]])) as Record<
+    CardStatus,
+    ContentCard[]
+  >;
+  for (const card of cards) columns[card.status].push(card);
+  for (const s of STATUSES) columns[s].sort(compareInColumn);
+  return columns;
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** O id de um cartão é um UUID. Qualquer outra coisa na URL `/cards/<id>` é "não encontrado". */
+export function isCardId(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}

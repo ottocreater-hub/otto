@@ -1,0 +1,41 @@
+{
+  "name": "otto",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Otto: assistente de rotina para criadores de conteúdo (quadro, calendário, roteiros e conector do Claude).",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter studio dev",
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm --filter studio build",
+    "build:web": "pnpm --filter web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:types": "supabase gen types --lang typescript --schema public > packages/shared/src/db.types.ts.tmp && mv packages/shared/src/db.types.ts.tmp packages/shared/src/db.types.ts && prettier --write packages/shared/src/db.types.ts",
+    "env:local": "node scripts/env-local.mjs",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "mcp:build": "pnpm --filter @dino/mcp build",
+    "infra:build": "pnpm --filter @dino/egress-proxy build && pnpm --filter @dino/worker build:browser && pnpm --filter @dino/worker build:orchestrator",
+    "lab:up": "node infra/lab-env.mjs && pnpm infra:build && docker compose -f infra/docker-compose.test.yml up -d --build --wait",
+    "lab:down": "docker compose -f infra/docker-compose.test.yml down -v && node infra/lab-env.mjs --remove",
+    "lab:smoke": "DINO_TEST_COMPOSE=1 pnpm --filter @dino/egress-proxy test:smoke && DINO_TEST_COMPOSE=1 pnpm --filter @dino/worker test:smoke"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "supabase": "^3.6.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

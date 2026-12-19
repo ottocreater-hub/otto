@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@500;600&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;background:#0B0E0C;overflow:hidden}
+.root{position:relative;width:1200px;height:630px;font-family:Figtree,sans-serif;color:#F4F6F3}
+.grid{position:absolute;inset:0;background:linear-gradient(to right,#262c28 1px,transparent 1px),linear-gradient(to bottom,#262c28 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 90% at 30% 0%,black 25%,transparent 70%);opacity:.45}
+.glow{position:absolute;left:-120px;top:-260px;width:900px;height:900px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,191,98,.20),transparent);filter:blur(40px)}
+.glow2{position:absolute;right:-120px;top:60px;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,191,98,.16),transparent);filter:blur(30px)}
+.left{position:absolute;left:80px;top:150px;width:720px}
+.chip{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 18px;border:1px solid #262c28;border-radius:999px;background:rgba(19,23,20,.7);color:#9BA59E;font-size:20px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:#2FBF62}
+h1{margin-top:34px;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:66px;line-height:72px;white-space:nowrap;letter-spacing:-0.045em}
+.tile{display:inline-flex;vertical-align:-0.12em;margin:0 .08em;width:.9em;height:.9em;align-items:center;justify-content:center;border-radius:.22em;background:#131714;border:1px solid #262c28}
+.tile svg{width:.72em;height:.72em}
+.g{color:#3DD672}
+.brand{position:absolute;left:80px;bottom:64px;display:flex;align-items:center;gap:12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:34px;letter-spacing:-0.03em}
+.brand svg{width:40px;height:40px}
+.sub{position:absolute;left:220px;bottom:72px;color:#9BA59E;font-size:22px;font-weight:500}
+.mascot{position:absolute;right:24px;bottom:-8px;height:530px}
+.lede{margin-top:26px;color:#9BA59E;font-size:24px;line-height:34px;font-weight:500}.long .left{top:108px;width:600px}.long h1{white-space:normal;font-size:62px;line-height:68px}.long .lede{font-size:21px;line-height:31px}
+</style></head><body><div class="root">
+<div class="grid"></div><div class="glow"></div><div class="glow2"></div>
+<div class="left">
+<div class="chip"><span class="dot"></span><span data-t="chip">QA for apps built with AI</span></div>
+<h1><span data-t="t1">You built it with AI.</span><br><span data-t="pre">Let </span><span class="tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="40 116 432 352"><g stroke="#0F3D21" stroke-width="14" stroke-linejoin="round"><g fill="#ADECC2"><ellipse cx="256" cy="196" rx="46" ry="66"/><ellipse cx="160" cy="236" rx="40" ry="58" transform="rotate(-38 160 236)"/><ellipse cx="352" cy="236" rx="40" ry="58" transform="rotate(38 352 236)"/></g><path d="M54.48 460 A204 206 0 1 1 457.52 460 Z" fill="#52D07D"/></g><g fill="#0B0E0C"><circle cx="192" cy="352" r="32"/><circle cx="320" cy="352" r="32"/></g><g fill="#FFFFFF"><circle cx="203" cy="340" r="10"/><circle cx="331" cy="340" r="10"/></g></svg></span><span class="g">Dino</span><span data-t="post"> break it first.</span></h1><p class="lede" data-t="lede" data-html>Dino clicks around like a real user and hands you<br>the bugs, the proof, and a prompt to fix each one.</p>
+</div>
+<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="40 116 432 352"><g stroke="#0F3D21" stroke-width="14" stroke-linejoin="round"><g fill="#ADECC2"><ellipse cx="256" cy="196" rx="46" ry="66"/><ellipse cx="160" cy="236" rx="40" ry="58" transform="rotate(-38 160 236)"/><ellipse cx="352" cy="236" rx="40" ry="58" transform="rotate(38 352 236)"/></g><path d="M54.48 460 A204 206 0 1 1 457.52 460 Z" fill="#52D07D"/></g><g fill="#0B0E0C"><circle cx="192" cy="352" r="32"/><circle cx="320" cy="352" r="32"/></g><g fill="#FFFFFF"><circle cx="203" cy="340" r="10"/><circle cx="331" cy="340" r="10"/></g></svg><span>dino</span></div>
+<img class="mascot" src="../poses/dino-hero.png">
+</div><script>
+// Idioma por ?lang=pt|es (padrão en). Gera og-1200x630[-pt|-es].png. Textos de textos/i18n/landing.md.
+const T={pt:{chip:"QA para apps feitos com IA",t1:"Você criou com IA.",pre:"Deixe o ",post:" quebrar primeiro.",lede:"O Dino navega como um usuário de verdade e entrega<br>os bugs, as provas e um prompt para corrigir cada um."},
+es:{chip:"QA para apps creadas con IA",t1:"Lo creaste con IA.",pre:"Deja que ",post:" lo rompa primero.",lede:"Dino navega como un usuario real y te entrega<br>los bugs, la evidencia y un prompt para corregir cada uno."}};
+const lang=new URLSearchParams(location.search).get("lang");
+if(T[lang]){document.querySelector(".root").classList.add("long");document.documentElement.lang=lang==="pt"?"pt-BR":"es";for(const el of document.querySelectorAll("[data-t]")){const v=T[lang][el.dataset.t];if(el.hasAttribute("data-html"))el.innerHTML=v;else el.textContent=v;}}
+</script></body></html>

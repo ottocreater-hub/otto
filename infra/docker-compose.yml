@@ -1,0 +1,130 @@
+# Topologia de rede do Dino (plano 5.3): egress-proxy (W2), browser (W3) e orchestrator (W4).
+#
+#   sandbox (internal)  : browser ↔ egress-proxy
+#   control (internal)  : orchestrator ↔ browser
+#   egress              : única rede com saída para a internet; só o egress-proxy (e o orchestrator, em W4) entram
+#
+# Os IPs são fixos porque o browser não faz DNS: o proxy e o bind do browser-server são IPs literais.
+# Antes de subir: `pnpm infra:build` e defina em `infra/.env` (ignorado pelo git) ou no ambiente:
+#   BROWSER_WS_PATH=$(openssl rand -hex 32)   (o mesmo valor vai para o orchestrator; nunca versionar nem registrar em log)
+#   SUPABASE_URL e SUPABASE_SECRET_KEY        (SÓ o orchestrator recebe a secret key; browser e egress-proxy nunca)
+name: dino
+
+networks:
+  sandbox:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.70.0/24 }] }
+  control:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.60.0/24 }] }
+  egress: {}
+
+volumes:
+  # O proxy escreve; o orchestrator monta somente leitura; o browser nunca monta (plano 7.4 D-5).
+  egress-events: {}
+
+services:
+  egress-proxy:
+    build: ./egress-proxy
+    image: dino/egress-proxy:dev
+    networks:
+      sandbox: { ipv4_address: 172.30.70.2 }
+      egress: {}
+    environment:
+      DINO_ENV: ${DINO_ENV:-production}
+      EGRESS_LISTEN_PORT: "3128"
+      EGRESS_ALLOWED_PORTS: "80,443"
+      EGRESS_MAX_CONN: "64"
+      EGRESS_CONNECT_TIMEOUT_MS: "5000"
+    volumes:
+      - egress-events:/var/egress-events
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 256m
+    cpus: 1.0
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "3128"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  # Chromium isolado (plano 5.3 / D-4). Só enxerga o proxy (sandbox) e o orchestrator (control).
+  # Sem `ports:`, sem volumes (nunca monta egress-events), sem segredos no ambiente, sem --no-sandbox:
+  # o sandbox do Chromium roda como `pwuser` com o perfil seccomp do próprio Playwright (apps/worker/seccomp/README.md).
+  browser:
+    build:
+      context: ../apps/worker
+      dockerfile: Dockerfile.browser
+      args:
+        PLAYWRIGHT_VERSION: "1.66.0" # igual ao `playwright` de apps/worker/package.json (conferido em teste)
+    image: dino/browser:dev
+    networks:
+      control: { ipv4_address: 172.30.60.2 }
+      sandbox: { ipv4_address: 172.30.70.4 }
+    environment:
+      BROWSER_BIND_HOST: 172.30.60.2
+      BROWSER_CONTROL_CIDR: 172.30.60.0/24
+      BROWSER_SERVER_PORT: "9323"
+      BROWSER_WS_PATH: ${BROWSER_WS_PATH:?defina BROWSER_WS_PATH com 32 bytes aleatórios (openssl rand -hex 32)}
+      EGRESS_PROXY_URL: http://172.30.70.2:3128
+    user: pwuser
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /home/pwuser:size=256m,uid=1001,gid=1001,mode=0700
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=../apps/worker/seccomp/chromium.json
+    pids_limit: 512
+    mem_limit: 2g
+    cpus: 1.5
+    shm_size: 1gb
+    init: true
+    restart: unless-stopped
+    depends_on:
+      egress-proxy: { condition: service_healthy }
+
+  # Orchestrator (W4): único componente com a secret key (service_role). Pega scans da fila, valida o alvo (L2),
+  # comanda o browser pela rede `control` e grava o resultado. NÃO acessa o alvo: só o browser, via egress-proxy.
+  # Sai pela rede `egress` apenas para falar com o Supabase; lê o registro de negações do proxy em modo somente leitura.
+  orchestrator:
+    build:
+      context: ../apps/worker
+      dockerfile: Dockerfile.orchestrator
+      args:
+        PLAYWRIGHT_VERSION: "1.66.0"
+    image: dino/orchestrator:dev
+    networks:
+      control: { ipv4_address: 172.30.60.3 }
+      egress: {}
+    environment:
+      DINO_ENV: ${DINO_ENV:-production}
+      SUPABASE_URL: ${SUPABASE_URL:?defina SUPABASE_URL}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?defina SUPABASE_SECRET_KEY (só o orchestrator recebe)}
+      WORKER_ID: ${WORKER_ID:-orchestrator-1}
+      WORKER_CONCURRENCY: "1"
+      BROWSER_WS_ENDPOINT: ws://172.30.60.2:9323/${BROWSER_WS_PATH:?defina BROWSER_WS_PATH}
+      ARTIFACTS_BUCKET: scan-artifacts
+      EGRESS_DENIAL_LOG_PATH: /egress-events/denials.jsonl
+    volumes:
+      - egress-events:/egress-events:ro
+    user: node
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    init: true
+    restart: unless-stopped
+    depends_on:
+      browser: { condition: service_started }
+      egress-proxy: { condition: service_healthy }

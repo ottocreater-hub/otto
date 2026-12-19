@@ -1,0 +1,113 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { localeCookie } from "@/i18n/cookie";
+import { LOCALE_COOKIE, segmentOf } from "@/i18n/locales";
+import { trustedCountryHeader } from "@/i18n/country-header";
+import { negotiateLocale } from "@/i18n/negotiate";
+import { classifyPath } from "@/i18n/routing";
+import { DEFAULT_AFTER_LOGIN, isGuestOnlyPath, isProtectedPath } from "@/lib/auth/paths";
+import { redirectWithCookies, rewriteWithCookies, updateSession } from "@/lib/supabase/proxy";
+
+const NO_STORE = "private, no-store";
+/** Idioma de quem não está num URL com prefixo: cookie, país, Accept-Language, `en`. */
+function negotiate(request: NextRequest, countryHeader: string | null) {
+  return negotiateLocale({
+    cookie: request.cookies.get(LOCALE_COOKIE)?.value,
+    country: countryHeader ? request.headers.get(countryHeader) : null,
+    acceptLanguage: request.headers.get("accept-language"),
+  });
+}
+
+/**
+ * Requisição de pré-carregamento. O Next 16 REMOVE `next-router-prefetch` (e `rsc`) antes de o proxy
+ * rodar, então esse cabeçalho só aparece em outros runtimes; mesmo assim é checado. Os sinais que
+ * chegam de verdade: `purpose`/`sec-purpose` (`<link rel=prefetch>`) e `Sec-Fetch-Mode`/`Sec-Fetch-Dest`
+ * (o `fetch()` do prefetch do Next sai com mode `cors` e dest `empty`; a navegação real, com `navigate`
+ * e `document`). Esses `Sec-Fetch-*` o navegador põe sozinho e o JS da página não consegue forjar.
+ * Sem `Sec-Fetch-*` (curl, navegador antigo) vale como navegação.
+ */
+export function isPrefetch(request: NextRequest): boolean {
+  const { headers } = request;
+  const mode = headers.get("sec-fetch-mode")?.toLowerCase();
+  const dest = headers.get("sec-fetch-dest")?.toLowerCase();
+  return (
+    headers.has("next-router-prefetch") ||
+    /prefetch/i.test(headers.get("purpose") ?? "") ||
+    /prefetch/i.test(headers.get("sec-purpose") ?? "") ||
+    (mode !== undefined && mode !== "navigate") ||
+    (dest !== undefined && dest !== "document")
+  );
+}
+
+/** Respostas que dependem de cookie ou de negociação nunca vão para cache compartilhado. */
+function markPrivate(response: NextResponse, countryHeader: string | null): NextResponse {
+  response.headers.set("Cache-Control", NO_STORE);
+  const vary = ["Cookie", "Accept-Language"];
+  if (countryHeader) vary.push(countryHeader);
+  response.headers.set("Vary", vary.join(", "));
+  return response;
+}
+
+/**
+ * Proxy (antigo middleware, renomeado no Next 16): renova a sessão, escolhe o idioma e aplica
+ * os redirects de auth. A checagem de auth não fica só aqui nem só no layout: cada leitura de
+ * dados confia no RLS.
+ *
+ * Ordem: sessão → rotas sem idioma → rota com prefixo numa rota de cookie (308 sem prefixo,
+ * antes do auth) → redirects de auth sobre o caminho externo → negociação → rewrite/redirect.
+ */
+export async function proxy(request: NextRequest) {
+  const { response, isAuthenticated } = await updateSession(request);
+  const { pathname, search } = request.nextUrl;
+  const decision = classifyPath(pathname);
+
+  if (decision.type === "pass") return response;
+
+  const countryHeader = trustedCountryHeader();
+
+  if (decision.type === "cookie-route-prefixed") {
+    // `/pt/login` e `/pt/signup` (links de e-mail e da landing): grava o idioma e cai na rota sem prefixo.
+    const target = request.nextUrl.clone();
+    target.pathname = decision.rest;
+    const redirect = redirectWithCookies(target, response, 308);
+    // Prefetch (Next ou `<link rel=prefetch>`) nunca escolhe idioma: só a navegação real e o seletor gravam.
+    if (!isPrefetch(request)) redirect.cookies.set(localeCookie(decision.locale));
+    return redirect;
+  }
+
+  if (decision.type === "public-prefixed" || decision.type === "unknown-prefixed") return response;
+
+  if (decision.type === "root" || decision.type === "legacy-waitlist") {
+    // `/` escolhe um idioma por visitante (307, nunca cacheável); `/waitlist` é a URL antiga (308).
+    const target = request.nextUrl.clone();
+    const segment = segmentOf(negotiate(request, countryHeader));
+    target.pathname = decision.type === "root" ? `/${segment}` : `/${segment}/waitlist`;
+    const status = decision.type === "root" ? 307 : 308;
+    return markPrivate(redirectWithCookies(target, response, status), countryHeader);
+  }
+
+  // decision.type === "rewrite": rotas de auth e do app, e qualquer outro caminho sem prefixo.
+  if (!isAuthenticated && isProtectedPath(pathname)) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", `${pathname}${search}`);
+    return redirectWithCookies(loginUrl, response);
+  }
+
+  if (isAuthenticated && isGuestOnlyPath(pathname)) {
+    const appUrl = request.nextUrl.clone();
+    appUrl.pathname = DEFAULT_AFTER_LOGIN;
+    appUrl.search = "";
+    return redirectWithCookies(appUrl, response);
+  }
+
+  const target = request.nextUrl.clone();
+  target.pathname = `/${segmentOf(negotiate(request, countryHeader))}${pathname}`;
+  return markPrivate(rewriteWithCookies(target, response, request), countryHeader);
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
+};

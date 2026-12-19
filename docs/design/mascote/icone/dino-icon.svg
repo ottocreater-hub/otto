@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dino">
+  <defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0B0E0C"/>
+  <g clip-path="url(#tile)">
+    <g fill="#ADECC2">
+      <ellipse cx="256" cy="196" rx="46" ry="66"/>
+      <ellipse cx="160" cy="236" rx="40" ry="58" transform="rotate(-38 160 236)"/>
+      <ellipse cx="352" cy="236" rx="40" ry="58" transform="rotate(38 352 236)"/>
+    </g>
+    <ellipse cx="256" cy="428" rx="204" ry="206" fill="#52D07D"/>
+    <g fill="#0B0E0C">
+      <circle cx="192" cy="352" r="32"/>
+      <circle cx="320" cy="352" r="32"/>
+    </g>
+    <g fill="#FFFFFF">
+      <circle cx="203" cy="340" r="10"/>
+      <circle cx="331" cy="340" r="10"/>
+    </g>
+    <g fill="#FF8A7A">
+      <ellipse cx="140" cy="402" rx="30" ry="20"/>
+      <ellipse cx="372" cy="402" rx="30" ry="20"/>
+    </g>
+    <g fill="#0F3D21"><circle cx="246" cy="377" r="5"/><circle cx="266" cy="377" r="5"/></g>
+  <path d="M232 396 Q256 420 280 396" fill="none" stroke="#0B0E0C" stroke-width="11" stroke-linecap="round"/>
+  </g>
+</svg>

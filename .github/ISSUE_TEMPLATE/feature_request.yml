@@ -1,0 +1,33 @@
+name: Ideia de funcionalidade / Feature idea
+description: Proponha algo novo. Só vira PR depois do rótulo "approved". / Propose something new. PRs only after the "approved" label.
+title: "[Ideia] "
+labels: ["enhancement", "needs-approval"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Funcionalidades novas precisam ser aprovadas pelo mantenedor antes de alguém começar o código.
+        New features must be approved by the maintainer before anyone starts coding.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve? / What problem does it solve?
+      description: Conte a situação do criador de conteúdo. / Describe the creator's situation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como você imagina? / Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas / Alternatives considered
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Ajuda / Help
+      options:
+        - label: Quero fazer o PR depois da aprovação. / I want to open the PR after approval.

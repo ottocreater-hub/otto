@@ -1,0 +1,28 @@
+{
+  "name": "@dino/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Orchestrator e browser-server do Dino (Playwright isolado). Implementação nas tarefas W2-W4.",
+  "scripts": {
+    "build:browser": "esbuild src/browser-server/main.ts --bundle --platform=node --target=node22 --format=esm --external:playwright --external:playwright-core --banner:js=\"import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);\" --outfile=dist/browser-server.mjs",
+    "build:orchestrator": "esbuild src/orchestrator/main.ts --bundle --platform=node --target=node22 --format=esm --external:playwright --external:playwright-core --banner:js=\"import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);\" --outfile=dist/orchestrator.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "test:smoke": "vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@dino/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
+    "ipaddr.js": "^2.5.0",
+    "pino": "^10.4.0",
+    "playwright": "1.66.0",
+    "playwright-core": "1.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.25.12",
+    "vitest": "^5.1.2"
+  }
+}

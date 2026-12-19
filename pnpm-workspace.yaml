@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+  - infra/*
+
+# pnpm bloqueia scripts de build de dependências por padrão; liberar só com decisão explícita.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  # o script do esbuild só valida o binário opcional; o empacotamento funciona sem ele
+  esbuild: false
+  # transitivas do next-intl (i18n): o build da web passa sem os scripts; ficam negados
+  "@parcel/watcher": false
+  "@swc/core": false

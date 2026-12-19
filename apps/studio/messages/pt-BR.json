@@ -1,0 +1,1002 @@
+{
+  "app": {
+    "header": {
+      "newProject": "Novo cartão"
+    },
+    "nav": {
+      "label": "Principal",
+      "dashboard": "Painel"
+    },
+    "notFound": {
+      "title": "Não encontramos isso",
+      "description": "Talvez tenha sido apagado, ou o link está errado.",
+      "back": "Voltar ao quadro"
+    },
+    "passwordUpdated": {
+      "message": "Senha atualizada."
+    },
+    "loadError": {
+      "projects": {
+        "title": "Não conseguimos carregar seus projetos",
+        "description": "O problema foi do nosso lado. Seus projetos e análises estão seguros."
+      },
+      "project": {
+        "title": "Não conseguimos carregar este projeto",
+        "description": "O problema foi do nosso lado. Seus projetos e análises estão seguros."
+      },
+      "report": {
+        "title": "Não conseguimos carregar este relatório",
+        "description": "O problema foi do nosso lado. Seus projetos e análises estão seguros."
+      },
+      "retry": "Tentar de novo"
+    },
+    "userMenu": {
+      "account": "Menu da conta",
+      "theme": "Tema",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "language": "Idioma",
+      "logOut": "Sair",
+      "loggingOut": "Saindo…"
+    }
+  },
+  "dashboard": {
+    "title": "Painel",
+    "description": "Seus projetos e as últimas análises.",
+    "newProject": "Novo projeto",
+    "projects": "Projetos ({count})",
+    "empty": {
+      "title": "Ainda não há análises",
+      "description": "Dê uma URL ao Otto para ele farejar.",
+      "cta": "Adicione seu primeiro app",
+      "note": "Teste só apps seus ou que você tenha permissão para testar."
+    },
+    "card": {
+      "progress": "Ver progresso",
+      "report": "Ver relatório",
+      "details": "Ver detalhes"
+    },
+    "menu": {
+      "options": "Opções do projeto",
+      "open": "Abrir projeto",
+      "copyUrl": "Copiar URL",
+      "copied": "URL copiada.",
+      "error": "Não foi possível copiar a URL."
+    },
+    "running": {
+      "message": "A análise de <strong>{name}</strong> está em andamento. Começou {time}.",
+      "view": "Ver progresso"
+    }
+  },
+  "project": {
+    "breadcrumb": "Trilha de navegação",
+    "dashboard": "Painel",
+    "added": "Adicionado em {date}",
+    "viewIt": "Ver",
+    "latest": "Última análise",
+    "viewProgress": "Ver progresso",
+    "viewReport": "Ver relatório",
+    "viewDetails": "Ver detalhes",
+    "took": "levou {duration}",
+    "historyTitle": "Histórico de análises",
+    "showMore": "Mostrar mais",
+    "empty": {
+      "title": "Ainda não analisado",
+      "description": "Faça a primeira análise para ver o que o Otto encontra."
+    },
+    "httpWarning": {
+      "title": "Este endereço não é seguro (HTTP)",
+      "description": "O Otto ainda consegue testar, mas os navegadores dos seus usuários vão avisar sobre isso. Use https:// se o seu app tiver suporte."
+    },
+    "history": {
+      "started": "Início",
+      "status": "Status",
+      "result": "Resultado",
+      "duration": "Duração",
+      "openScan": "Abrir análise",
+      "couldntTest": "O Otto não conseguiu testar"
+    },
+    "notice": {
+      "dismiss": "Dispensar",
+      "viewRunning": "Ver análise em andamento"
+    }
+  },
+  "newProject": {
+    "breadcrumb": "Trilha de navegação",
+    "dashboard": "Painel",
+    "crumb": "Novo projeto",
+    "title": "Verifique um app novo",
+    "description": "O Otto abre seu app num navegador de verdade e conta o que encontra.",
+    "errors": {
+      "urlRequired": "Digite o endereço do seu app.",
+      "nameRequired": "Dê um nome ao projeto (até 100 caracteres).",
+      "rateLimitedWait": "Muitas tentativas. Aguarde {seconds} segundos e tente de novo.",
+      "rateLimited": "Muitas tentativas. Aguarde um momento e tente de novo."
+    },
+    "url": {
+      "label": "URL do app",
+      "placeholder": "https://my-app.lovable.app",
+      "hint": "O endereço público do seu app, como https://my-app.lovable.app."
+    },
+    "name": {
+      "label": "Nome do projeto",
+      "hint": "Só você vê isto."
+    },
+    "lockNote": "A URL não pode ser alterada depois. Para testar outro endereço, crie um projeto novo.",
+    "cancel": "Cancelar",
+    "starting": "Iniciando…",
+    "start": "Iniciar análise"
+  },
+  "authorization": {
+    "label": "Este app é meu ou tenho permissão explícita para testá-lo.",
+    "description": "O Otto encontra bugs, mas não garante que seu app esteja livre deles e não é uma auditoria de segurança.",
+    "error": "Confirme que você tem permissão para testar este app.",
+    "trigger": "Saiba mais",
+    "more": {
+      "title": "Antes de o Otto testar seu app",
+      "description": "O que você confirma ao marcar a caixa.",
+      "items": {
+        "permission": {
+          "lead": "Teste só o que você tem permissão para testar.",
+          "body": "Confirme que o app é seu ou que você tem permissão explícita do dono. Não teste sites de outras pessoas."
+        },
+        "visitor": {
+          "lead": "O Otto age como um visitante cuidadoso.",
+          "body": "Ele abre seu app num navegador de verdade, clica pelas páginas e usa dados falsos. Ele nunca faz pagamentos reais, não envia mensagens reais nem apaga dados, mas, se puder, use uma versão de teste do seu app."
+        },
+        "guarantee": {
+          "lead": "Não é garantia.",
+          "body": "O relatório mostra o que o Otto encontrou nas verificações que fez. Um relatório sem problemas não quer dizer que seu app não tem bugs."
+        },
+        "audit": {
+          "lead": "Não é auditoria de segurança.",
+          "body": "O Otto não faz teste de invasão (pentest) nem certifica segurança, privacidade ou acessibilidade."
+        }
+      },
+      "footer": "Ao marcar a caixa, você confirma isso para a URL deste projeto. Uma URL nova precisa de uma nova confirmação.",
+      "courtesy": "Tradução de cortesia. Em caso de diferença, vale a versão em inglês. <link>Ver em inglês</link>",
+      "englishShown": "<link>Voltar para a tradução</link>"
+    }
+  },
+  "auth": {
+    "brand": {
+      "tagline": "Sua IA planeja. O Otto organiza.",
+      "point1": "Quadro e calendário",
+      "point2": "Funciona com o Claude",
+      "point3": "TikTok, YouTube, Instagram, X e LinkedIn"
+    },
+    "fields": {
+      "email": "E-mail",
+      "emailPlaceholder": "voce@example.com",
+      "password": "Senha",
+      "passwordHint": "Pelo menos {min} caracteres.",
+      "showPassword": "Mostrar senha",
+      "hidePassword": "Ocultar senha"
+    },
+    "login": {
+      "title": "Entrar",
+      "description": "Que bom ver você de novo. Seu quadro está do jeito que você deixou.",
+      "button": "Entrar",
+      "pending": "Entrando…",
+      "forgot": "Esqueceu a senha?",
+      "footer": "Primeira vez no Otto? <link>Criar conta</link>"
+    },
+    "signup": {
+      "title": "Crie sua conta",
+      "description": "Planeje seus vídeos com o Claude e veja tudo no seu quadro e no calendário.",
+      "button": "Criar conta",
+      "pending": "Criando conta…",
+      "footer": "Já tem conta? <link>Entrar</link>"
+    },
+    "forgot": {
+      "title": "Redefina sua senha",
+      "description": "Digite seu e-mail e vamos enviar um link para você escolher uma nova senha.",
+      "button": "Enviar link de redefinição",
+      "pending": "Enviando…",
+      "back": "Voltar para o login"
+    },
+    "reset": {
+      "title": "Escolha uma nova senha",
+      "description": "Escolha uma que você ainda não usou.",
+      "newPassword": "Nova senha",
+      "confirmPassword": "Confirme a nova senha",
+      "button": "Salvar nova senha",
+      "pending": "Salvando…"
+    },
+    "checkInbox": {
+      "title": "Confira sua caixa de entrada",
+      "signupBody": "Enviamos um link de confirmação para <mail>{email}</mail>. Pode levar um minuto para chegar. Confira a pasta de spam se ele não aparecer.",
+      "forgotBody": "Se existir uma conta para <mail>{email}</mail>, enviamos um link para escolher uma nova senha. Pode levar um minuto para chegar.",
+      "backToLogin": "Voltar para o login",
+      "startOver": "E-mail errado? Começar de novo"
+    },
+    "betaClosed": {
+      "message": "O Otto está em acesso antecipado e, por enquanto, só aceita cadastros com convite. Se você recebeu um convite, use o e-mail para o qual ele foi enviado."
+    },
+    "linkExpired": {
+      "message": "Este link expirou, ou um mais novo foi pedido neste navegador. Peça um novo link."
+    },
+    "logout": {
+      "button": "Sair",
+      "pending": "Saindo…"
+    }
+  },
+  "forms": {
+    "fieldError": {
+      "email_required": "Digite seu e-mail.",
+      "email_too_long": "Esse e-mail é longo demais.",
+      "invalid_email": "Digite um e-mail válido.",
+      "password_required": "Digite sua senha.",
+      "password_too_short": "Use pelo menos {min} caracteres.",
+      "password_too_long": "Use no máximo {max} caracteres.",
+      "wrong_password": "Senha incorreta.",
+      "passwords_mismatch": "As senhas não coincidem.",
+      "invalid": "Confira este campo e tente de novo."
+    },
+    "message": {
+      "beta_closed": "O Otto está em beta fechado e, por enquanto, só aceita cadastros com convite.",
+      "rate_limited": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+      "waitlist_failed": "Não conseguimos colocar você na lista. Tente de novo.",
+      "signup_failed": "Não conseguimos criar sua conta. Tente de novo.",
+      "email_not_confirmed": "Confirme seu e-mail primeiro. Procure o link de confirmação na sua caixa de entrada.",
+      "invalid_credentials": "E-mail ou senha incorretos.",
+      "reset_email_failed": "Não conseguimos enviar o e-mail. Tente de novo daqui a pouco.",
+      "reset_link_invalid": "Este link de redefinição é inválido ou expirou. Peça um novo.",
+      "same_password": "Escolha uma senha que você ainda não usou.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
+  },
+  "waitlist": {
+    "metaTitle": "Entre na lista de espera",
+    "title": "Entre na lista de espera",
+    "description": "O Otto está em beta fechado. Deixe seu e-mail e vamos te avisar quando abrir uma vaga para você.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "voce@example.com",
+    "button": "Entrar na lista de espera",
+    "pending": "Enviando…",
+    "done": "Você está na lista. Vamos te avisar por e-mail quando abrir uma vaga para você.",
+    "note": {
+      "privacy": "Só vamos usar seu e-mail para avisar quando sua vaga estiver liberada.",
+      "landing": "O Otto está em beta fechado. Vamos te avisar por e-mail quando abrir uma vaga."
+    },
+    "error": {
+      "rate_limited": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+      "waitlist_failed": "Não conseguimos colocar você na lista. Tente de novo."
+    },
+    "invite": "Recebeu um convite? <link>Criar conta</link>",
+    "haveAccount": "Já tem conta? <link>Entrar</link>"
+  },
+  "lang": {
+    "label": "Idioma"
+  },
+  "pageTitles": {
+    "login": "Entrar",
+    "signup": "Criar conta",
+    "forgotPassword": "Redefinir senha",
+    "resetPassword": "Escolha uma nova senha",
+    "dashboard": "Quadro",
+    "newProject": "Novo projeto",
+    "project": "Projeto",
+    "scan": "Análise",
+    "board": "Quadro",
+    "calendar": "Calendário",
+    "connect": "Conectar o Claude",
+    "today": "Hoje",
+    "card": "Cartão"
+  },
+  "common": {
+    "close": "Fechar",
+    "wordmark": {
+      "home": "Página inicial do Otto",
+      "dashboard": "Quadro do Otto"
+    },
+    "initialLoad": "Carregamento da página",
+    "scanStatus": {
+      "queued": "Na fila",
+      "validating": "Verificando a URL",
+      "running": "Em andamento",
+      "analyzing": "Analisando",
+      "completed": "Concluída",
+      "failed": "Não deu para testar",
+      "cancelled": "Cancelada"
+    },
+    "scanPhrase": {
+      "queued": "Na fila. O Otto está colocando os óculos.",
+      "validating": "Verificando a URL e o que podemos testar.",
+      "running": "O Otto está farejando seu app…",
+      "analyzing": "Organizando o que encontramos. Primeiro os fatos, nunca palpites."
+    },
+    "testStatus": {
+      "passed": "Passou",
+      "failed": "Falhou",
+      "skipped": "Não rodou",
+      "inconclusive": "Não deu para verificar"
+    },
+    "severity": {
+      "critical": "Crítico",
+      "high": "Alto",
+      "medium": "Médio",
+      "low": "Baixo",
+      "info": "Info"
+    },
+    "category": {
+      "navigation": "Navegação",
+      "auth": "Cadastro e login",
+      "form": "Formulários",
+      "responsive": "Layout no celular",
+      "ux": "Usabilidade",
+      "console_network": "Erros e rede"
+    },
+    "findingStatus": {
+      "resolved": "Resolvido",
+      "ignored": "Ignorado",
+      "unconfirmed": "Não confirmado"
+    },
+    "findingSource": {
+      "rule": {
+        "label": "Observado",
+        "tooltip": "O Otto viu isso acontecer durante o teste."
+      },
+      "ai": {
+        "label": "Sugestão da IA",
+        "tooltip": "Uma IA leu as evidências e sugeriu isso. Confira antes de corrigir."
+      }
+    },
+    "confidence": {
+      "high": "Confiança alta",
+      "medium": "Confiança média",
+      "low": "Confiança baixa"
+    },
+    "viewport": {
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "mobile": "Celular"
+    },
+    "mascot": {
+      "hero": "Otto, um polvo bebê, olhando por uma lupa",
+      "empty": "Otto sentado ao lado de uma caixa vazia",
+      "scanning": "Otto farejando com uma lupa",
+      "found-bug": "Otto apontando para um bug com uma lupa",
+      "couldnt-test": "Otto segurando um cabo desconectado",
+      "no-issues": "Otto fazendo joinha"
+    }
+  },
+  "errors": {
+    "scan": {
+      "target_blocked": "O endereço que você informou aponta para um lugar que o Otto não pode testar.",
+      "invalid_target": "O endereço que você informou não é um endereço web que o Otto consegue testar.",
+      "timeout": "O tempo do Otto acabou antes de o teste terminar.",
+      "worker_lost": "O teste do Otto parou de forma inesperada antes de terminar.",
+      "internal_error": "Algo deu errado do lado do Otto durante o teste."
+    },
+    "api": {
+      "unauthenticated": "Sua sessão terminou. Entre de novo.",
+      "invalid_request": "Algo nessa solicitação não estava certo. Confira o que você digitou e tente de novo.",
+      "authorization_required": "Confirme que você tem permissão para testar este app.",
+      "invalid_url": "Isso não parece um endereço de site. Use a URL completa, como https://myapp.com.",
+      "target_blocked": "O Otto não pode testar este endereço. Endereços locais, privados e internos são bloqueados por segurança.",
+      "scan_already_active": "Você já tem uma análise em andamento. Espere até ela terminar ou cancele-a antes.",
+      "daily_scan_limit": "Você chegou ao limite de 10 análises em 24 horas. Tente de novo mais tarde.",
+      "scan_not_cancellable": "Esta análise já terminou, então não há nada para cancelar.",
+      "not_found": "Não encontramos isso. Pode ter sido apagado.",
+      "rate_limited": "Muitas tentativas. Espere um momento e tente de novo.",
+      "method_not_allowed": "Essa ação não está disponível. Tente de novo.",
+      "internal_error": "Algo deu errado do nosso lado. Tente de novo.",
+      "network_error": "Não foi possível falar com o Otto. Confira sua conexão e tente de novo."
+    }
+  },
+  "scope": {
+    "check": {
+      "pageLoads": "Carregamento da página",
+      "links": "Links para outras páginas",
+      "signupLogin": "Cadastro e login",
+      "forms": "Formulários",
+      "mobile": "Layout no celular",
+      "usability": "Usabilidade"
+    },
+    "panelTitle": "O que o Otto vai fazer",
+    "collapsibleTitle": "O que o Otto vai testar?",
+    "heading": {
+      "inScan": "Verificações desta análise",
+      "comingSoon": "Em breve",
+      "never": "O Otto nunca"
+    },
+    "inScan": {
+      "openPage": "Abrir sua página num navegador Chrome de verdade",
+      "record": "Registrar o código de status, os redirecionamentos e o tempo de carregamento",
+      "collect": "Coletar os erros do console e as requisições que falharam",
+      "screenshot": "Salvar uma captura de tela com campos de senha, e-mail e cartão mascarados"
+    },
+    "comingSoon": {
+      "links": "Seguir links para outras páginas",
+      "forms": "Cadastro, login e formulários",
+      "layouts": "Layouts no celular e no tablet"
+    },
+    "never": {
+      "payments": "Faz pagamentos nem envia mensagens reais",
+      "delete": "Apaga nem altera seus dados",
+      "login": "Entra em contas reais ou de produção"
+    },
+    "footnote": {
+      "dinobot": "O Otto se identifica como OttoBot, para você poder liberá-lo no seu firewall.",
+      "retention": "As capturas de tela são apagadas depois de 30 dias."
+    }
+  },
+  "report": {
+    "inconclusive": {
+      "dns_not_found": "O Otto não conseguiu encontrar o endereço deste site (a consulta de DNS falhou).",
+      "connection_refused": "O servidor recusou a conexão.",
+      "connection_reset": "A conexão foi encerrada antes de a página terminar de carregar.",
+      "connection_timeout": "O servidor não respondeu a tempo.",
+      "tls_error": "Não foi possível estabelecer a conexão segura (HTTPS). O certificado pode estar inválido.",
+      "navigation_timeout": "A página demorou demais para carregar, então o Otto parou de esperar.",
+      "too_many_redirects": "A página redirecionou vezes demais.",
+      "empty_response": "O servidor encerrou a conexão sem enviar uma resposta.",
+      "blocked_by_policy": "A página mandou o Otto para um endereço que ele não pode visitar (como uma rede privada), então o Otto parou por segurança.",
+      "tunnel_failed": "Não foi possível abrir a conexão segura do Otto com o site.",
+      "denial_log_incomplete": "A conexão segura do Otto com o site foi recusada, mas o registro de recusas estava incompleto, então não foi possível confirmar o motivo.",
+      "page_crashed": "A página travou durante o carregamento.",
+      "request_limit": "A página fez mais requisições do que o Otto permite em um teste.",
+      "navigation_failed": "Não foi possível carregar a página."
+    }
+  },
+  "metadata": {
+    "title": "Otto · Sua IA planeja, o Otto organiza",
+    "description": "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário, prontos para gravar.",
+    "ogAlt": "Otto, um mascote polvo roxo, ao lado do título: Sua IA planeja. O Otto organiza."
+  },
+  "marketing": {
+    "nav": {
+      "howItWorks": "Como funciona",
+      "checks": "Recursos",
+      "faq": "Dúvidas",
+      "logIn": "Entrar",
+      "signUp": "Criar conta",
+      "openDashboard": "Abrir o quadro",
+      "openMenu": "Abrir menu",
+      "menuTitle": "Menu",
+      "menuDescription": "Links para as seções da página e para a sua conta.",
+      "mainLabel": "Principal"
+    },
+    "footer": {
+      "navLabel": "Rodapé",
+      "tagline": "Rotina de criação, organizada pela sua IA.",
+      "howItWorks": "Como funciona",
+      "faq": "Dúvidas",
+      "logIn": "Entrar",
+      "copyright": "© 2026 Otto."
+    }
+  },
+  "faq": {
+    "eyebrow": "Dúvidas",
+    "title": "Perguntas, respondidas.",
+    "q1": "Que tipo de app o Otto consegue testar?",
+    "a1": "Qualquer app web com URL pública. Ele foi feito para apps criados com ferramentas como Lovable, Bolt, Replit, Cursor e Claude Code, mas funciona igual em apps escritos à mão.",
+    "q2": "O Otto vai mudar alguma coisa no meu site?",
+    "a2": "O Otto usa dados falsos e evita tudo o que não tem volta: nada de pagamentos reais, mensagens reais ou apagar dados. Mesmo assim, se puder, use uma versão de teste do seu app.",
+    "q3": "Relatório sem problemas quer dizer que meu app não tem bugs?",
+    "a3": "Não. Quer dizer que o Otto não encontrou problemas nas verificações que fez. Todo relatório lista o que não foi testado, para você saber onde olhar depois.",
+    "q4": "O Otto é uma auditoria de segurança?",
+    "a4": "Não. O Otto não faz teste de invasão (pentest) nem certifica segurança, privacidade ou acessibilidade. Ele encontra os bugs que um usuário de verdade encontraria.",
+    "q5": "Preciso dar minha senha para o Otto?",
+    "a5": "Não. Nunca passe para o Otto o login de uma conta real ou de produção. Se quiser testar o login, use uma conta de teste descartável.",
+    "q6": "O que acontece com as capturas de tela?",
+    "a6": "Os campos de senha, e-mail e cartão são mascarados antes de a captura ser salva, e as capturas são apagadas depois de 30 dias.",
+    "q7": "Posso testar um site que não é meu?",
+    "a7": "Só com a permissão explícita do dono. O Otto pede essa confirmação antes de cada projeto novo."
+  },
+  "scan": {
+    "cancel": {
+      "pending": "Cancelando…",
+      "button": "Cancelar análise",
+      "title": "Cancelar esta análise?",
+      "description": "O Otto vai parar de testar. Nada no seu site será alterado.",
+      "keep": "Continuar analisando"
+    },
+    "cancelled": {
+      "title": "Análise cancelada",
+      "description": "Nada no seu site foi alterado.",
+      "again": "Analisar de novo",
+      "back": "Voltar ao projeto"
+    },
+    "checks": {
+      "title": "Verificações",
+      "unavailable": "Ainda não disponível",
+      "running": "Em andamento",
+      "done": "Concluída",
+      "waiting": "Aguardando"
+    },
+    "copyId": {
+      "label": "Copiar ID da análise",
+      "error": "Não foi possível copiar. Selecione o ID e copie manualmente."
+    },
+    "details": {
+      "title": "Detalhes",
+      "finalUrl": "URL final",
+      "httpStatus": "Status HTTP",
+      "redirects": "Redirecionamentos",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "pageTitle": "Título da página",
+      "loadTime": "Tempo de carregamento",
+      "dom": "(DOM {time})"
+    },
+    "evidence": {
+      "truncated": "Mostrando os primeiros {count}. Pode haver mais.",
+      "tabConsole": "Console ({count})",
+      "tabErrors": "Erros da página ({count})",
+      "tabNetwork": "Rede ({count})",
+      "emptyConsole": "Nenhum erro ou aviso no console.",
+      "emptyErrors": "Nenhum erro não tratado.",
+      "emptyNetwork": "Nenhuma requisição falhou nem respondeu com erro.",
+      "levelError": "erro",
+      "levelWarning": "aviso",
+      "failed": "falhou",
+      "blocked": "Bloqueada por segurança"
+    },
+    "failed": {
+      "title": "O Otto não conseguiu testar seu app",
+      "footnote": "Nada no seu site foi alterado.",
+      "retry": "Tentar de novo",
+      "back": "Voltar ao projeto",
+      "scanId": "ID da análise: <code>{id}</code>",
+      "support": {
+        "targetBlocked": "Isso não é um bug no seu app. Por segurança, o Otto só visita endereços públicos.",
+        "invalidTarget": "Isso não é um bug no seu app. Confira o endereço salvo neste projeto.",
+        "ourSide": "O problema foi do nosso lado, não é um bug no seu app."
+      }
+    },
+    "notTested": {
+      "title": "O que o Otto não testou",
+      "none": "O Otto fez todas as verificações que tem.",
+      "reason": "Ainda não disponível",
+      "footnote": "Um relatório sem problemas só quer dizer que o Otto não encontrou problemas nas verificações que fez."
+    },
+    "progress": {
+      "stopping": "Parando a análise…",
+      "breadcrumb": "Trilha de navegação",
+      "dashboard": "Painel",
+      "scan": "Análise",
+      "heading": "Análise em andamento",
+      "started": "Começou <num>{time}</num>",
+      "offline": "Conexão perdida. Tentando de novo…",
+      "leave": "Você pode sair desta página. O relatório estará no seu painel."
+    },
+    "prompt": {
+      "title": "Prompt de correção",
+      "copy": "Copiar prompt",
+      "copied": "Copiado",
+      "copiedToast": "Copiado. Cole no Cursor ou no Claude Code.",
+      "error": "Não foi possível copiar. Selecione o texto e copie manualmente."
+    },
+    "report": {
+      "breadcrumb": "Trilha de navegação",
+      "dashboard": "Painel",
+      "report": "Relatório",
+      "runAgain": "Analisar de novo",
+      "headline": {
+        "passed": "Sua página carregou bem.",
+        "failed": "Sua página retornou um erro.",
+        "inconclusive": "O Otto não conseguiu verificar sua página."
+      },
+      "meta": "<dateTag>{date}</dateTag> · {viewports}",
+      "metaWithDuration": "<dateTag>{date}</dateTag> · levou {duration} · {viewports}",
+      "summary": {
+        "status": "Status",
+        "loadTime": "Tempo de carregamento",
+        "consoleErrors": "Erros do console"
+      },
+      "disclaimer": "Este relatório cobre só as verificações que o Otto fez. Ele não garante que seu app esteja livre de bugs. Veja o que não foi testado <link>mais abaixo</link>.",
+      "checked": "O que verificamos: se {url} abre num navegador de verdade.",
+      "noResults": "O Otto terminou, mas não há resultados de verificações para mostrar.",
+      "what": {
+        "failedTitle": "Sua página respondeu com um erro ({status})",
+        "failedText": "O servidor respondeu com HTTP {status}{redirects, plural, =0 {} one { após # redirecionamento} other { após # redirecionamentos}}.",
+        "passedText": "A página carregou com HTTP {status}{redirects, plural, =0 {} one { após # redirecionamento} other { após # redirecionamentos}}.",
+        "inconclusiveTitle": "O Otto não conseguiu verificar esta página",
+        "notNecessarily": "Isso não é necessariamente um bug no seu app.",
+        "blockedByPolicy": "Seu site redirecionou o Otto para um endereço que ele não pode visitar (como uma rede privada), então paramos por segurança."
+      }
+    },
+    "reportMenu": {
+      "copied": "Link do relatório copiado.",
+      "error": "Não foi possível copiar. Copie o endereço pelo seu navegador.",
+      "more": "Mais ações",
+      "copyLink": "Copiar link do relatório",
+      "back": "Voltar ao projeto"
+    },
+    "resultLine": {
+      "active": "O Otto está nessa…",
+      "failed": "O Otto não conseguiu testar este app.",
+      "cancelled": "Análise cancelada.",
+      "checkPrefix": "Carregamento da página:",
+      "consoleErrors": "{count, plural, one {# erro no console} other {# erros no console}}"
+    },
+    "latest": {
+      "none": "Ainda não analisado.",
+      "label": "Última análise · <timeTag>{time}</timeTag>"
+    },
+    "run": {
+      "blockedHere": "Espere a análise atual terminar ou cancele-a.",
+      "blockedElsewhere": "Você já tem uma análise em andamento em outro projeto.",
+      "running": "Análise em andamento",
+      "starting": "Iniciando…",
+      "button": "Iniciar análise"
+    },
+    "screenshot": {
+      "title": "Captura de tela",
+      "desktop": "Desktop",
+      "open": "Abrir a captura em tamanho real",
+      "alt": "Captura de tela da página no desktop",
+      "altWithUrl": "Captura de tela de {url} no desktop",
+      "loadError": "Não foi possível carregar a captura de tela.",
+      "retry": "Tentar de novo",
+      "none": "Não há captura de tela para esta verificação.",
+      "retention": "As capturas de tela são apagadas depois de 30 dias.",
+      "masked": "Os campos de senha, e-mail e cartão são mascarados."
+    },
+    "steps": {
+      "label": "Etapas da análise",
+      "done": "(concluída)",
+      "current": "(em andamento)"
+    }
+  },
+  "studio": {
+    "nav": {
+      "label": "Principal",
+      "board": "Quadro",
+      "calendar": "Calendário",
+      "connect": "Conectar ao Claude",
+      "connectShort": "Claude",
+      "agenda": "Agenda",
+      "space": "Espaço",
+      "contents": "Conteúdos",
+      "menu": "Abrir menu",
+      "sidebarLabel": "Barra lateral",
+      "today": "Hoje"
+    },
+    "stage": {
+      "idea": "Ideia",
+      "script": "Roteiro",
+      "recording": "Gravação",
+      "editing": "Edição",
+      "published": "Publicado"
+    },
+    "platform": {
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "x": "X",
+      "linkedin": "LinkedIn"
+    },
+    "card": {
+      "new": "Novo cartão",
+      "create": "Criar cartão",
+      "creating": "Criando…",
+      "sheetTitle": "Cartão",
+      "sheetDescription": "Edite o conteúdo. As mudanças são salvas sozinhas.",
+      "newDescription": "Dê um título e escolha a rede e a etapa.",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Título do conteúdo",
+      "titleRequired": "Informe um título.",
+      "network": "Rede",
+      "status": "Status",
+      "date": "Publicar em",
+      "clearDate": "Limpar",
+      "hook": "Gancho",
+      "script": "Roteiro",
+      "caption": "Legenda",
+      "notes": "Notas",
+      "hookPh": "A primeira frase, que segura quem está rolando o feed.",
+      "scriptPh": "Escreva o roteiro. Digite / para inserir blocos.",
+      "captionPh": "O texto que vai junto com o post.",
+      "notesPh": "Ideias, links, referências.",
+      "overLimit": "Passou do limite do {network}.",
+      "counter": "{count} / {max}",
+      "saving": "Salvando…",
+      "saved": "Salvo",
+      "saveError": "Não foi possível salvar",
+      "byClaude": "Criado pelo Claude",
+      "byYou": "Criado por você",
+      "viaClaude": "Criado pelo Claude",
+      "claudeUpdated": "O Claude atualizou este cartão.",
+      "showNew": "Ver versão nova",
+      "delete": "Excluir cartão",
+      "deleteTitle": "Excluir este cartão?",
+      "deleteText": "Isso não pode ser desfeito.",
+      "cancel": "Cancelar",
+      "deleted": "Cartão excluído.",
+      "deleteError": "Não foi possível excluir o cartão. Tente de novo.",
+      "createError": "Não foi possível criar o cartão. Tente de novo.",
+      "moveError": "Não foi possível mover o cartão. Tente de novo.",
+      "notFound": "Este cartão não existe mais.",
+      "noTitle": "Sem título",
+      "overdue": "Data já passou",
+      "close": "Fechar",
+      "deleteTextImages": "{count, plural, one {O cartão e a imagem dele serão apagados.} other {O cartão e as # imagens dele serão apagados.}} Isso não pode ser desfeito.",
+      "openPage": "Abrir página",
+      "openPageHint": "Abrir em página própria",
+      "recordDate": "Gravar em",
+      "recordAfterPublish": "A gravação está marcada para depois da publicação.",
+      "properties": "Propriedades",
+      "morePreview": "Continuar na página",
+      "editor": {
+        "bold": "Negrito",
+        "italic": "Itálico",
+        "link": "Link",
+        "linkUrl": "Endereço do link",
+        "linkApply": "Aplicar",
+        "linkRemove": "Remover link",
+        "linkInvalid": "Endereço inválido",
+        "slashLabel": "Inserir bloco",
+        "noResults": "Nenhum bloco encontrado",
+        "limit": "Limite do roteiro atingido.",
+        "h1": "Título 1",
+        "h2": "Título 2",
+        "h3": "Título 3",
+        "bullet": "Lista",
+        "numbered": "Lista numerada",
+        "task": "Checklist",
+        "quote": "Citação",
+        "divider": "Divisor",
+        "taskItem": "Item do checklist: {text}",
+        "taskEmpty": "item vazio"
+      }
+    },
+    "board": {
+      "title": "Quadro",
+      "description": "Arraste cada cartão da ideia até o publicado.",
+      "dropHere": "Arraste um cartão para cá",
+      "addIn": "Novo cartão em {status}",
+      "emptyTitle": "Seu quadro está vazio",
+      "emptyText": "Peça ao Claude para planejar sua semana, ou crie o primeiro cartão você mesmo.",
+      "examplePrompt": "Claude, monta minha semana de vídeos no Otto.",
+      "copyPrompt": "Copiar o exemplo",
+      "copied": "Copiado.",
+      "noMatch": "Nada desta rede aqui",
+      "clearFilter": "Limpar filtro",
+      "loadError": "Não foi possível carregar seus cartões.",
+      "retry": "Tentar de novo",
+      "picked": "Cartão {title} selecionado.",
+      "moved": "Cartão {title} movido para {status}.",
+      "dropped": "Cartão {title} solto.",
+      "dragCancelled": "Movimento do cartão {title} cancelado.",
+      "columnLabel": "{status}, {count} cartões",
+      "dragHint": "Aperte espaço para pegar um cartão, as setas para mover e espaço para soltar.",
+      "jump": "Ir para etapa"
+    },
+    "filter": {
+      "label": "Filtrar por rede",
+      "all": "Todas"
+    },
+    "live": {
+      "on": "Ao vivo",
+      "off": "Atualize para ver mudanças",
+      "refresh": "Atualizar",
+      "toastClaude": "{count, plural, one {O Claude criou # cartão} other {O Claude criou # cartões}}",
+      "toastNew": "{count, plural, one {# cartão novo} other {# cartões novos}}"
+    },
+    "cal": {
+      "title": "Calendário",
+      "description": "Seus posts, dia a dia.",
+      "today": "Hoje",
+      "prev": "Anterior",
+      "next": "Próximo",
+      "week": "Semana",
+      "month": "Mês",
+      "view": "Visualização",
+      "noDate": "Sem data",
+      "more": "+{count} mais",
+      "nothing": "Nada planejado",
+      "emptyMonth": "Nada planejado neste mês",
+      "add": "Adicionar",
+      "addOn": "Adicionar cartão em {date}",
+      "emptyWeek": "Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Otto”.",
+      "dayCount": "{count, plural, one {# cartão} other {# cartões}}",
+      "recordChip": "Gravar: {title}",
+      "publishChip": "Publicar: {title}",
+      "legend": "Legenda"
+    },
+    "connect": {
+      "title": "Conectar ao Claude",
+      "lead": "Seu Claude passa a criar e organizar cartões direto no seu quadro.",
+      "connected": "Conectado",
+      "notConnected": "Ainda não conectado",
+      "step1": "Gere um token pessoal",
+      "step1Text": "O token deixa o Claude escrever só nos seus cartões.",
+      "generate": "Gerar token",
+      "generating": "Gerando…",
+      "tokenName": "Nome do token",
+      "tokenNamePh": "Ex.: Mac de casa",
+      "defaultName": "Meu Claude",
+      "dialogTitle": "Gerar um token",
+      "dialogDescription": "Dê um nome para reconhecê-lo depois.",
+      "tokenReadyTitle": "Seu token está pronto",
+      "tokenLabel": "Seu token",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyNow": "Copie agora. Por segurança, você não vai ver este token de novo.",
+      "done": "Pronto",
+      "cancel": "Cancelar",
+      "createError": "Não foi possível gerar o token. Tente de novo.",
+      "limitError": "Você já tem 10 tokens ativos. Revogue um para gerar outro.",
+      "tableLabel": "Seus tokens",
+      "colName": "Nome",
+      "colPrefix": "Começa com",
+      "colCreated": "Criado",
+      "colLastUsed": "Último uso",
+      "never": "Nunca",
+      "revoke": "Revogar",
+      "revoked": "Revogado",
+      "revokeTitle": "Revogar “{name}”?",
+      "revokeText": "O Claude que usa este token perde o acesso na hora. Isso não pode ser desfeito.",
+      "revokeError": "Não foi possível revogar o token. Tente de novo.",
+      "revokeDone": "Token revogado.",
+      "none": "Você ainda não tem tokens.",
+      "loadError": "Não foi possível carregar seus tokens.",
+      "safety": "O token dá acesso só aos seus cartões. Guardamos apenas uma versão cifrada dele. Se perder, revogue e gere outro.",
+      "step2": "Instale no Claude",
+      "step2Text": "Escolha o app que você usa. O comando abaixo já traz os caminhos certos deste computador.",
+      "tabCode": "Claude Code",
+      "tabDesktop": "Claude Desktop",
+      "codeLead": "Rode este comando no seu terminal:",
+      "desktopLead": "Abra este arquivo (crie se não existir) e inclua o bloco abaixo. Depois feche e abra o Claude Desktop de novo.",
+      "desktopFile": "Arquivo de configuração",
+      "placeholder": "SEU_TOKEN",
+      "copyWithToken": "Copiar com meu token",
+      "copyTemplate": "Copiar",
+      "noTokenHint": "Gere um token no passo 1 para preencher o comando com ele.",
+      "localWarning": "O token fica gravado no arquivo de configuração do Claude neste computador. Não compartilhe esse arquivo.",
+      "step3": "Teste",
+      "tryLead": "Abra o Claude e peça:",
+      "prompt1": "Monta minha semana de vídeos no Otto.",
+      "prompt2": "Move o vídeo de quarta para gravação.",
+      "prompt3": "Mostre o que ainda está na etapa de ideia.",
+      "copiedToast": "Copiado. Cole no Claude.",
+      "openBoard": "Abrir o quadro",
+      "waitingFirstUse": "Aguardando o primeiro uso",
+      "lastUsedAgo": "Último uso {when}"
+    },
+    "landing": {
+      "chip": "Para criadores de conteúdo",
+      "title1": "Sua IA planeja.",
+      "title2": "O <dino>Otto</dino> organiza.",
+      "subtitle": "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário, prontos para gravar.",
+      "start": "Começar",
+      "logIn": "Entrar",
+      "networks": "Para TikTok, YouTube, Instagram, X e LinkedIn.",
+      "demoLabel": "Exemplo",
+      "demoUser": "Claude, monta minha semana de vídeos no Otto.",
+      "demoClaude": "Pronto. Criei 7 cartões no seu quadro, de segunda a domingo.",
+      "demoYou": "Você",
+      "demoAi": "Claude",
+      "demo1": "3 erros que todo iniciante comete",
+      "demo2": "Minha rotina de manhã em 60 s",
+      "demo3": "Testei o app mais falado da semana",
+      "demo4": "Bastidores da gravação",
+      "demo5": "Thread: o que aprendi em 100 vídeos",
+      "demo6": "Responder comentários da semana",
+      "demo7": "Collab com outro criador",
+      "howEyebrow": "Como funciona",
+      "howTitle": "Três passos. Nenhuma planilha.",
+      "how1Title": "Conecte o Claude",
+      "how1Text": "Gere um token no Otto e cole um comando no Claude. Leva dois minutos.",
+      "how2Title": "Peça como você já pede",
+      "how2Text": "“Monta minha semana”, “move o vídeo de quarta para sexta”. O Claude escreve direto no seu quadro.",
+      "how3Title": "Grave e publique",
+      "how3Text": "Arraste cada cartão de ideia até publicado e veja tudo no calendário.",
+      "placeEyebrow": "Um lugar para tudo",
+      "placeTitle": "Do gancho à legenda.",
+      "place1Title": "Quadro",
+      "place1Text": "Ideia, roteiro, gravação, edição e publicado. Arraste e pronto.",
+      "place2Title": "Calendário",
+      "place2Text": "Sua semana e seu mês de posts, por rede.",
+      "place3Title": "Cartão completo",
+      "place3Text": "Gancho, roteiro, legenda e notas no mesmo lugar.",
+      "faqEyebrow": "Dúvidas",
+      "faqTitle": "Perguntas respondidas.",
+      "faq1q": "Que IA funciona com o Otto?",
+      "faq1a": "Por enquanto, o Claude (no Claude Desktop e no Claude Code), no seu computador.",
+      "faq2q": "O Otto publica nas minhas redes?",
+      "faq2a": "Não. O Otto organiza o que você vai criar. A publicação continua com você.",
+      "faq3q": "O Claude vê os cartões de outras pessoas?",
+      "faq3a": "Não. O token dá acesso só aos seus cartões, e você pode revogá-lo quando quiser.",
+      "faq4q": "Preciso saber programar?",
+      "faq4a": "Não. Você só precisa copiar e colar um comando. A página Conectar ao Claude mostra o passo a passo.",
+      "ctaTitle": "Sua próxima semana de vídeos, planejada em um pedido.",
+      "footerTagline": "Rotina de criação, organizada pela sua IA.",
+      "navHow": "Como funciona",
+      "navFaq": "Dúvidas"
+    },
+    "contents": {
+      "title": "Conteúdos",
+      "description": "Tudo o que você vai criar, do gancho ao publicado.",
+      "views": "Visões",
+      "filterNetwork": "Rede",
+      "new": "Novo",
+      "clear": "Limpar"
+    },
+    "images": {
+      "title": "Imagens",
+      "add": "Adicionar imagens",
+      "addShort": "Adicionar",
+      "dropHint": "Arraste imagens para cá, cole ou <choose>escolha arquivos</choose>.",
+      "dropHintTouch": "Adicione fotos da galeria.",
+      "formatsHint": "JPG, PNG, WebP ou GIF · até 10 MB cada · até 10 por cartão",
+      "saveFirst": "Dê um título ao cartão para adicionar imagens.",
+      "dropOverlay": "Solte para adicionar a este cartão",
+      "uploading": "Enviando… {percent}%",
+      "uploadingSummary": "{done} de {total} imagens enviadas",
+      "uploaded": "{count, plural, one {# imagem adicionada.} other {# imagens adicionadas.}}",
+      "failed": "Não enviada",
+      "retry": "Tentar de novo",
+      "remove": "Remover",
+      "dismiss": "Fechar aviso",
+      "cover": "Capa",
+      "setCover": "Usar como capa",
+      "coverSet": "Capa atualizada.",
+      "coverError": "Não foi possível trocar a capa. Tente de novo.",
+      "imageAlt": "Imagem {n} de {total}: {name}",
+      "imageActions": "Ações da imagem",
+      "countLabel": "{count, plural, one {# imagem} other {# imagens}}",
+      "prev": "Imagem anterior",
+      "next": "Próxima imagem",
+      "download": "Baixar",
+      "delete": "Excluir imagem",
+      "deleteTitle": "Excluir esta imagem?",
+      "deleteText": "O arquivo é apagado de vez. Isso não pode ser desfeito.",
+      "deleteConfirm": "Excluir",
+      "deleted": "Imagem excluída.",
+      "deleteError": "Não foi possível excluir a imagem. Tente de novo.",
+      "errType": "{name}: formato não aceito. Use JPG, PNG, WebP ou GIF.",
+      "errSize": "{name} tem mais de 10 MB.",
+      "errInvalid": "{name} não parece ser uma imagem válida.",
+      "errCount": "{count, plural, =0 {Este cartão está cheio.} one {Só cabe mais # imagem neste cartão.} other {Só cabem mais # imagens neste cartão.}} O limite é 10.",
+      "errFull": "Este cartão já tem 10 imagens. Exclua uma para adicionar outra.",
+      "errQuota": "Você usou todo o seu espaço de {max}. Exclua imagens antigas para enviar novas.",
+      "quotaNear": "Você usou {used} de {max}.",
+      "errNetwork": "O envio falhou. Confira sua conexão e tente de novo.",
+      "errLoad": "Não foi possível carregar",
+      "reload": "Recarregar",
+      "leaveTitle": "Ainda há imagens sendo enviadas. Fechar mesmo assim?",
+      "leaveConfirm": "Fechar mesmo assim",
+      "leaveCancel": "Continuar aqui"
+    },
+    "cardPage": {
+      "back": "Voltar",
+      "backTo": "Voltar para {place}",
+      "actions": "Mais ações",
+      "copyLink": "Copiar link",
+      "linkCopied": "Link copiado.",
+      "createdAt": "Criado {date}",
+      "loadError": "Não foi possível abrir este cartão."
+    },
+    "today": {
+      "title": "Hoje",
+      "summary": "{record, plural, =0 {Nada para gravar} one {# para gravar} other {# para gravar}} · {publish, plural, =0 {nada para publicar} one {# para publicar} other {# para publicar}}",
+      "recordToday": "Gravar hoje",
+      "publishToday": "Publicar hoje",
+      "overdue": "Atrasados",
+      "upcoming": "Próximos dias",
+      "tagRecord": "Gravar",
+      "tagPublish": "Publicar",
+      "lateRecord": "Gravação atrasada {days, plural, one {# dia} other {# dias}}",
+      "latePublish": "Publicação atrasada {days, plural, one {# dia} other {# dias}}",
+      "markRecorded": "Gravado",
+      "markPublished": "Publicado",
+      "markedRecorded": "{title} foi para Edição.",
+      "markedPublished": "{title} foi para Publicado.",
+      "undo": "Desfazer",
+      "markError": "Não foi possível atualizar o cartão. Tente de novo.",
+      "tomorrow": "Amanhã",
+      "emptyRecord": "Nada para gravar hoje.",
+      "emptyPublish": "Nada para publicar hoje.",
+      "emptyUpcoming": "Nada marcado para os próximos 7 dias.",
+      "allClearTitle": "Dia livre",
+      "allClearText": "Nada para gravar nem publicar. Que tal pedir ao Claude para planejar a semana?",
+      "overdueCount": "{count, plural, one {# atrasado} other {# atrasados}}",
+      "loadError": "Não foi possível carregar o seu dia."
+    }
+  }
+}

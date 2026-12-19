@@ -1,0 +1,43 @@
+/** Rotas que exigem sessão. O redirect acontece no src/proxy.ts; cada leitura de dados ainda confia no RLS. */
+const PROTECTED_PREFIXES = ["/dashboard", "/projects", "/scans", "/settings"] as const;
+
+/** Rotas só para quem NÃO tem sessão (quem já entrou vai para o dashboard). */
+const GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"] as const;
+
+export const DEFAULT_AFTER_LOGIN = "/dashboard";
+
+/** Route handler que limpa uma sessão inválida e manda para /login (ver app/auth/session-expired). */
+export const SESSION_EXPIRED_PATH = "/auth/session-expired";
+
+function matchesPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
+}
+
+export function isGuestOnlyPath(pathname: string): boolean {
+  return GUEST_ONLY_PATHS.some((path) => matchesPrefix(pathname, path));
+}
+
+/**
+ * Aceita apenas caminhos internos do app em `?next=`. Evita open redirect:
+ * recusa `//host`, `/\host`, esquemas, caracteres de controle e caminhos fora de rotas protegidas
+ * ou da página de reset de senha. Qualquer coisa duvidosa volta para o dashboard.
+ */
+export function safeNextPath(next: unknown, fallback: string = DEFAULT_AFTER_LOGIN): string {
+  if (typeof next !== "string" || next.length === 0 || next.length > 512) return fallback;
+  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
+
+  let url: URL;
+  try {
+    url = new URL(next, "http://dino.invalid");
+  } catch {
+    return fallback;
+  }
+  if (url.origin !== "http://dino.invalid") return fallback;
+  if (!isProtectedPath(url.pathname) && url.pathname !== "/reset-password") return fallback;
+  return `${url.pathname}${url.search}`;
+}

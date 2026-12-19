@@ -1,0 +1,174 @@
+"use client";
+
+import { ArrowLeft, Copy, Ellipsis, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { EmptyState } from "@/components/empty-state";
+import { CardEditor, SaveStatus, type SaveState } from "@/components/studio/card-editor";
+import { useCards } from "@/components/studio/cards-provider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+/** De onde a pessoa veio (o painel põe `?from=` no link). Só estes três são aceitos. */
+const PLACES = ["board", "calendar", "today"] as const;
+type Place = (typeof PLACES)[number];
+
+function isPlace(value: string | null): value is Place {
+  return PLACES.some((p) => p === value);
+}
+
+/** Vidro só depois de rolar 8 px; no topo a barra é transparente. */
+function useScrolled(): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return scrolled;
+}
+
+function TopBar({
+  backHref,
+  place,
+  saveState,
+  onDelete,
+}: {
+  backHref: string;
+  place: Place | null;
+  saveState: SaveState;
+  onDelete: () => void;
+}) {
+  const t = useTranslations("studio");
+  const scrolled = useScrolled();
+  const content = (
+    <>
+      <Button asChild variant="ghost" size="sm" className="-ml-2">
+        <Link href={backHref}>
+          <ArrowLeft aria-hidden="true" data-icon="inline-start" />
+          {place ? t("cardPage.backTo", { place: t(`nav.${place}`) }) : t("cardPage.back")}
+        </Link>
+      </Button>
+      <SaveStatus state={saveState} className="ml-auto" />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label={t("cardPage.actions")}>
+            <Ellipsis aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuItem
+            onSelect={() => {
+              void navigator.clipboard
+                ?.writeText(window.location.href)
+                .then(() => toast(t("cardPage.linkCopied")));
+            }}
+          >
+            <Copy aria-hidden="true" />
+            {t("cardPage.copyLink")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Trash2 aria-hidden="true" />
+            {t("card.delete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+  const bar = "sticky top-14 z-30 flex h-14 items-center gap-2 px-4 md:top-0 lg:px-8";
+  return <div className={cn(bar, "bg-background", scrolled && "border-b")}>{content}</div>;
+}
+
+/** Página própria do cartão: o mesmo editor do painel, com mais espaço. */
+export function CardPageView({ id }: { id: string }) {
+  const t = useTranslations("studio");
+  const app = useTranslations("app.notFound");
+  const router = useRouter();
+  const search = useSearchParams();
+  const { cards, state, refresh } = useCards();
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const from = search.get("from");
+  const place = isPlace(from) ? from : null;
+  const backHref = `/${place ?? "board"}`;
+  const card = useMemo(() => cards.find((c) => c.id === id), [cards, id]);
+
+  if (state === "error" && !card) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-6 py-10 lg:px-10">
+        <Alert variant="destructive" className="max-w-xl">
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            {t("cardPage.loadError")}
+            <Button variant="outline" size="sm" onClick={() => void refresh()}>
+              {t("board.retry")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </main>
+    );
+  }
+
+  if (state === "loading") {
+    return (
+      <main className="flex-1" aria-busy="true">
+        <div className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10 lg:px-10 lg:py-14">
+          <Skeleton className="h-12 w-2/3" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </main>
+    );
+  }
+
+  if (!card) {
+    return (
+      <main className="mx-auto w-full max-w-[1120px] px-5 py-8 md:px-8 md:py-12">
+        <EmptyState
+          title={app("title")}
+          description={t("card.notFound")}
+          action={
+            <Button asChild size="xl">
+              <Link href="/board">{app("back")}</Link>
+            </Button>
+          }
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex-1 pb-24 md:pb-12">
+      <TopBar
+        backHref={backHref}
+        place={place}
+        saveState={saveState}
+        onDelete={() => setConfirmDelete(true)}
+      />
+      <div className="mx-auto w-full max-w-6xl px-6 py-6 lg:px-10 lg:py-10">
+        <CardEditor
+          key={card.id}
+          card={card}
+          layout="page"
+          onSaveState={setSaveState}
+          deleteOpen={confirmDelete}
+          onDeleteOpenChange={setConfirmDelete}
+          onClosed={() => router.replace(backHref)}
+        />
+      </div>
+    </main>
+  );
+}

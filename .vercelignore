@@ -1,0 +1,18 @@
+# Arquivos que não sobem para a Vercel
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+.env
+**/.env
+**/.env.*
+!**/.env.example
+otto_mascotes_transparentes
+supabase/.temp
+supabase/.branches
+.pnpm-store
+*.log
+.DS_Store

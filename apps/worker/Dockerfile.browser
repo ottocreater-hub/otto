@@ -1,0 +1,19 @@
+# Container `browser` do Dino (plano 5.3 / 7.4-3 / D-4).
+# A imagem base e o pacote `playwright` precisam estar na MESMA versão (travada em package.json e conferida em teste).
+# Gere o bundle antes: `pnpm --filter @dino/worker build:browser` (esbuild; o `playwright` fica externo).
+ARG PLAYWRIGHT_VERSION=1.66.0
+FROM mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
+ARG PLAYWRIGHT_VERSION
+ENV NODE_ENV=production \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    npm_config_update_notifier=false
+WORKDIR /app
+# Só o pacote do Playwright, sem scripts de instalação e sem baixar browsers (a imagem já os traz).
+RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund --no-package-lock "playwright@${PLAYWRIGHT_VERSION}" \
+ && rm -rf /root/.npm
+COPY dist/browser-server.mjs /app/browser-server.mjs
+# Usuário sem privilégios (já existe na imagem base). Perfil e downloads do Chromium vão para o tmpfs do compose.
+USER pwuser
+ENV HOME=/home/pwuser
+CMD ["node", "/app/browser-server.mjs"]

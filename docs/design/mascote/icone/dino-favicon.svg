@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dino">
+  <defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0B0E0C"/>
+  <g clip-path="url(#tile)">
+    <g fill="#ADECC2">
+      <ellipse cx="256" cy="176" rx="56" ry="80"/>
+      <ellipse cx="142" cy="226" rx="50" ry="70" transform="rotate(-38 142 226)"/>
+      <ellipse cx="370" cy="226" rx="50" ry="70" transform="rotate(38 370 226)"/>
+    </g>
+    <ellipse cx="256" cy="440" rx="236" ry="236" fill="#52D07D"/>
+    <g fill="#0B0E0C">
+      <circle cx="180" cy="352" r="44"/>
+      <circle cx="332" cy="352" r="44"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "name": "@dino/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pol\u00edticas e tipos compartilhados entre web e worker (URL/IP, sanitiza\u00e7\u00e3o, schemas, status).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./creators": "./src/creators.ts",
+    "./evidence": "./src/evidence.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "ipaddr.js": "^2.5.0",
+    "zod": "^4.6.7"
+  }
+}

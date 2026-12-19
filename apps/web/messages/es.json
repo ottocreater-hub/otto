@@ -1,0 +1,743 @@
+{
+  "app": {
+    "header": {
+      "newProject": "Nuevo proyecto"
+    },
+    "nav": {
+      "label": "Principal",
+      "dashboard": "Panel"
+    },
+    "notFound": {
+      "title": "No encontramos eso",
+      "description": "Puede que se haya borrado o que el enlace sea incorrecto.",
+      "back": "Volver al panel"
+    },
+    "passwordUpdated": {
+      "message": "Contraseña actualizada."
+    },
+    "loadError": {
+      "projects": {
+        "title": "No pudimos cargar tus proyectos",
+        "description": "El problema fue por nuestra parte. Tus proyectos y análisis están a salvo."
+      },
+      "project": {
+        "title": "No pudimos cargar este proyecto",
+        "description": "El problema fue por nuestra parte. Tus proyectos y análisis están a salvo."
+      },
+      "report": {
+        "title": "No pudimos cargar este informe",
+        "description": "El problema fue por nuestra parte. Tus proyectos y análisis están a salvo."
+      },
+      "retry": "Intentar de nuevo"
+    },
+    "userMenu": {
+      "account": "Menú de la cuenta",
+      "theme": "Tema",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "language": "Idioma",
+      "logOut": "Cerrar sesión",
+      "loggingOut": "Cerrando sesión…"
+    }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "description": "Tus proyectos y sus últimos análisis.",
+    "newProject": "Nuevo proyecto",
+    "projects": "Proyectos ({count})",
+    "empty": {
+      "title": "Aún no hay análisis",
+      "description": "Dale una URL a Dino para que la olfatee.",
+      "cta": "Agrega tu primera app",
+      "note": "Prueba solo apps tuyas o que tengas permiso para probar."
+    },
+    "card": {
+      "progress": "Ver progreso",
+      "report": "Ver informe",
+      "details": "Ver detalles"
+    },
+    "menu": {
+      "options": "Opciones del proyecto",
+      "open": "Abrir proyecto",
+      "copyUrl": "Copiar URL",
+      "copied": "URL copiada.",
+      "error": "No se pudo copiar la URL."
+    },
+    "running": {
+      "message": "El análisis de <strong>{name}</strong> está en curso. Empezó {time}.",
+      "view": "Ver progreso"
+    }
+  },
+  "project": {
+    "breadcrumb": "Ruta de navegación",
+    "dashboard": "Panel",
+    "added": "Agregado el {date}",
+    "viewIt": "Verlo",
+    "latest": "Último análisis",
+    "viewProgress": "Ver progreso",
+    "viewReport": "Ver informe",
+    "viewDetails": "Ver detalles",
+    "took": "tardó {duration}",
+    "historyTitle": "Historial de análisis",
+    "showMore": "Mostrar más",
+    "empty": {
+      "title": "Aún sin analizar",
+      "description": "Haz el primer análisis para ver qué encuentra Dino."
+    },
+    "httpWarning": {
+      "title": "Esta dirección no es segura (HTTP)",
+      "description": "Dino puede probarla igualmente, pero los navegadores de tus usuarios les mostrarán una advertencia. Usa https:// si tu app lo admite."
+    },
+    "history": {
+      "started": "Inicio",
+      "status": "Estado",
+      "result": "Resultado",
+      "duration": "Duración",
+      "openScan": "Abrir análisis",
+      "couldntTest": "Dino no pudo probar"
+    },
+    "notice": {
+      "dismiss": "Descartar",
+      "viewRunning": "Ver análisis en curso"
+    }
+  },
+  "newProject": {
+    "breadcrumb": "Ruta de navegación",
+    "dashboard": "Panel",
+    "crumb": "Nuevo proyecto",
+    "title": "Comprueba una app nueva",
+    "description": "Dino abre tu app en un navegador real e informa de lo que encuentra.",
+    "errors": {
+      "urlRequired": "Escribe la dirección de tu app.",
+      "nameRequired": "Ponle un nombre al proyecto (hasta 100 caracteres).",
+      "rateLimitedWait": "Demasiados intentos. Espera {seconds} segundos e inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo."
+    },
+    "url": {
+      "label": "URL de la app",
+      "placeholder": "https://my-app.lovable.app",
+      "hint": "La dirección pública de tu app, como https://my-app.lovable.app."
+    },
+    "name": {
+      "label": "Nombre del proyecto",
+      "hint": "Solo tú lo ves."
+    },
+    "lockNote": "La URL no se puede cambiar después. Para probar otra dirección, crea un proyecto nuevo.",
+    "cancel": "Cancelar",
+    "starting": "Iniciando…",
+    "start": "Iniciar análisis"
+  },
+  "authorization": {
+    "label": "Esta app es mía o tengo permiso explícito para probarla.",
+    "description": "Dino encuentra bugs, pero no puede garantizar que tu app no tenga ninguno y no es una auditoría de seguridad.",
+    "error": "Confirma que tienes permiso para probar esta app.",
+    "trigger": "Más información",
+    "more": {
+      "title": "Antes de que Dino pruebe tu app",
+      "description": "Lo que confirmas al marcar la casilla.",
+      "items": {
+        "permission": {
+          "lead": "Prueba solo lo que tienes permiso para probar.",
+          "body": "Confirma que la app es tuya o que tienes permiso explícito de su dueño. No pruebes sitios de otras personas."
+        },
+        "visitor": {
+          "lead": "Dino actúa como un visitante cuidadoso.",
+          "body": "Abre tu app en un navegador real, hace clic por las páginas y usa datos falsos. Nunca hace pagos reales, no envía mensajes reales ni borra datos, pero, si puedes, usa una versión de prueba de tu app."
+        },
+        "guarantee": {
+          "lead": "No es una garantía.",
+          "body": "El informe muestra lo que Dino encontró en las comprobaciones que hizo. Un informe sin problemas no significa que tu app no tenga bugs."
+        },
+        "audit": {
+          "lead": "No es una auditoría de seguridad.",
+          "body": "Dino no hace pruebas de penetración (pentesting) ni certifica seguridad, privacidad o accesibilidad."
+        }
+      },
+      "footer": "Al marcar la casilla, confirmas esto para la URL de este proyecto. Una URL nueva necesita una nueva confirmación.",
+      "courtesy": "Traducción de cortesía. Si hay diferencias, prevalece la versión en inglés. <link>Ver en inglés</link>",
+      "englishShown": "<link>Volver a la traducción</link>"
+    }
+  },
+  "auth": {
+    "brand": {
+      "tagline": "Lo creaste con IA. Deja que Dino lo rompa primero.",
+      "point1": "Navegador real",
+      "point2": "Evidencia real",
+      "point3": "Prompts de corrección para pegar"
+    },
+    "fields": {
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tu@example.com",
+      "password": "Contraseña",
+      "passwordHint": "Al menos {min} caracteres.",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña"
+    },
+    "login": {
+      "title": "Iniciar sesión",
+      "description": "Te damos la bienvenida de nuevo. Retoma donde lo dejaste.",
+      "button": "Iniciar sesión",
+      "pending": "Iniciando sesión…",
+      "forgot": "¿Olvidaste tu contraseña?",
+      "footer": "¿Eres nuevo en Dino? <link>Crear cuenta</link>"
+    },
+    "signup": {
+      "title": "Crea tu cuenta",
+      "description": "Deja que Dino intente romper tu app antes que tus usuarios.",
+      "button": "Crear cuenta",
+      "pending": "Creando cuenta…",
+      "footer": "¿Ya tienes cuenta? <link>Iniciar sesión</link>"
+    },
+    "forgot": {
+      "title": "Restablece tu contraseña",
+      "description": "Escribe tu correo electrónico y te enviaremos un enlace para elegir una contraseña nueva.",
+      "button": "Enviar enlace",
+      "pending": "Enviando…",
+      "back": "Volver a iniciar sesión"
+    },
+    "reset": {
+      "title": "Elige una contraseña nueva",
+      "description": "Elige una que no hayas usado antes.",
+      "newPassword": "Contraseña nueva",
+      "confirmPassword": "Confirma la contraseña nueva",
+      "button": "Guardar contraseña nueva",
+      "pending": "Guardando…"
+    },
+    "checkInbox": {
+      "title": "Revisa tu bandeja de entrada",
+      "signupBody": "Enviamos un enlace de confirmación a <mail>{email}</mail>. Puede tardar un minuto en llegar. Revisa tu carpeta de spam si no lo ves.",
+      "forgotBody": "Si existe una cuenta para <mail>{email}</mail>, enviamos un enlace para elegir una contraseña nueva. Puede tardar un minuto en llegar.",
+      "backToLogin": "Volver a iniciar sesión",
+      "startOver": "¿Correo equivocado? Empezar de nuevo"
+    },
+    "betaClosed": {
+      "message": "Dino está en beta privada y, por ahora, solo acepta registros con invitación. <link>Únete a la lista de espera</link> y te avisaremos por correo cuando haya un lugar."
+    },
+    "linkExpired": {
+      "message": "Este enlace caducó, o se solicitó uno más nuevo en este navegador. Solicita un enlace nuevo."
+    },
+    "logout": {
+      "button": "Cerrar sesión",
+      "pending": "Cerrando sesión…"
+    }
+  },
+  "forms": {
+    "fieldError": {
+      "email_required": "Escribe tu correo electrónico.",
+      "email_too_long": "Ese correo electrónico es demasiado largo.",
+      "invalid_email": "Escribe un correo electrónico válido.",
+      "password_required": "Escribe tu contraseña.",
+      "password_too_short": "Usa al menos {min} caracteres.",
+      "password_too_long": "Usa como máximo {max} caracteres.",
+      "wrong_password": "Contraseña incorrecta.",
+      "passwords_mismatch": "Las contraseñas no coinciden.",
+      "invalid": "Revisa este campo e inténtalo de nuevo."
+    },
+    "message": {
+      "beta_closed": "Dino está en beta privada y, por ahora, solo acepta registros con invitación.",
+      "rate_limited": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+      "waitlist_failed": "No pudimos agregarte a la lista. Inténtalo de nuevo.",
+      "signup_failed": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
+      "email_not_confirmed": "Primero confirma tu correo electrónico. Busca el enlace de confirmación en tu bandeja de entrada.",
+      "invalid_credentials": "Correo electrónico o contraseña incorrectos.",
+      "reset_email_failed": "No pudimos enviar el correo. Inténtalo de nuevo en un momento.",
+      "reset_link_invalid": "Este enlace para restablecer la contraseña no es válido o caducó. Solicita uno nuevo.",
+      "same_password": "Elige una contraseña que no hayas usado antes.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "waitlist": {
+    "metaTitle": "Únete a la lista de espera",
+    "title": "Únete a la lista de espera",
+    "description": "Dino está en beta privada. Deja tu correo y te avisaremos cuando haya un lugar para ti.",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "tu@example.com",
+    "button": "Únete a la lista de espera",
+    "pending": "Enviando…",
+    "done": "Ya estás en la lista. Te avisaremos por correo cuando haya un lugar para ti.",
+    "note": {
+      "privacy": "Solo usaremos tu correo para avisarte cuando tu lugar esté listo.",
+      "landing": "Dino está en beta privada. Te avisaremos por correo cuando haya un lugar."
+    },
+    "error": {
+      "rate_limited": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+      "waitlist_failed": "No pudimos agregarte a la lista. Inténtalo de nuevo."
+    },
+    "invite": "¿Tienes una invitación? <link>Crear cuenta</link>",
+    "haveAccount": "¿Ya tienes cuenta? <link>Iniciar sesión</link>"
+  },
+  "lang": {
+    "label": "Idioma"
+  },
+  "pageTitles": {
+    "login": "Iniciar sesión",
+    "signup": "Crear cuenta",
+    "forgotPassword": "Restablecer contraseña",
+    "resetPassword": "Elige una contraseña nueva",
+    "dashboard": "Panel",
+    "newProject": "Nuevo proyecto",
+    "project": "Proyecto",
+    "scan": "Análisis"
+  },
+  "common": {
+    "close": "Cerrar",
+    "wordmark": {
+      "home": "Inicio de Dino",
+      "dashboard": "Panel de Dino"
+    },
+    "initialLoad": "Carga de la página",
+    "scanStatus": {
+      "queued": "En cola",
+      "validating": "Comprobando la URL",
+      "running": "En curso",
+      "analyzing": "Analizando",
+      "completed": "Completado",
+      "failed": "No se pudo probar",
+      "cancelled": "Cancelado"
+    },
+    "scanPhrase": {
+      "queued": "En fila. Dino se está poniendo las gafas.",
+      "validating": "Comprobando la URL y lo que podemos probar.",
+      "running": "Dino está husmeando por tu app…",
+      "analyzing": "Ordenando lo que encontramos. Primero los hechos, nunca las suposiciones."
+    },
+    "testStatus": {
+      "passed": "Aprobado",
+      "failed": "Falló",
+      "skipped": "No se ejecutó",
+      "inconclusive": "No se pudo comprobar"
+    },
+    "severity": {
+      "critical": "Crítico",
+      "high": "Alto",
+      "medium": "Medio",
+      "low": "Bajo",
+      "info": "Info"
+    },
+    "category": {
+      "navigation": "Navegación",
+      "auth": "Registro e inicio de sesión",
+      "form": "Formularios",
+      "responsive": "Diseño en el teléfono",
+      "ux": "Usabilidad",
+      "console_network": "Errores y red"
+    },
+    "findingStatus": {
+      "resolved": "Resuelto",
+      "ignored": "Ignorado",
+      "unconfirmed": "Sin confirmar"
+    },
+    "findingSource": {
+      "rule": {
+        "label": "Observado",
+        "tooltip": "Dino vio que esto ocurría durante la prueba."
+      },
+      "ai": {
+        "label": "Sugerencia de la IA",
+        "tooltip": "Una IA leyó la evidencia y sugirió esto. Compruébalo antes de corregir."
+      }
+    },
+    "confidence": {
+      "high": "Confianza alta",
+      "medium": "Confianza media",
+      "low": "Confianza baja"
+    },
+    "viewport": {
+      "desktop": "Escritorio",
+      "tablet": "Tableta",
+      "mobile": "Teléfono"
+    },
+    "mascot": {
+      "hero": "Dino, un dinosaurio bebé, mirando a través de una lupa",
+      "empty": "Dino sentado junto a una caja vacía",
+      "scanning": "Dino husmeando con una lupa",
+      "found-bug": "Dino señalando un bug con una lupa",
+      "couldnt-test": "Dino sosteniendo un cable desenchufado",
+      "no-issues": "Dino con el pulgar hacia arriba"
+    }
+  },
+  "errors": {
+    "scan": {
+      "target_blocked": "La dirección que escribiste apunta a un lugar que Dino no tiene permitido probar.",
+      "invalid_target": "La dirección que escribiste no es una dirección web que Dino pueda probar.",
+      "timeout": "A Dino se le acabó el tiempo antes de terminar la prueba.",
+      "worker_lost": "La prueba de Dino se detuvo de forma inesperada antes de terminar.",
+      "internal_error": "Algo salió mal por parte de Dino durante la prueba."
+    },
+    "api": {
+      "unauthenticated": "Tu sesión terminó. Inicia sesión de nuevo.",
+      "invalid_request": "Algo en esa solicitud no estaba bien. Revisa lo que escribiste e inténtalo de nuevo.",
+      "authorization_required": "Confirma que tienes permiso para probar esta app.",
+      "invalid_url": "Eso no parece una dirección web. Usa la URL completa, como https://myapp.com.",
+      "target_blocked": "Dino no puede probar esta dirección. Las direcciones locales, privadas e internas están bloqueadas por seguridad.",
+      "scan_already_active": "Ya tienes un análisis en curso. Espera a que termine o cancélalo primero.",
+      "daily_scan_limit": "Llegaste al límite de 10 análisis en 24 horas. Inténtalo de nuevo más tarde.",
+      "scan_not_cancellable": "Este análisis ya terminó, así que no hay nada que cancelar.",
+      "not_found": "No encontramos eso. Puede que se haya eliminado.",
+      "rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "method_not_allowed": "Esa acción no está disponible. Inténtalo de nuevo.",
+      "internal_error": "Algo salió mal por nuestra parte. Inténtalo de nuevo.",
+      "network_error": "No se puede conectar con Dino. Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "scope": {
+    "check": {
+      "pageLoads": "Carga de la página",
+      "links": "Enlaces a otras páginas",
+      "signupLogin": "Registro e inicio de sesión",
+      "forms": "Formularios",
+      "mobile": "Diseño en el teléfono",
+      "usability": "Usabilidad"
+    },
+    "panelTitle": "Qué hará Dino",
+    "collapsibleTitle": "¿Qué probará Dino?",
+    "heading": {
+      "inScan": "Comprobaciones de este análisis",
+      "comingSoon": "Próximamente",
+      "never": "Dino nunca"
+    },
+    "inScan": {
+      "openPage": "Abrir tu página en un navegador Chrome real",
+      "record": "Registrar el código de estado, las redirecciones y el tiempo de carga",
+      "collect": "Recopilar los errores de la consola y las solicitudes fallidas",
+      "screenshot": "Guardar una captura de pantalla con campos de contraseña, correo electrónico y tarjeta enmascarados"
+    },
+    "comingSoon": {
+      "links": "Seguir enlaces a otras páginas",
+      "forms": "Registro, inicio de sesión y formularios",
+      "layouts": "Diseños en teléfono y tableta"
+    },
+    "never": {
+      "payments": "Hace pagos ni envía mensajes reales",
+      "delete": "Borra ni cambia tus datos",
+      "login": "Inicia sesión en cuentas reales o de producción"
+    },
+    "footnote": {
+      "dinobot": "Dino se identifica como DinoBot, para que puedas permitirlo en tu firewall.",
+      "retention": "Las capturas de pantalla se borran a los 30 días."
+    }
+  },
+  "report": {
+    "inconclusive": {
+      "dns_not_found": "Dino no pudo encontrar la dirección de este sitio (falló la búsqueda de DNS).",
+      "connection_refused": "El servidor rechazó la conexión.",
+      "connection_reset": "La conexión se cerró antes de que la página terminara de cargar.",
+      "connection_timeout": "El servidor no respondió a tiempo.",
+      "tls_error": "No se pudo establecer la conexión segura (HTTPS). Puede que el certificado no sea válido.",
+      "navigation_timeout": "La página tardó demasiado en cargar, así que Dino dejó de esperar.",
+      "too_many_redirects": "La página redirigió demasiadas veces.",
+      "empty_response": "El servidor cerró la conexión sin enviar una respuesta.",
+      "blocked_by_policy": "La página envió a Dino a una dirección que no tiene permitido visitar (como una red privada), así que Dino se detuvo por seguridad.",
+      "tunnel_failed": "No se pudo abrir la conexión segura de Dino con el sitio.",
+      "denial_log_incomplete": "La conexión segura de Dino con el sitio fue rechazada, pero su registro de rechazos estaba incompleto, así que no se pudo confirmar el motivo.",
+      "page_crashed": "La página se bloqueó mientras cargaba.",
+      "request_limit": "La página hizo más solicitudes de las que Dino permite en una prueba.",
+      "navigation_failed": "No se pudo cargar la página."
+    }
+  },
+  "metadata": {
+    "title": "Dino · Deja que Dino rompa tu app antes que tus usuarios",
+    "description": "Pega la URL de tu app. Dino navega como un usuario real y te entrega los bugs, la evidencia y un prompt para corregir cada uno.",
+    "ogAlt": "Dino, una mascota de dinosaurio verde con una lupa, junto al titular: Lo creaste con IA. Deja que Dino lo rompa primero."
+  },
+  "marketing": {
+    "nav": {
+      "howItWorks": "Cómo funciona",
+      "checks": "Comprobaciones",
+      "faq": "Preguntas",
+      "logIn": "Iniciar sesión",
+      "signUp": "Crear cuenta",
+      "openDashboard": "Abrir panel",
+      "openMenu": "Abrir menú",
+      "menuTitle": "Menú",
+      "menuDescription": "Enlaces a las secciones de la página y a tu cuenta.",
+      "mainLabel": "Principal"
+    },
+    "footer": {
+      "navLabel": "Pie de página",
+      "tagline": "QA para apps creadas con IA.",
+      "howItWorks": "Cómo funciona",
+      "faq": "Preguntas",
+      "logIn": "Iniciar sesión",
+      "copyright": "© 2026 Dino. Hecho con lupa."
+    },
+    "hero": {
+      "chip": "QA para apps creadas con IA",
+      "title1": "Lo creaste con IA.",
+      "title2": "Deja que <mark></mark><dino>Dino</dino> lo rompa primero.",
+      "subtitle": "Pega la URL de tu app. Dino navega como un usuario real y te entrega los bugs, la evidencia y un prompt para corregir cada uno.",
+      "worksWith": "Funciona con cualquier URL pública: <names></names> o código escrito a mano."
+    },
+    "urlForm": {
+      "ariaLabel": "La URL de tu app",
+      "button": "Probar mi app",
+      "error": "Escribe la dirección completa de tu app, como https://your-app.com."
+    },
+    "demo": {
+      "label": "Informe de ejemplo",
+      "badge": "Ejemplo",
+      "title": "Informe · {app}",
+      "completed": "Completado · {duration}",
+      "checks": "{checks} comprobaciones · {skipped} omitidas",
+      "count": "{count} {severity}",
+      "finding1": "El botón de registro devuelve un error 500",
+      "finding2": "La página de precios es más ancha que el teléfono",
+      "finding3": "El formulario de contacto acepta un correo vacío",
+      "finding4": "El enlace “Empezar” lleva a un 404",
+      "prompt": "En /signup, al enviar un correo y una contraseña válidos aparece una página en blanco, y el registro de red muestra POST /api/signup con un 500. Esperado: se crea la cuenta y el usuario ve un mensaje de confirmación. Reprodúcelo, encuentra la causa en el código (sin suponer) y corrige solo este problema. Agrega una prueba que cubra este caso de registro y no cambies funciones que no tengan relación."
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "Tres pasos. Sin plan de pruebas.",
+      "lead": "No necesitas saber de QA. Dino hace los clics y te cuenta lo que encontró en palabras simples.",
+      "step1": {
+        "title": "Pega tu URL",
+        "text": "Cualquier dirección pública. Confirma que es tuya o que tienes permiso para probarla."
+      },
+      "step2": {
+        "title": "Dino hace clic por todo",
+        "text": "Un navegador real abre tu app, sigue los enlaces, llena formularios con datos falsos y vigila los errores."
+      },
+      "step3": {
+        "title": "Recibe bugs, evidencia y correcciones",
+        "text": "Cada problema viene con una captura de pantalla, los pasos para reproducirlo y un prompt para pegar en tu herramienta de IA."
+      }
+    },
+    "checks": {
+      "eyebrow": "Qué comprueba Dino",
+      "title": "Lo primero que se rompe.",
+      "lead": "Seis tipos de comprobaciones, elegidas para apps hechas deprisa.",
+      "navigation": {
+        "title": "Páginas y enlaces",
+        "text": "Páginas que no cargan, enlaces que no llevan a ninguna parte, páginas de error con las que se toparían tus usuarios."
+      },
+      "auth": {
+        "title": "Registro e inicio de sesión",
+        "text": "Si los formularios de registro e inicio de sesión validan los datos y llevan a la pantalla correcta. Usa solo cuentas de prueba, nunca la tuya."
+      },
+      "form": {
+        "title": "Formularios",
+        "text": "Campos obligatorios, datos claramente incorrectos y si aparece alguna respuesta después de enviar."
+      },
+      "responsive": {
+        "title": "Diseño en el teléfono",
+        "text": "Páginas más anchas que la pantalla, contenido cortado y botones que no se alcanzan en el teléfono."
+      },
+      "ux": {
+        "title": "Usabilidad",
+        "text": "Botones que no hacen nada, pantallas vacías y mensajes de error que nadie entiende."
+      },
+      "console_network": {
+        "title": "Errores y red",
+        "text": "Errores de JavaScript, solicitudes fallidas y recursos rotos, capturados mientras Dino navega."
+      },
+      "note": "Dino nunca hace pagos reales, no envía mensajes reales ni borra datos."
+    },
+    "evidence": {
+      "eyebrow": "Primero, la evidencia",
+      "title": "Evidencia, no opiniones.",
+      "lead": "Cada problema muestra lo que vio Dino: la captura de pantalla, el error de la consola, la solicitud fallida. Después, un prompt de corrección que se apega a los hechos.",
+      "point1": "Capturas de pantalla con los campos de contraseña, correo electrónico y tarjeta enmascarados",
+      "point2": "Pasos para reproducirlo, escritos como lo haría una persona",
+      "point3": "Prompts de corrección que nunca adivinan la causa",
+      "point4": "Etiquetas claras de lo que vio Dino y lo que sugiere la IA",
+      "mockLabel": "Dibujo de un formulario de registro con el campo de contraseña enmascarado",
+      "network": "Red"
+    },
+    "honesty": {
+      "eyebrow": "Honesto por diseño",
+      "title": "Un informe sin problemas no es una garantía. Y te lo decimos.",
+      "lead": "Dino te dice exactamente qué probó, qué omitió y por qué. Nada de sellos de “listo para producción”.",
+      "card1": {
+        "title": "Lo que no probamos",
+        "text": "Cada informe lista las comprobaciones que no se ejecutaron y el motivo."
+      },
+      "card2": {
+        "title": "Nuestras fallas no son tus bugs",
+        "text": "Si Dino no pudo acceder a tu app, lo dice en morado, no como un bug en tu código."
+      },
+      "card3": {
+        "title": "Solo apps que puedes probar",
+        "text": "Confirmas que la app es tuya o que tienes permiso. Las direcciones privadas e internas están bloqueadas."
+      }
+    },
+    "cta": {
+      "title": "Deja que Dino lo rompa antes que tus usuarios."
+    }
+  },
+  "faq": {
+    "eyebrow": "Preguntas frecuentes",
+    "title": "Preguntas, respondidas.",
+    "q1": "¿Qué tipo de apps puede probar Dino?",
+    "a1": "Cualquier app web con una URL pública. Está hecho para apps creadas con herramientas como Lovable, Bolt, Replit, Cursor y Claude Code, pero funciona igual con apps escritas a mano.",
+    "q2": "¿Dino va a cambiar algo en mi sitio?",
+    "a2": "Dino usa datos falsos y evita todo lo que no se puede deshacer: nada de pagos reales, mensajes reales ni borrar datos. Aun así, si puedes, usa una versión de prueba de tu app.",
+    "q3": "¿Un informe sin problemas significa que mi app no tiene bugs?",
+    "a3": "No. Significa que Dino no encontró problemas en las comprobaciones que hizo. Cada informe lista lo que no se probó, para que sepas dónde mirar después.",
+    "q4": "¿Dino es una auditoría de seguridad?",
+    "a4": "No. Dino no hace pruebas de penetración (pentesting) ni certifica seguridad, privacidad o accesibilidad. Encuentra los bugs con los que se toparía un usuario real.",
+    "q5": "¿Tengo que darle mi contraseña a Dino?",
+    "a5": "No. Nunca le des a Dino el acceso de una cuenta real o de producción. Si quieres que pruebe el inicio de sesión, usa una cuenta de prueba desechable.",
+    "q6": "¿Qué pasa con las capturas de pantalla?",
+    "a6": "Los campos de contraseña, correo electrónico y tarjeta se enmascaran antes de guardar la captura, y las capturas se borran a los 30 días.",
+    "q7": "¿Puedo probar un sitio que no es mío?",
+    "a7": "Solo con el permiso explícito de su dueño. Dino te pide confirmarlo antes de cada proyecto nuevo."
+  },
+  "scan": {
+    "cancel": {
+      "pending": "Cancelando…",
+      "button": "Cancelar análisis",
+      "title": "¿Cancelar este análisis?",
+      "description": "Dino dejará de probar. No se cambiará nada en tu sitio.",
+      "keep": "Seguir analizando"
+    },
+    "cancelled": {
+      "title": "Análisis cancelado",
+      "description": "No se cambió nada en tu sitio.",
+      "again": "Volver a analizar",
+      "back": "Volver al proyecto"
+    },
+    "checks": {
+      "title": "Comprobaciones",
+      "unavailable": "Aún no disponible",
+      "running": "En curso",
+      "done": "Listo",
+      "waiting": "En espera"
+    },
+    "copyId": {
+      "label": "Copiar ID del análisis",
+      "error": "No se pudo copiar. Selecciona el ID y cópialo a mano."
+    },
+    "details": {
+      "title": "Detalles",
+      "finalUrl": "URL final",
+      "httpStatus": "Estado HTTP",
+      "redirects": "Redirecciones",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "pageTitle": "Título de la página",
+      "loadTime": "Tiempo de carga",
+      "dom": "(DOM {time})"
+    },
+    "evidence": {
+      "truncated": "Se muestran los primeros {count}. Puede haber más.",
+      "tabConsole": "Consola ({count})",
+      "tabErrors": "Errores de la página ({count})",
+      "tabNetwork": "Red ({count})",
+      "emptyConsole": "Sin errores ni advertencias en la consola.",
+      "emptyErrors": "No hay errores no capturados.",
+      "emptyNetwork": "Sin solicitudes fallidas ni respuestas de error.",
+      "levelError": "error",
+      "levelWarning": "advertencia",
+      "failed": "falló",
+      "blocked": "Bloqueada por seguridad"
+    },
+    "failed": {
+      "title": "Dino no pudo probar tu app",
+      "footnote": "No se cambió nada en tu sitio.",
+      "retry": "Intentar de nuevo",
+      "back": "Volver al proyecto",
+      "scanId": "ID del análisis: <code>{id}</code>",
+      "support": {
+        "targetBlocked": "Esto no es un bug en tu app. Por seguridad, Dino solo visita direcciones públicas.",
+        "invalidTarget": "Esto no es un bug en tu app. Revisa la dirección guardada en este proyecto.",
+        "ourSide": "El problema fue por nuestra parte, no es un bug en tu app."
+      }
+    },
+    "notTested": {
+      "title": "Lo que Dino no probó",
+      "none": "Dino hizo todas las comprobaciones que tiene.",
+      "reason": "Aún no disponible",
+      "footnote": "Un informe sin problemas solo significa que Dino no encontró problemas en las comprobaciones que hizo."
+    },
+    "progress": {
+      "stopping": "Deteniendo el análisis…",
+      "breadcrumb": "Ruta de navegación",
+      "dashboard": "Panel",
+      "scan": "Análisis",
+      "heading": "Análisis en curso",
+      "started": "Empezó <num>{time}</num>",
+      "offline": "Se perdió la conexión. Reintentando…",
+      "leave": "Puedes salir de esta página. El informe estará en tu panel."
+    },
+    "prompt": {
+      "title": "Prompt de corrección",
+      "copy": "Copiar prompt",
+      "copied": "Copiado",
+      "copiedToast": "Copiado. Pégalo en Cursor o Claude Code.",
+      "error": "No se pudo copiar. Selecciona el texto y cópialo a mano."
+    },
+    "report": {
+      "breadcrumb": "Ruta de navegación",
+      "dashboard": "Panel",
+      "report": "Informe",
+      "runAgain": "Analizar de nuevo",
+      "headline": {
+        "passed": "Tu página cargó bien.",
+        "failed": "Tu página devolvió un error.",
+        "inconclusive": "Dino no pudo comprobar tu página."
+      },
+      "meta": "<dateTag>{date}</dateTag> · {viewports}",
+      "metaWithDuration": "<dateTag>{date}</dateTag> · tardó {duration} · {viewports}",
+      "summary": {
+        "status": "Estado",
+        "loadTime": "Tiempo de carga",
+        "consoleErrors": "Errores de consola"
+      },
+      "disclaimer": "Este informe solo cubre las comprobaciones que hizo Dino. No garantiza que tu app no tenga bugs. Mira lo que no se probó <link>más abajo</link>.",
+      "checked": "Qué comprobamos: si {url} se abre en un navegador real.",
+      "noResults": "Dino terminó, pero no hay resultados de comprobaciones para mostrar.",
+      "what": {
+        "failedTitle": "Tu página respondió con un error ({status})",
+        "failedText": "El servidor respondió con HTTP {status}{redirects, plural, =0 {} one { tras # redirección} other { tras # redirecciones}}.",
+        "passedText": "La página cargó con HTTP {status}{redirects, plural, =0 {} one { tras # redirección} other { tras # redirecciones}}.",
+        "inconclusiveTitle": "Dino no pudo comprobar esta página",
+        "notNecessarily": "Esto no es necesariamente un bug en tu app.",
+        "blockedByPolicy": "Tu sitio redirigió a Dino a una dirección que no tiene permitido visitar (como una red privada), así que paramos por seguridad."
+      }
+    },
+    "reportMenu": {
+      "copied": "Enlace del informe copiado.",
+      "error": "No se pudo copiar. Copia la dirección desde tu navegador.",
+      "more": "Más acciones",
+      "copyLink": "Copiar enlace del informe",
+      "back": "Volver al proyecto"
+    },
+    "resultLine": {
+      "active": "Dino está en ello…",
+      "failed": "Dino no pudo probar esta app.",
+      "cancelled": "Análisis cancelado.",
+      "checkPrefix": "Carga de la página:",
+      "consoleErrors": "{count, plural, one {# error de consola} other {# errores de consola}}"
+    },
+    "latest": {
+      "none": "Aún sin analizar.",
+      "label": "Último análisis · <timeTag>{time}</timeTag>"
+    },
+    "run": {
+      "blockedHere": "Espera a que termine el análisis actual o cancélalo.",
+      "blockedElsewhere": "Ya tienes un análisis en curso en otro proyecto.",
+      "running": "Análisis en curso",
+      "starting": "Iniciando…",
+      "button": "Iniciar análisis"
+    },
+    "screenshot": {
+      "title": "Captura de pantalla",
+      "desktop": "Escritorio",
+      "open": "Abrir la captura en tamaño completo",
+      "alt": "Captura de pantalla de la página en escritorio",
+      "altWithUrl": "Captura de pantalla de {url} en escritorio",
+      "loadError": "No se pudo cargar la captura de pantalla.",
+      "retry": "Reintentar",
+      "none": "No hay captura de pantalla para esta comprobación.",
+      "retention": "Las capturas de pantalla se borran a los 30 días.",
+      "masked": "Los campos de contraseña, correo electrónico y tarjeta se enmascaran."
+    },
+    "steps": {
+      "label": "Pasos del análisis",
+      "done": "(hecho)",
+      "current": "(en curso)"
+    }
+  }
+}
