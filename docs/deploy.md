@@ -7,8 +7,15 @@
 
 ## Como publicar uma versão nova
 
-1. Migrations: `SUPABASE_ACCESS_TOKEN=... npx supabase@latest db push --remote` (confirmar antes; nunca db:reset).
-2. Site: na raiz do repo, `VERCEL_TOKEN=... npx vercel@latest deploy --prod --yes`. O `.vercelignore` impede subir `.env*` e caches.
+O projeto da Vercel está ligado ao GitHub (`ottocreater-hub/otto`):
+
+- **Cada PR** ganha um link de pré-visualização (preview) da Vercel.
+- **Cada merge na `main`** publica sozinho em produção. A `main` só aceita PR aprovado pelo dono, com o CI verde.
+
+Passos:
+
+1. Migrations (quando o PR tiver migration nova): depois do merge, `SUPABASE_ACCESS_TOKEN=... npx supabase@latest db push --remote` (confirmar antes; nunca db:reset). Migration é sempre aditiva, para o site antigo continuar funcionando até o deploy novo.
+2. Site: automático no merge. Deploy manual só em emergência: na raiz do repo, `VERCEL_TOKEN=... npx vercel@latest deploy --prod --yes` (o `.vercelignore` impede subir `.env*` e caches).
 3. Conferir: `/pt` e `/login` 200, `/today` 307 para login, `/api/mcp/whoami` 401.
 
 ## Limites conhecidos
