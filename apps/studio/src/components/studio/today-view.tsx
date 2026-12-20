@@ -8,6 +8,7 @@ import { DinoMascot } from "@/components/brand/dino-mascot";
 import { StageBadge } from "@/components/studio/chips";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { addDays, todayLocal } from "@/lib/cards/calendar";
 import type { CardStatus } from "@/lib/cards/model";
 import { buildToday, type TodayItem } from "@/lib/cards/today";
 import { formatLongDate, localDate, upperFirst } from "@/lib/ui/format";
-import { PLATFORM_STYLE, STAGE_STYLE } from "@/lib/ui/studio-labels";
+import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
 type Tone = "record" | "publish" | "overdue";
@@ -54,7 +55,6 @@ function Row({ item }: { item: TodayItem }) {
   const { open } = useCardUrl();
   const { update } = useCards();
   const { card, tag, daysLate } = item;
-  const Icon = PLATFORM_STYLE[card.platform].icon;
 
   // Gravar leva a Edição; publicar leva a Publicado. Só aparece enquanto ainda faz sentido.
   const target: CardStatus | null =
@@ -94,7 +94,7 @@ function Row({ item }: { item: TodayItem }) {
         onClick={() => open(card.id)}
         className="flex h-full min-w-0 flex-1 items-center gap-3 px-4 text-left outline-none first:rounded-t-xl last:rounded-b-xl hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
-        <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        <PlatformIcon platform={card.platform} className="size-4" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">
             {card.title || tCard("noTitle")}

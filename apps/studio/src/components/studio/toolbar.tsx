@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { useCards } from "@/components/studio/cards-provider";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +16,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { parsePlatforms, PLATFORMS, type Platform } from "@/lib/cards/model";
-import { PLATFORM_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
 /** Filtro de rede guardado na URL (`?platform=tiktok,youtube`). Vale para quadro e calendário. */
@@ -73,10 +73,7 @@ export function PlatformFilter() {
               set(PLATFORMS.filter((x) => next.includes(x)));
             }}
           >
-            <span
-              aria-hidden="true"
-              className={cn("size-1.5 rounded-full", PLATFORM_STYLE[p].dot)}
-            />
+            <PlatformIcon platform={p} />
             {t(`platform.${p}`)}
           </DropdownMenuCheckboxItem>
         ))}

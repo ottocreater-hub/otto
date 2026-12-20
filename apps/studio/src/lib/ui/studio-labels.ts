@@ -1,21 +1,9 @@
-import {
-  AtSign,
-  BriefcaseBusiness,
-  Camera,
-  CircleCheck,
-  FileText,
-  Lightbulb,
-  Music2,
-  Play,
-  Scissors,
-  Video,
-  type LucideIcon,
-} from "lucide-react";
-import type { CardStatus, Platform } from "@/lib/cards/model";
+import { CircleCheck, FileText, Lightbulb, Scissors, Video, type LucideIcon } from "lucide-react";
+import type { CardStatus } from "@/lib/cards/model";
 
 /**
- * Aparência de cada etapa e de cada rede, num lugar só. O texto vem do i18n (`studio.stage.*`,
- * `studio.platform.*`). As classes são literais para o Tailwind enxergar. O banco usa `recording`;
+ * Aparência de cada etapa, num lugar só (os logos das redes ficam em `platform-icon.tsx`). O texto
+ * vem do i18n (`studio.stage.*`). As classes são literais para o Tailwind enxergar. O banco usa `recording`;
  * o token de cor da Marina chama `filming`.
  */
 export const STAGE_STYLE: Record<
@@ -52,12 +40,4 @@ export const STAGE_STYLE: Record<
     dot: "bg-stage-published-dot",
     column: "border-t-stage-published-dot",
   },
-};
-
-export const PLATFORM_STYLE: Record<Platform, { icon: LucideIcon; dot: string }> = {
-  tiktok: { icon: Music2, dot: "bg-[#00C2CB]" },
-  youtube: { icon: Play, dot: "bg-[#FF4D4D]" },
-  instagram: { icon: Camera, dot: "bg-[#D6409F]" },
-  x: { icon: AtSign, dot: "bg-foreground" },
-  linkedin: { icon: BriefcaseBusiness, dot: "bg-[#2D8CDB]" },
 };

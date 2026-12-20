@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { usePlatformFilter } from "@/components/studio/toolbar";
 import { DinoMascot } from "@/components/brand/dino-mascot";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -34,7 +35,7 @@ import {
   formatWeekday,
   localDate,
 } from "@/lib/ui/format";
-import { PLATFORM_STYLE, STAGE_STYLE } from "@/lib/ui/studio-labels";
+import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
 type View = "week" | "month";
@@ -74,10 +75,7 @@ function CalendarChip({
       {record ? (
         <Video aria-hidden="true" className="size-3 shrink-0 text-primary" />
       ) : (
-        <span
-          aria-hidden="true"
-          className={cn("size-2 shrink-0 rounded-full", PLATFORM_STYLE[card.platform].dot)}
-        />
+        <PlatformIcon platform={card.platform} className="size-3" />
       )}
       <span className="line-clamp-2 break-words">{card.title}</span>
     </button>

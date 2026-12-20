@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import type { CardStatus, Platform } from "@/lib/cards/model";
-import { PLATFORM_STYLE, STAGE_STYLE } from "@/lib/ui/studio-labels";
+import { PlatformIcon } from "@/components/studio/platform-icon";
+import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
-/** Rede em texto com uma bolinha de cor. Informação, não botão: sem borda e sem pílula. Sem logos de marca. */
+/** Rede em texto com o logo dela. Informação, não botão: sem borda e sem pílula. */
 export function PlatformChip({ platform, className }: { platform: Platform; className?: string }) {
   const t = useTranslations("studio.platform");
   return (
@@ -15,10 +16,7 @@ export function PlatformChip({ platform, className }: { platform: Platform; clas
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("size-1.5 rounded-full", PLATFORM_STYLE[platform].dot)}
-      />
+      <PlatformIcon platform={platform} className="size-3" />
       {t(platform)}
     </span>
   );

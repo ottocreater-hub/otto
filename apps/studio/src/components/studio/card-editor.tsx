@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { CardImages, DropOverlay, useCardImageDrop } from "@/components/studio/card-images";
 import { useCards } from "@/components/studio/cards-provider";
 import { useImagesData } from "@/components/studio/images-provider";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -100,6 +101,7 @@ export function PlatformSelect({
       <SelectContent>
         {PLATFORMS.map((p) => (
           <SelectItem key={p} value={p}>
+            <PlatformIcon platform={p} />
             {t(`platform.${p}`)}
           </SelectItem>
         ))}
