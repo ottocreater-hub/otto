@@ -13,15 +13,15 @@
 ## Equipe
 | Agente | Papel | Modelo |
 |---|---|---|
-| Fernando | Gerente de Desenvolvimento: prioriza, distribui, acompanha, reporta ao dono | Opus 5.5 |
-| Helena | Tech Lead / Arquiteta: planos técnicos, arquitetura, segurança, code review | Opus 5.5 |
-| Marina | Product Designer Lead: marca, mascote, design system, specs de telas | Opus 5.5 |
-| Pedro | Dev Front-end: Next.js, Tailwind, shadcn/ui, landing e telas | Sonnet 5.5 |
-| Júlia | Dev Back-end: API, Supabase (migrations, RLS, Auth, Storage) | Sonnet 5.5 |
-| Caio | Dev Worker/Automação: Playwright isolado, SSRF na rede, análise com Claude | Sonnet 5.5 |
-| Beatriz | QA: testes unitários/e2e, testes de segurança, validação de entregas | Sonnet 5.5 |
+| Fernando | Gerente de Desenvolvimento: prioriza, distribui, acompanha, reporta ao dono | Opus 5.6 |
+| Helena | Tech Lead / Arquiteta: planos técnicos, arquitetura, segurança, code review | Opus 5.6 |
+| Marina | Product Designer Lead: marca, mascote, design system, specs de telas | Opus 5.6 |
+| Pedro | Dev Front-end: Next.js, Tailwind, shadcn/ui, landing e telas | Sonnet 5.6 |
+| Júlia | Dev Back-end: API, Supabase (migrations, RLS, Auth, Storage) | Sonnet 5.6 |
+| Caio | Dev Worker/Automação: Playwright isolado, SSRF na rede, análise com Claude | Sonnet 5.6 |
+| Beatriz | QA: testes unitários/e2e, testes de segurança, validação de entregas | Sonnet 5.6 |
 
-Regra de custo: **quem planeja usa Opus 5.5, quem executa usa Sonnet 5.5**. Executores seguem o plano; se o plano estiver errado ou ambíguo, perguntam ao Tech Lead em vez de improvisar arquitetura.
+Regra de custo: **quem planeja usa Opus 5.6, quem executa usa Sonnet 5.6**. Executores seguem o plano; se o plano estiver errado ou ambíguo, perguntam ao Tech Lead em vez de improvisar arquitetura.
 
 ## Fluxo de trabalho
 1. Fernando define a prioridade (com base no plano de 4 semanas da spec).
