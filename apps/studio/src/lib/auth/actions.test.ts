@@ -6,6 +6,7 @@ const auth = {
   resetPasswordForEmail: vi.fn(),
   getUser: vi.fn(),
   updateUser: vi.fn(),
+  verifyOtp: vi.fn(),
 };
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
@@ -13,6 +14,7 @@ const request = { cookie: undefined as string | undefined, acceptLanguage: null 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     set: vi.fn(),
+    delete: vi.fn(),
     get: (name: string) =>
       name === "dino_locale" && request.cookie ? { value: request.cookie } : undefined,
   }),
@@ -26,7 +28,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { login, resetPassword, signUp } from "./actions";
+import { confirmEmailLink, login, resetPassword, signUp } from "./actions";
 import { initialFormState } from "./form-state";
 
 function form(values: Record<string, string>): FormData {
@@ -191,5 +193,36 @@ describe("resetPassword", () => {
     auth.updateUser.mockResolvedValue({ error: { code: "same_password", status: 422 } });
     const state = await resetPassword(initialFormState, form(passwords));
     expect(state).toEqual({ status: "error", code: "same_password" });
+  });
+});
+
+describe("confirmEmailLink (botão Continuar)", () => {
+  const token_hash = "pkce_0123456789abcdef0123456789abcdef";
+
+  it("o link de recuperação é consumido e vai para /reset-password", async () => {
+    auth.verifyOtp.mockResolvedValue({ error: null });
+    await expect(
+      confirmEmailLink(initialFormState, form({ token_hash, type: "recovery" })),
+    ).rejects.toThrow("REDIRECT:/reset-password");
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ type: "recovery", token_hash });
+  });
+
+  it("link vencido ou usado devolve reset_link_invalid, sem redirecionar", async () => {
+    auth.verifyOtp.mockResolvedValue({ error: { code: "otp_expired", status: 403 } });
+    const state = await confirmEmailLink(initialFormState, form({ token_hash, type: "recovery" }));
+    expect(state).toEqual({ status: "error", code: "reset_link_invalid" });
+  });
+
+  it.each([
+    // Confirmação de e-mail desligada: `email` é recusado até ser religado (ver email-link.ts).
+    { token_hash, type: "email" },
+    { token_hash, type: "magiclink" },
+    { token_hash, type: "email_change" },
+    { token_hash: "curto", type: "recovery" },
+    { token_hash: "", type: "recovery" },
+  ])("formulário inválido %o não chama o Auth", async (values) => {
+    const state = await confirmEmailLink(initialFormState, form(values));
+    expect(state.status).toBe("error");
+    expect(auth.verifyOtp).not.toHaveBeenCalled();
   });
 });

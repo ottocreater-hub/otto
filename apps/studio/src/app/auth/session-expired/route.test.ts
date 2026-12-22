@@ -1,3 +1,4 @@
+import { AuthSessionMissingError } from "@supabase/supabase-js";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -36,6 +37,14 @@ describe("GET /auth/session-expired", () => {
     const response = await GET(request());
     expect(location(response).pathname).toBe("/login");
     expect(auth.signOut).toHaveBeenCalledOnce();
+  });
+
+  it("sessão encerrada em outro aparelho (AuthSessionMissingError) vai para /login", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: null }, error: new AuthSessionMissingError() });
+    const response = await GET(request());
+    expect(response.status).toBe(307);
+    expect(location(response).pathname).toBe("/login");
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
   it("sessão válida NÃO é deslogada por um GET: volta para o dashboard", async () => {

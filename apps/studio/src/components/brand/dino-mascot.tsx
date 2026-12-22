@@ -2,11 +2,16 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export type MascotPose = "hero" | "empty" | "scanning" | "found-bug" | "couldnt-test" | "no-issues";
+export type MascotPose =
+  "hero" | "empty" | "scanning" | "found-bug" | "couldnt-test" | "no-issues" | "issues";
+
+/** Arquivo da pose. Imagem retocada ganha nome novo, para o cache não mostrar a antiga. */
+const poseFile = (pose: MascotPose) => (pose === "hero" ? "hero-2" : pose);
 
 /**
- * Pose do mascote (WebP 800x800 em /public/brand). O tamanho vem por classe.
- * Regra fixa: `found-bug` nunca quando o Otto não conseguiu testar, `couldnt-test` nunca num bug do app.
+ * Pose do mascote (PNG 800x800, fundo transparente, em /public/brand). O tamanho vem por classe.
+ * hero: capa, acenando; empty: triste, caixa vazia; scanning: lupa; found-bug: lupa e joaninha;
+ * couldnt-test: dúvida; no-issues: concluído; issues: preocupado, com uma lista.
  */
 export function DinoMascot({
   pose,
@@ -24,7 +29,7 @@ export function DinoMascot({
   const t = useTranslations("common.mascot");
   return (
     <Image
-      src={`/brand/otto2-${pose}.png`}
+      src={`/brand/otto3-${poseFile(pose)}.png`}
       alt={decorative ? "" : t(pose)}
       width={800}
       height={800}

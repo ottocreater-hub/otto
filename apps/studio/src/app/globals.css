@@ -8,25 +8,25 @@
   --radius: 0.75rem;
 
   --background: #ffffff;
-  --foreground: #2b2930;
+  --foreground: #1d1b22;
   --card: #ffffff;
-  --card-foreground: #2b2930;
+  --card-foreground: #1d1b22;
   --popover: #ffffff;
-  --popover-foreground: #2b2930;
-  --primary: #8b5cf6;
+  --popover-foreground: #1d1b22;
+  --primary: #6d3fe0;
   --primary-foreground: #ffffff;
   --secondary: #f5f4f7;
-  --secondary-foreground: #2b2930;
+  --secondary-foreground: #1d1b22;
   --muted: #f5f4f7;
-  --muted-foreground: #706b78;
-  --accent: #f5f3ff;
-  --accent-foreground: #5b21b6;
-  --destructive: #dc2626;
+  --muted-foreground: #6a6573;
+  --accent: #f1ecfe;
+  --accent-foreground: #5f2fd0;
+  --destructive: #c62828;
   --destructive-foreground: #ffffff;
-  --border: #ecebef;
-  --input: #e5e3e9;
-  --ring: #8b5cf6;
-  --link: #6d28d9;
+  --border: #e9e7ed;
+  --input: #d6d2dd;
+  --ring: #6d3fe0;
+  --link: #5f2fd0;
 
   --chart-1: #8b5cf6;
   --chart-2: #3b82f6;
@@ -34,14 +34,14 @@
   --chart-4: #f97316;
   --chart-5: #8b5cf6;
 
-  --sidebar: #f8f7fa;
-  --sidebar-foreground: #2b2930;
-  --sidebar-primary: #8b5cf6;
+  --sidebar: #f7f6f9;
+  --sidebar-foreground: #1d1b22;
+  --sidebar-primary: #6d3fe0;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #edebf0;
-  --sidebar-accent-foreground: #2b2930;
-  --sidebar-border: #ecebef;
-  --sidebar-ring: #8b5cf6;
+  --sidebar-accent: #eae8ee;
+  --sidebar-accent-foreground: #1d1b22;
+  --sidebar-border: #e9e7ed;
+  --sidebar-ring: #6d3fe0;
 
   /* Severidade e status: bg / fg */
   --sev-critical: #fef2f2;
@@ -70,42 +70,46 @@
   --dino-sun: #ffc94a;
   --stage-idea: #fef7e0;
   --stage-idea-fg: #8a5a00;
-  --stage-idea-dot: #ffc94a;
+  --stage-idea-dot: #e0a100;
   --stage-script: #eff6ff;
   --stage-script-fg: #1d4ed8;
   --stage-script-dot: #3b82f6;
   --stage-filming: #fff1ee;
   --stage-filming-fg: #b4372a;
-  --stage-filming-dot: #ff8a7a;
+  --stage-filming-dot: #ec6a55;
   --stage-editing: #ecfeff;
   --stage-editing-fg: #0e7490;
-  --stage-editing-dot: #06b6d4;
+  --stage-editing-dot: #0891b2;
   --stage-published: #eefbf2;
   --stage-published-fg: #1c7f41;
-  --stage-published-dot: #2fbf62;
+  --stage-published-dot: #25a454;
+  --primary-hover: #5f34c9;
+  --warning: #9a5200;
+  --success: #1f7a43;
+  --float: 0 1px 2px rgb(29 27 34 / 0.06), 0 12px 32px -8px rgb(29 27 34 / 0.16);
 }
 
 .dark {
-  --background: #0d0b12;
-  --foreground: #f5f3f8;
-  --card: #15121c;
-  --card-foreground: #f5f3f8;
-  --popover: #15121c;
-  --popover-foreground: #f5f3f8;
-  --primary: #a78bfa;
-  --primary-foreground: #1e0b46;
-  --secondary: #1c1825;
-  --secondary-foreground: #f5f3f8;
-  --muted: #1c1825;
-  --muted-foreground: #a49db0;
-  --accent: #1f1733;
-  --accent-foreground: #c4b5fd;
-  --destructive: #f87171;
+  --background: #17141d;
+  --foreground: #f1eff5;
+  --card: #2a2533;
+  --card-foreground: #f1eff5;
+  --popover: #221e2a;
+  --popover-foreground: #f1eff5;
+  --primary: #ab8ffb;
+  --primary-foreground: #1a0b3d;
+  --secondary: #2a2533;
+  --secondary-foreground: #f1eff5;
+  --muted: #1f1b27;
+  --muted-foreground: #a8a2b4;
+  --accent: #2b2144;
+  --accent-foreground: #c4b1fd;
+  --destructive: #ff8a80;
   --destructive-foreground: #1a0606;
-  --border: #2a2533;
-  --input: #332c3d;
-  --ring: #a78bfa;
-  --link: #c4b5fd;
+  --border: #2d2836;
+  --input: #453d54;
+  --ring: #ab8ffb;
+  --link: #c4b1fd;
 
   --chart-1: #a78bfa;
   --chart-2: #60a5fa;
@@ -113,14 +117,14 @@
   --chart-4: #fb923c;
   --chart-5: #a78bfa;
 
-  --sidebar: #100d16;
-  --sidebar-foreground: #f5f3f8;
-  --sidebar-primary: #a78bfa;
-  --sidebar-primary-foreground: #1e0b46;
-  --sidebar-accent: #1f1733;
-  --sidebar-accent-foreground: #c4b5fd;
-  --sidebar-border: #2a2533;
-  --sidebar-ring: #a78bfa;
+  --sidebar: #131019;
+  --sidebar-foreground: #f1eff5;
+  --sidebar-primary: #ab8ffb;
+  --sidebar-primary-foreground: #1a0b3d;
+  --sidebar-accent: #262130;
+  --sidebar-accent-foreground: #f1eff5;
+  --sidebar-border: #2d2836;
+  --sidebar-ring: #ab8ffb;
 
   --sev-critical: #2a1414;
   --sev-critical-fg: #fca5a5;
@@ -148,35 +152,22 @@
   --stage-editing-fg: #67e8f9;
   --stage-published: #0f2416;
   --stage-published-fg: #7edf9f;
-}
-
-/* Escuro do app (menu do usuário > Tema). A landing é escura por conta própria (wrapper `.dark`
-   com os valores acima) e não muda: o seletor `html.dark` só vale na raiz. */
-html.dark {
-  --background: #17141d;
-  --foreground: #ebe8f0;
-  --card: #1e1a25;
-  --card-foreground: #ebe8f0;
-  --popover: #1e1a25;
-  --popover-foreground: #ebe8f0;
-  --muted: #24202c;
-  --secondary: #24202c;
-  --secondary-foreground: #ebe8f0;
-  --muted-foreground: #a49db0;
-  --border: #2d2836;
-  --input: #352f3f;
-  --sidebar: #13111a;
-  --sidebar-foreground: #ebe8f0;
-  --sidebar-accent: #25212d;
-  --sidebar-accent-foreground: #ebe8f0;
-  --sidebar-border: #25212d;
+  --primary-hover: #bda7fc;
+  --warning: #f3b65b;
+  --success: #7edf9f;
+  --stage-idea-dot: #f5c451;
+  --stage-script-dot: #60a5fa;
+  --stage-filming-dot: #ff8a7a;
+  --stage-editing-dot: #22b8d6;
+  --stage-published-dot: #3ecf74;
+  --float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 16px 40px -8px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-logo: var(--font-fredoka), var(--font-figtree), sans-serif;
+  --font-logo: var(--font-fredoka), var(--font-inter), sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -191,6 +182,7 @@ html.dark {
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -204,6 +196,9 @@ html.dark {
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-link: var(--link);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --shadow-float: var(--float);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -236,12 +231,10 @@ html.dark {
   --color-status-inconclusive-fg: var(--status-inconclusive-fg);
 
   --color-dino-50: #f5f3ff;
-  --color-dino-100: #d5f6df;
   --color-dino-200: #ddd6fe;
   --color-dino-300: #c4b5fd;
   --color-dino-400: #a78bfa;
   --color-dino-500: #8b5cf6;
-  --color-dino-600: #22a04f;
   --color-dino-700: #6d28d9;
   --color-dino-800: #5b21b6;
   --color-dino-900: #3b1a78;
@@ -258,9 +251,6 @@ html.dark {
   /* Radii maiores que o 2xl (componentes shadcn e landing) */
   --radius-3xl: calc(var(--radius) + 16px);
   --radius-4xl: calc(var(--radius) + 20px);
-
-  /* Brilho do CTA (só landing, tema escuro) */
-  --shadow-glow: 0 0 0 1px rgb(167 139 250 / 0.25), 0 8px 40px -8px rgb(167 139 250 / 0.45);
 
   /* Assinaturas de movimento do Otto */
   --animate-dino-bob: dino-bob 0.9s var(--ease-dino) infinite alternate;
@@ -309,10 +299,22 @@ html.dark {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  :focus-visible {
+    outline-offset: 2px;
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    font-size: 0.9375rem;
+    line-height: 1.4667;
+    letter-spacing: -0.006em;
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    letter-spacing: 0;
   }
   html {
     @apply font-sans;
@@ -335,13 +337,32 @@ html.dark {
   }
 }
 
+/* Movimento reduzido: troca imediata, sem deslocamento nem entrada em sequência. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
 /* Editor do roteiro (estilo Notion): documento com títulos fortes, listas e checklist clicável. */
 .script-editor .script-prose {
-  min-height: 11rem;
+  min-height: 5.5rem;
   outline: none;
+  /* 16 px no celular, para o iPhone não dar zoom; 15 px nas telas maiores. */
   font-size: 1rem;
-  line-height: 1.75;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+}
+@media (width >= 48rem) {
+  .script-editor .script-prose {
+    font-size: 0.9375rem;
+  }
 }
 .script-editor .script-prose > * + * {
   margin-top: 0.4rem;
@@ -350,20 +371,20 @@ html.dark {
 .script-editor .script-prose h2,
 .script-editor .script-prose h3 {
   font-family: var(--font-display, inherit);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
-  line-height: 1.25;
-  margin-top: 1.4em;
+  line-height: 1.3;
+  margin-top: 1.2em;
   text-wrap: balance;
 }
 .script-editor .script-prose h1 {
-  font-size: 1.875rem;
+  font-size: 1.375rem;
 }
 .script-editor .script-prose h2 {
-  font-size: 1.5rem;
+  font-size: 1.1875rem;
 }
 .script-editor .script-prose h3 {
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
 }
 .script-editor .script-prose > :first-child {
   margin-top: 0;

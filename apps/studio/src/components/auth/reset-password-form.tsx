@@ -57,6 +57,7 @@ export function ResetPasswordForm() {
           ) : null}
         </Field>
       </FieldGroup>
+      <p className="text-[13px] text-muted-foreground">{t("reconnect")}</p>
       <Button type="submit" size="xl" disabled={isPending} className="mt-2 w-full">
         {isPending ? <Spinner data-icon="inline-start" role="presentation" /> : null}
         {isPending ? t("pending") : t("button")}

@@ -1,0 +1,172 @@
+import { cacheLife } from "next/cache";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  devGithubInfo,
+  DOWNLOAD_FILES,
+  downloadUrl,
+  fetchFiles,
+  fetchStars,
+  getGithubInfo,
+} from "./github";
+
+// Imita o que o Next faz em `unstable_cache`: guarda o último resultado bom e o devolve quando a
+// nova consulta falha. Aqui todo valor guardado já nasce vencido, para cada chamada consultar de novo.
+const store = vi.hoisted(() => new Map<string, unknown>());
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  unstable_cache: (run: () => Promise<unknown>, keys: string[]) => async () => {
+    try {
+      const value = await run();
+      store.set(keys.join(), value);
+      return value;
+    } catch (error) {
+      if (store.has(keys.join())) return store.get(keys.join());
+      throw error;
+    }
+  },
+}));
+
+const REPO = "https://api.github.com/repos/ottocreater-hub/otto";
+
+function fakeFetch(answers: { repo: [number, unknown]; release: [number, unknown] }) {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const [status, body] = String(input) === REPO ? answers.repo : answers.release;
+    return new Response(JSON.stringify(body), { status });
+  });
+}
+
+const asset = (name: string, state = "uploaded") => ({ name, state });
+
+const published = { assets: Object.values(DOWNLOAD_FILES).map((name) => asset(name)) };
+const ALL = ["macArm", "macIntel", "windows"];
+const github = (repo: [number, unknown], release: [number, unknown]) =>
+  vi.stubGlobal("fetch", fakeFetch({ repo, release }));
+
+/** `fetch` que nunca responde: só desiste quando o limite de espera cancela. */
+const silent = () =>
+  vi.fn(
+    (_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      }),
+  );
+
+afterEach(() => {
+  store.clear();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe("consulta ao GitHub", () => {
+  it("repositório sem estrelas e sem versão (o estado de hoje)", async () => {
+    github([200, { stargazers_count: 0 }], [404, { message: "Not Found" }]);
+    expect(await fetchStars()).toBeNull();
+    expect(await fetchFiles()).toEqual([]);
+  });
+
+  it("com estrelas e os três arquivos", async () => {
+    github([200, { stargazers_count: 1234 }], [200, published]);
+    expect(await getGithubInfo()).toEqual({ stars: 1234, files: ALL });
+  });
+
+  it("só oferece o que existe e terminou de subir", async () => {
+    github(
+      [200, { stargazers_count: 2 }],
+      [
+        200,
+        {
+          assets: [
+            asset(DOWNLOAD_FILES.macArm),
+            asset(DOWNLOAD_FILES.windows, "starter"),
+            asset("Otto-mac-x64.dmg.blockmap"),
+          ],
+        },
+      ],
+    );
+    expect(await fetchFiles()).toEqual(["macArm"]);
+  });
+
+  it("GitHub limitando ou com erro é falha, não resposta vazia", async () => {
+    github([403, {}], [500, {}]);
+    await expect(fetchStars()).rejects.toThrow("403");
+    await expect(fetchFiles()).rejects.toThrow("500");
+  });
+
+  it("corpo estranho não quebra", async () => {
+    github([200, null], [200, { assets: "x" }]);
+    expect(await getGithubInfo()).toEqual({ stars: null, files: [] });
+  });
+
+  it("GitHub que não responde é abandonado no limite de espera", async () => {
+    const started = Date.now();
+    await expect(fetchStars(silent(), 50)).rejects.toThrow();
+    await expect(fetchFiles(silent(), 50)).rejects.toThrow();
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+});
+
+describe("último resultado bom", () => {
+  it("falha depois de um resultado bom mantém o número e os botões", async () => {
+    github([200, { stargazers_count: 7 }], [200, published]);
+    await getGithubInfo();
+    github([500, {}], [403, {}]);
+    expect(await getGithubInfo()).toEqual({ stars: 7, files: ALL });
+    expect(cacheLife).toHaveBeenLastCalledWith(expect.objectContaining({ revalidate: 3600 }));
+  });
+
+  it("falha só da consulta da versão mantém os botões e atualiza o número", async () => {
+    github([200, { stargazers_count: 7 }], [200, published]);
+    await getGithubInfo();
+    github([200, { stargazers_count: 8 }], [500, {}]);
+    expect(await getGithubInfo()).toEqual({ stars: 8, files: ALL });
+  });
+
+  it("falha só da versão sem resultado anterior ainda mostra o número", async () => {
+    github([200, { stargazers_count: 8 }], [500, {}]);
+    expect(await getGithubInfo()).toEqual({ stars: 8, files: [] });
+    expect(cacheLife).toHaveBeenLastCalledWith(expect.objectContaining({ revalidate: 300 }));
+  });
+
+  it("build com o GitHub fora do ar não quebra nem trava", async () => {
+    vi.stubGlobal("fetch", silent());
+    const started = Date.now();
+    expect(await getGithubInfo()).toEqual({ stars: null, files: [] });
+    // As duas consultas correm juntas, cada uma com limite de 2,5 s.
+    expect(Date.now() - started).toBeLessThan(4000);
+    expect(cacheLife).toHaveBeenLastCalledWith(expect.objectContaining({ revalidate: 300 }));
+  });
+});
+
+describe("variáveis de desenvolvimento", () => {
+  const vars = { OTTO_DEV_GITHUB_STARS: "128", OTTO_DEV_GITHUB_RELEASE: "1" };
+
+  it("simulam estrelas e versão no next dev", () => {
+    expect(devGithubInfo({ NODE_ENV: "development", ...vars })).toEqual({
+      stars: 128,
+      files: ["macArm", "macIntel", "windows"],
+    });
+  });
+
+  it.each(["production", "test", undefined])("não valem com NODE_ENV=%s", (NODE_ENV) => {
+    expect(devGithubInfo({ NODE_ENV, ...vars })).toBeNull();
+  });
+
+  it("sem elas, o next dev pergunta ao GitHub", () => {
+    expect(devGithubInfo({ NODE_ENV: "development" })).toBeNull();
+  });
+
+  it("em produção a página usa a resposta do GitHub, mesmo com as variáveis", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("OTTO_DEV_GITHUB_STARS", "128");
+    vi.stubEnv("OTTO_DEV_GITHUB_RELEASE", "1");
+    vi.stubGlobal("fetch", fakeFetch({ repo: [200, {}], release: [404, {}] }));
+    expect(await getGithubInfo()).toEqual({ stars: null, files: [] });
+  });
+});
+
+it("o link baixa direto da última versão", () => {
+  expect(downloadUrl("windows")).toBe(
+    "https://github.com/ottocreater-hub/otto/releases/latest/download/Otto-windows-x64.exe",
+  );
+});

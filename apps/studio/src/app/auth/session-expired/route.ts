@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_AFTER_LOGIN } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
@@ -46,8 +47,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url, { headers: NO_STORE });
   }
 
+  // Sessão encerrada em outro aparelho (ou já sem cookie): o supabase-js troca o `session_not_found` do Auth por
+  // AuthSessionMissingError (400, sem `code`). Sem este caso a pessoa fica presa no 503.
   const invalid =
     error === null ||
+    isAuthSessionMissingError(error) ||
     INVALID_SESSION.has(error.code ?? "") ||
     error.status === 401 ||
     error.status === 403 ||

@@ -1,11 +1,12 @@
 "use client";
 
-import { Maximize2 } from "lucide-react";
+import { CloseIcon, CopyIcon, ExpandIcon, MoreIcon, TrashIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { usePreferredPlatform } from "@/components/onboarding/onboarding-provider";
 import { CardImagesDisabled } from "@/components/studio/card-images";
 import {
   CardEditor,
@@ -33,21 +34,33 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
 import { isDateString } from "@/lib/cards/calendar";
+import { shouldWarnMissing } from "@/lib/cards/deletions";
 import { isPlatform, isStatus, LIMITS, type CardStatus, type Platform } from "@/lib/cards/model";
 
-function readLastPlatform(): Platform {
+/** Painel solto, a 12 px das bordas; no celular, a tela toda. */
+const PANEL =
+  "gap-0 duration-[250ms] ease-[var(--ease-dino)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px]";
+
+function readLastPlatform(fallback: Platform): Platform {
   try {
     const v = window.localStorage.getItem(LAST_PLATFORM_KEY);
-    return isPlatform(v) ? v : "tiktok";
+    return isPlatform(v) ? v : fallback;
   } catch {
-    return "tiktok";
+    return fallback;
   }
 }
 
@@ -55,22 +68,25 @@ function readLastPlatform(): Platform {
 function CreateForm({
   initialStatus,
   initialDate,
+  initialTitle,
   onCreated,
 }: {
   initialStatus: CardStatus;
   initialDate: string | null;
+  initialTitle: string;
   onCreated: (id: string) => void;
 }) {
   const t = useTranslations("studio.card");
   const { create } = useCards();
-  const [title, setTitle] = useState("");
-  const [platform, setPlatform] = useState<Platform>("tiktok");
+  const [title, setTitle] = useState(initialTitle);
+  const preferred = usePreferredPlatform();
+  const [platform, setPlatform] = useState<Platform>(preferred);
   const [status, setStatus] = useState<CardStatus>(initialStatus);
   const [date, setDate] = useState<string | null>(initialDate);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura única ao montar (ou carga inicial assíncrona)
-  useEffect(() => setPlatform(readLastPlatform()), []);
+  useEffect(() => setPlatform(readLastPlatform(preferred)), [preferred]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -95,7 +111,11 @@ function CreateForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-1 flex-col gap-5 px-6 pb-6" noValidate>
+    <form
+      onSubmit={submit}
+      className="flex flex-1 flex-col gap-5 overflow-y-auto px-7 pb-6"
+      noValidate
+    >
       <Field id="new-title" label={t("titleLabel")}>
         <Input
           id="new-title"
@@ -136,9 +156,12 @@ export function CardSheet() {
   const t = useTranslations("studio.card");
   const ti = useTranslations("studio.images");
   const { current, close, open } = useCardUrl();
-  const { cards, state } = useCards();
+  const { cards, state, deletedHere, forgetDeleted } = useCards();
   const { activeCount, cancelCard } = useImageUploads();
+  const tp = useTranslations("studio.cardPage");
+  const tc = useTranslations("common");
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const editor = useRef<CardEditorHandle>(null);
   const search = useSearchParams();
@@ -151,7 +174,9 @@ export function CardSheet() {
     () => (current && !isNew && !onCardPage ? cards.find((c) => c.id === current) : undefined),
     [cards, current, isNew, onCardPage],
   );
-  const missing = Boolean(current) && !isNew && !onCardPage && state === "ready" && !card;
+  const missing =
+    !onCardPage && shouldWarnMissing({ current, cards, ready: state === "ready", deletedHere });
+  useEffect(() => forgetDeleted(current), [current, pathname, forgetDeleted]);
   useEffect(() => {
     if (missing) {
       toast(t("notFound"));
@@ -161,6 +186,8 @@ export function CardSheet() {
 
   const rawStatus = search.get("status");
   const rawDate = search.get("date");
+  // Vem da busca: "Criar cartão “…”".
+  const newTitle = (search.get("title") ?? "").slice(0, LIMITS.title);
   const pageHref = card ? `/cards/${card.id}?from=${pathname.slice(1)}` : "";
   const openNow = !onCardPage && Boolean(current) && (isNew || Boolean(card));
 
@@ -174,18 +201,32 @@ export function CardSheet() {
         else close();
       }}
     >
-      <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[520px]">
-        {isNew ? (
-          <SheetHeader className="px-6">
-            <SheetTitle>{t("new")}</SheetTitle>
-            <SheetDescription>{t("newDescription")}</SheetDescription>
-          </SheetHeader>
-        ) : (
-          <div className="flex h-14 shrink-0 items-center gap-2 border-b pr-14 pl-4">
-            <SheetTitle className="sr-only">{t("sheetTitle")}</SheetTitle>
-            <SheetDescription className="sr-only">{t("sheetDescription")}</SheetDescription>
-            {card ? (
-              <Button asChild variant="ghost" size="sm" title={t("openPageHint")}>
+      <SheetContent
+        showCloseButton={false}
+        overlayClassName="bg-transparent dark:bg-black/30"
+        className={PANEL}
+        // Sem isto o foco inicial cairia no botão "mais", já com o contorno: fica no painel.
+        onOpenAutoFocus={(e) => {
+          if (isNew) return;
+          e.preventDefault();
+          if (e.currentTarget instanceof HTMLElement) e.currentTarget.focus();
+        }}
+      >
+        <div className="flex h-16 shrink-0 items-center gap-1 pr-3 pl-7">
+          {isNew ? (
+            <SheetTitle className="mr-auto text-xl font-semibold tracking-[-0.014em]">
+              {t("new")}
+            </SheetTitle>
+          ) : (
+            <>
+              <SheetTitle className="sr-only">{t("sheetTitle")}</SheetTitle>
+              <SheetDescription className="sr-only">{t("sheetDescription")}</SheetDescription>
+              <SaveStatus state={saveState} className="mr-auto" />
+            </>
+          )}
+          {card ? (
+            <>
+              <Button asChild variant="ghost" size="icon" title={t("openPageHint")}>
                 <Link
                   href={pageHref}
                   aria-label={t("openPage")}
@@ -196,17 +237,48 @@ export function CardSheet() {
                     router.push(pageHref);
                   }}
                 >
-                  <Maximize2 aria-hidden="true" data-icon="inline-start" />
-                  <span className="max-sm:sr-only">{t("openPage")}</span>
+                  <ExpandIcon aria-hidden="true" />
                 </Link>
               </Button>
-            ) : null}
-            <SaveStatus state={saveState} className="ml-auto" />
-          </div>
-        )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label={tp("actions")}>
+                    <MoreIcon aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      void navigator.clipboard
+                        ?.writeText(`${window.location.origin}/cards/${card.id}`)
+                        .then(() => toast(tp("linkCopied")));
+                    }}
+                  >
+                    <CopyIcon aria-hidden="true" />
+                    {tp("copyLink")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
+                    <TrashIcon aria-hidden="true" />
+                    {t("delete")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : null}
+          <SheetClose asChild>
+            <Button variant="ghost" size="icon" aria-label={tc("close")}>
+              <CloseIcon aria-hidden="true" />
+            </Button>
+          </SheetClose>
+        </div>
+        {isNew ? (
+          <SheetDescription className="px-7 pb-5">{t("newDescription")}</SheetDescription>
+        ) : null}
         {isNew ? (
           <CreateForm
-            key="new"
+            key={`new-${newTitle}`}
+            initialTitle={newTitle}
             initialStatus={isStatus(rawStatus) ? rawStatus : "idea"}
             initialDate={isDateString(rawDate) ? rawDate : null}
             onCreated={(id) => open(id)}
@@ -219,6 +291,8 @@ export function CardSheet() {
             layout="panel"
             onClosed={close}
             onSaveState={setSaveState}
+            deleteOpen={confirmDelete}
+            onDeleteOpenChange={setConfirmDelete}
           />
         ) : null}
       </SheetContent>

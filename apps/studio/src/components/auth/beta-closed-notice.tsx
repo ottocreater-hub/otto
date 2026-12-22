@@ -1,4 +1,4 @@
-import { Ticket } from "lucide-react";
+import { TicketIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -10,7 +10,7 @@ export function BetaClosedNotice({ className }: { className?: string }) {
   const t = useTranslations("auth.betaClosed");
   return (
     <Alert role="status" className={className}>
-      <Ticket aria-hidden="true" />
+      <TicketIcon aria-hidden="true" />
       <AlertDescription className="text-foreground">{t("message")}</AlertDescription>
     </Alert>
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, Copy, KeyRound, Plus } from "lucide-react";
+import { CheckIcon, CopyIcon, KeyIcon, PlusIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -35,6 +35,7 @@ import {
   claudeCodeCommand,
   claudeDesktopConfig,
   connectionStatus,
+  createTokenErrorKey,
   TOKEN_COLUMNS,
   TOKEN_PLACEHOLDER,
   type ApiTokenRow,
@@ -43,7 +44,10 @@ import { notifyTokensChanged } from "@/lib/cards/use-connected";
 import { formatRelative } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
 
-const DESKTOP_FILE = "~/Library/Application Support/Claude/claude_desktop_config.json";
+const DESKTOP_FILE_MAC = "~/Library/Application Support/Claude/claude_desktop_config.json";
+const DESKTOP_FILE_WINDOWS = "%APPDATA%\\Claude\\claude_desktop_config.json";
+const LOCAL_CONNECTOR_GUIDE =
+  "https://github.com/ottocreater-hub/otto/blob/main/apps/mcp/README.md";
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -59,11 +63,13 @@ function CopyButton({
   label,
   onCopied,
   variant = "outline",
+  className,
 }: {
   text: string;
   label: string;
   onCopied?: () => void;
   variant?: "outline" | "default" | "ghost";
+  className?: string;
 }) {
   const t = useTranslations("studio.connect");
   const [done, setDone] = useState(false);
@@ -72,6 +78,7 @@ function CopyButton({
       type="button"
       variant={variant}
       size="sm"
+      className={className}
       onClick={async () => {
         if (await copyText(text)) {
           setDone(true);
@@ -81,9 +88,9 @@ function CopyButton({
       }}
     >
       {done ? (
-        <Check aria-hidden="true" data-icon="inline-start" />
+        <CheckIcon aria-hidden="true" data-icon="inline-start" />
       ) : (
-        <Copy aria-hidden="true" data-icon="inline-start" />
+        <CopyIcon aria-hidden="true" data-icon="inline-start" />
       )}
       {done ? t("copied") : label}
     </Button>
@@ -97,14 +104,14 @@ function CodeBlock({ text, token }: { text: string; token: string | null }) {
   const withToken = token ? text.split(TOKEN_PLACEHOLDER).join(token) : null;
   const plain = text.split(TOKEN_PLACEHOLDER).join(t("placeholder"));
   return (
-    <div className="grid gap-2">
-      <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs leading-5">
+    <div className="grid gap-3 rounded-lg bg-muted p-4">
+      <pre className="font-mono text-[13px] leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]">
         <code>
           {parts.map((part, i) => (
             <span key={i}>
               {part}
               {i < parts.length - 1 ? (
-                <mark className="rounded bg-amber-200 px-1 text-amber-950 dark:bg-amber-400/30 dark:text-amber-100">
+                <mark className="rounded bg-background px-1 font-semibold text-warning">
                   {t("placeholder")}
                 </mark>
               ) : null}
@@ -121,16 +128,26 @@ function CodeBlock({ text, token }: { text: string; token: string | null }) {
             onCopied={() => toast(t("copiedToast"))}
           />
         ) : null}
-        <CopyButton text={plain} label={t("copyTemplate")} />
+        <CopyButton text={plain} label={t("copyTemplate")} className="bg-background" />
         {!withToken ? (
-          <span className="text-xs text-muted-foreground">{t("noTokenHint")}</span>
+          <span className="text-[13px] text-muted-foreground">{t("noTokenHint")}</span>
         ) : null}
       </div>
     </div>
   );
 }
 
-export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: string }) {
+/** Título de um passo: número apagado e título de seção, sem caixa. */
+function StepTitle({ id, step, children }: { id: string; step: number; children: ReactNode }) {
+  return (
+    <h2 id={id} className="flex gap-2 text-xl leading-[26px] font-semibold tracking-[-0.01em]">
+      <span className="text-muted-foreground">{`${step}.`}</span>
+      {children}
+    </h2>
+  );
+}
+
+export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
   const t = useTranslations("studio.connect");
   const locale = useLocale();
   const [tokens, setTokens] = useState<ApiTokenRow[] | null>(null);
@@ -143,12 +160,9 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
   const [busy, setBusy] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [toRevoke, setToRevoke] = useState<ApiTokenRow | null>(null);
-  const [apiUrl, setApiUrl] = useState("http://localhost:3000");
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura única ao montar (ou carga inicial assíncrona)
-    setApiUrl(window.location.origin);
     return () => {
       mounted.current = false;
     };
@@ -182,28 +196,22 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
     ? connectionStatus(tokens)
     : { state: "none" as const, lastUsedAt: null };
   const connected = connection.state === "connected";
-  const codeCommand = useMemo(
-    () => claudeCodeCommand({ node: nodePath, file: mcpFile, apiUrl }),
-    [nodePath, mcpFile, apiUrl],
-  );
-  const desktopConfig = useMemo(
-    () => claudeDesktopConfig({ node: nodePath, file: mcpFile, apiUrl }),
-    [nodePath, mcpFile, apiUrl],
-  );
+  const codeCommand = claudeCodeCommand(mcpUrl);
+  const desktopConfig = claudeDesktopConfig(mcpUrl);
+  // O conector do app do Claude é chamado pelos servidores da Anthropic: só alcança um site público com https.
+  const publicSite = mcpUrl.startsWith("https://");
 
   async function createToken(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setCreateError(null);
-    const { data, error } = await getCardsClient().rpc("create_api_token", {
+    const { data, error, status } = await getCardsClient().rpc("create_api_token", {
       p_name: name.trim() || t("defaultName"),
     });
     setBusy(false);
     const token = (data as { token?: unknown } | null)?.token;
     if (error || typeof token !== "string") {
-      setCreateError(
-        error?.message.includes("token_limit_reached") ? t("limitError") : t("createError"),
-      );
+      setCreateError(t(createTokenErrorKey(error, status)));
       return;
     }
     setSessionToken(token);
@@ -226,38 +234,34 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
   const prompts = [t("prompt1"), t("prompt2"), t("prompt3")];
 
   return (
-    <div className="mx-auto grid w-full max-w-[760px] gap-10">
-      <div className="flex flex-wrap items-center gap-3">
-        <Badge variant={connected ? "default" : "secondary"} className="gap-1.5">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "size-2 rounded-full",
-              connected ? "bg-stage-published-dot" : "bg-muted-foreground",
-            )}
-          />
+    <div className="grid gap-10">
+      <p className="-mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
+        <span
+          aria-hidden="true"
+          className={cn("size-2 rounded-full", connected ? "bg-success" : "bg-muted-foreground")}
+        />
+        <span className="font-medium">
           {connected
             ? t("connected")
             : connection.state === "waiting"
               ? t("waitingFirstUse")
               : t("notConnected")}
-        </Badge>
+        </span>
         {connection.lastUsedAt ? (
-          <span className="text-sm text-muted-foreground">
+          <span className="text-muted-foreground">
             {t("lastUsedAgo", { when: formatRelative(connection.lastUsedAt, locale, now) })}
           </span>
         ) : null}
-      </div>
+      </p>
 
       {/* Passo 1 */}
       <section aria-labelledby="step1" className="grid gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="step1" className="font-display text-xl font-semibold">
-              {"1. "}
+            <StepTitle id="step1" step={1}>
               {t("step1")}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t("step1Text")}</p>
+            </StepTitle>
+            <p className="mt-1 text-[15px] text-muted-foreground">{t("step1Text")}</p>
           </div>
           <Button
             onClick={() => {
@@ -266,7 +270,7 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
               setDialog("name");
             }}
           >
-            <Plus aria-hidden="true" data-icon="inline-start" />
+            <PlusIcon aria-hidden="true" data-icon="inline-start" />
             {t("generate")}
           </Button>
         </div>
@@ -278,19 +282,17 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
             <AlertDescription>{t("loadError")}</AlertDescription>
           </Alert>
         ) : tokens!.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-            {t("none")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("none")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto border-y">
             <table className="w-full text-sm" aria-label={t("tableLabel")}>
-              <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2 font-medium">{t("colName")}</th>
-                  <th className="px-3 py-2 font-medium">{t("colPrefix")}</th>
+                  <th className="py-2 pr-3 font-medium">{t("colName")}</th>
+                  <th className="hidden px-3 py-2 font-medium sm:table-cell">{t("colPrefix")}</th>
                   <th className="hidden px-3 py-2 font-medium sm:table-cell">{t("colCreated")}</th>
                   <th className="px-3 py-2 font-medium">{t("colLastUsed")}</th>
-                  <th className="px-3 py-2" />
+                  <th className="py-2" />
                 </tr>
               </thead>
               <tbody>
@@ -299,8 +301,15 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
                     key={row.id}
                     className={cn("border-t", row.revoked_at && "text-muted-foreground")}
                   >
-                    <td className="max-w-40 truncate px-3 py-2 font-medium">{row.name}</td>
-                    <td className="px-3 py-2 font-mono text-xs">{row.prefix}…</td>
+                    <td className="max-w-40 truncate py-2 pr-3 font-medium">
+                      {row.name}
+                      <span className="block font-mono text-xs font-normal text-muted-foreground sm:hidden">
+                        {row.prefix}…
+                      </span>
+                    </td>
+                    <td className="hidden px-3 py-2 font-mono text-xs sm:table-cell">
+                      {row.prefix}…
+                    </td>
                     <td className="hidden px-3 py-2 sm:table-cell">
                       {formatRelative(row.created_at, locale, now)}
                     </td>
@@ -309,7 +318,7 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
                         ? formatRelative(row.last_used_at, locale, now)
                         : t("never")}
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="py-2 text-right">
                       {row.revoked_at ? (
                         <Badge variant="secondary">{t("revoked")}</Badge>
                       ) : (
@@ -335,14 +344,13 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
       {/* Passo 2 */}
       <section aria-labelledby="step2" className="grid gap-4">
         <div>
-          <h2 id="step2" className="font-display text-xl font-semibold">
-            {"2. "}
+          <StepTitle id="step2" step={2}>
             {t("step2")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("step2Text")}</p>
+          </StepTitle>
+          <p className="mt-1 text-[15px] text-muted-foreground">{t("step2Text")}</p>
         </div>
         <Tabs defaultValue="code">
-          <TabsList>
+          <TabsList className="max-md:group-data-horizontal/tabs:h-13">
             <TabsTrigger value="code">{t("tabCode")}</TabsTrigger>
             <TabsTrigger value="desktop">{t("tabDesktop")}</TabsTrigger>
           </TabsList>
@@ -350,34 +358,66 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
             <p className="text-sm">{t("codeLead")}</p>
             <CodeBlock text={codeCommand} token={sessionToken} />
           </TabsContent>
-          <TabsContent value="desktop" className="grid gap-3 pt-2">
-            <p className="text-sm">{t("desktopLead")}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("desktopFile")}
-              {": "}
-              <code className="font-mono">{DESKTOP_FILE}</code>
-            </p>
-            <CodeBlock text={desktopConfig} token={sessionToken} />
+          <TabsContent value="desktop" className="grid gap-4 pt-2">
+            {publicSite ? (
+              <div className="grid gap-3">
+                <p className="text-sm">{t("connectorLead")}</p>
+                <ol className="grid list-decimal gap-1.5 pl-5 text-sm">
+                  <li>{t("connectorStep1")}</li>
+                  <li>{t("connectorStep2")}</li>
+                  <li>{t("connectorStep3")}</li>
+                  <li>{t("connectorStep4")}</li>
+                </ol>
+                <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted p-4">
+                  <code className="min-w-0 flex-1 basis-60 font-mono text-[13px] [overflow-wrap:anywhere]">
+                    {mcpUrl}
+                  </code>
+                  <CopyButton text={mcpUrl} label={t("copyUrl")} className="bg-background" />
+                  {sessionToken ? (
+                    <CopyButton text={sessionToken} label={t("copyToken")} variant="default" />
+                  ) : null}
+                </div>
+                <p className="text-xs text-muted-foreground">{t("connectorNote")}</p>
+              </div>
+            ) : null}
+            <details open={!publicSite} className="grid gap-3">
+              <summary className="cursor-pointer py-2 text-sm font-medium">
+                {t("fileTitle")}
+              </summary>
+              <div className="grid gap-3 pt-3">
+                <p className="text-sm">{t("fileLead")}</p>
+                <ul className="grid gap-1 text-xs text-muted-foreground">
+                  <li>
+                    {"Mac: "}
+                    <code className="font-mono break-all">{DESKTOP_FILE_MAC}</code>
+                  </li>
+                  <li>
+                    {"Windows: "}
+                    <code className="font-mono break-all">{DESKTOP_FILE_WINDOWS}</code>
+                  </li>
+                </ul>
+                <CodeBlock text={desktopConfig} token={sessionToken} />
+              </div>
+            </details>
           </TabsContent>
         </Tabs>
-        <Alert>
-          <KeyRound aria-hidden="true" />
-          <AlertDescription>{t("localWarning")}</AlertDescription>
-        </Alert>
+        <p className="flex gap-2 text-[13px] text-muted-foreground">
+          <KeyIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {t("localWarning")}
+        </p>
       </section>
 
       {/* Passo 3 */}
       <section aria-labelledby="step3" className="grid gap-4">
         <div>
-          <h2 id="step3" className="font-display text-xl font-semibold">
-            {"3. "}
+          <StepTitle id="step3" step={3}>
             {t("step3")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("tryLead")}</p>
+          </StepTitle>
+          <p className="mt-1 text-[15px] text-muted-foreground">{t("tryLead")}</p>
         </div>
-        <ul className="grid gap-2">
+        <ul className="divide-y border-y">
           {prompts.map((p) => (
-            <li key={p} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+            <li key={p} className="flex items-center justify-between gap-3 py-3">
               <span className="text-sm">{`“${p}”`}</span>
               <CopyButton text={p} label={t("copy")} onCopied={() => toast(t("copiedToast"))} />
             </li>
@@ -389,6 +429,21 @@ export function ConnectView({ nodePath, mcpFile }: { nodePath: string; mcpFile: 
           </Button>
         </div>
       </section>
+
+      <details className="border-t pt-2">
+        <summary className="cursor-pointer py-2 text-sm font-medium">{t("advancedTitle")}</summary>
+        <div className="grid gap-2 pt-1 text-sm text-muted-foreground">
+          <p>{t("advancedText")}</p>
+          <a
+            href={LOCAL_CONNECTOR_GUIDE}
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit font-medium text-link underline underline-offset-4"
+          >
+            {t("advancedLink")}
+          </a>
+        </div>
+      </details>
 
       {/* Dialogo: nome do token */}
       <Dialog open={dialog === "name"} onOpenChange={(o) => !o && setDialog("closed")}>

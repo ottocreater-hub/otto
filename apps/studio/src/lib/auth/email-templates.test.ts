@@ -18,7 +18,19 @@ describe("templates de e-mail do Auth", () => {
       expect(html).toContain(`eq $locale "${locale}"`);
     }
     expect(html).toMatch(/\{\{\s*else\s*\}\}/);
-    expect(html).toContain("{{ .ConfirmationURL }}");
+  });
+
+  it("a confirmação usa o link do Auth", () => {
+    expect(read(files.confirmation)).toContain('href="{{ .ConfirmationURL }}"');
+  });
+
+  it("a recuperação leva o hash à página /confirm, que só o consome no botão", () => {
+    const html = read(files.recovery);
+    expect(html).toContain(
+      'href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery"',
+    );
+    // O link padrão só funcionaria no navegador que pediu (PKCE).
+    expect(html).not.toContain(".ConfirmationURL");
   });
 
   it("a configuração aponta os dois templates e os assuntos seguem o mesmo idioma", () => {

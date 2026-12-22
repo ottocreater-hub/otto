@@ -1,16 +1,15 @@
 "use client";
 
 import {
-  CircleAlert,
-  Download,
-  ImageOff,
-  ImagePlus,
-  MoreHorizontal,
-  Plus,
-  RotateCw,
-  Trash2,
-  X,
-} from "lucide-react";
+  AlertIcon,
+  DownloadIcon,
+  ImageOffIcon,
+  MoreIcon,
+  PlusIcon,
+  RetryIcon,
+  TrashIcon,
+  CloseIcon,
+} from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
 import { useImageUploads, useImagesData } from "@/components/studio/images-provider";
@@ -86,7 +85,7 @@ export function DropOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-lg bg-background/70 text-sm font-medium ring-2 ring-primary/50 backdrop-blur-[2px]"
+      className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-lg bg-background/90 text-sm font-medium ring-2 ring-primary/50"
     >
       {t("dropOverlay")}
     </div>
@@ -98,10 +97,10 @@ export function CardImagesDisabled() {
   const t = useTranslations("studio.images");
   return (
     <section className="grid gap-1.5" aria-labelledby="new-images-title">
-      <h3 id="new-images-title" className="text-sm leading-none font-medium">
+      <h3 id="new-images-title" className="text-[15px] font-semibold">
         {t("title")}
       </h3>
-      <p className="rounded-lg bg-muted/50 px-3 py-4 text-sm text-muted-foreground">
+      <p className="rounded-xl bg-secondary px-4 py-5 text-sm text-muted-foreground">
         {t("saveFirst")}
       </p>
     </section>
@@ -144,10 +143,10 @@ function Thumb({ image }: { image: CardImage }) {
   const failed = broken || url === "";
 
   return (
-    <li className="group relative aspect-square overflow-hidden rounded-md bg-muted ring-1 ring-border/70">
+    <li className="group relative aspect-square overflow-hidden rounded-md bg-secondary">
       {failed ? (
         <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-center text-xs text-muted-foreground">
-          <ImageOff aria-hidden="true" className="size-4" />
+          <ImageOffIcon aria-hidden="true" className="size-4" />
           {t("errLoad")}
           <Button
             variant="ghost"
@@ -180,7 +179,7 @@ function Thumb({ image }: { image: CardImage }) {
           />
         </a>
       ) : (
-        <div className="size-full animate-pulse bg-muted" />
+        <div className="size-full animate-pulse bg-secondary" />
       )}
       {image.is_cover ? (
         <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-background/90 px-1.5 py-0.5 text-[11px] font-medium shadow-sm">
@@ -195,16 +194,16 @@ function Thumb({ image }: { image: CardImage }) {
             aria-label={t("imageActions")}
             className="absolute top-1 right-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
           >
-            <MoreHorizontal aria-hidden="true" />
+            <MoreIcon aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
           <DropdownMenuItem onSelect={() => void download()}>
-            <Download aria-hidden="true" />
+            <DownloadIcon aria-hidden="true" />
             {t("download")}
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onSelect={() => setConfirm(true)}>
-            <Trash2 aria-hidden="true" />
+            <TrashIcon aria-hidden="true" />
             {t("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -234,7 +233,7 @@ function PendingTile({ id }: { id: string }) {
   if (!item) return null;
   const failed = item.phase === "failed";
   return (
-    <li className="relative aspect-square overflow-hidden rounded-md bg-muted ring-1 ring-border/70">
+    <li className="relative aspect-square overflow-hidden rounded-md bg-secondary">
       {/* eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:) */}
       <img
         src={item.previewUrl}
@@ -244,11 +243,11 @@ function PendingTile({ id }: { id: string }) {
       />
       {failed ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-1 text-center text-xs ring-1 ring-destructive/40 ring-inset">
-          <CircleAlert aria-hidden="true" className="size-4 text-destructive" />
+          <AlertIcon aria-hidden="true" className="size-4 text-destructive" />
           {t("failed")}
           <div className="flex flex-wrap justify-center gap-1">
             <Button variant="secondary" size="xs" onClick={() => retry(id)}>
-              <RotateCw aria-hidden="true" data-icon="inline-start" />
+              <RetryIcon aria-hidden="true" data-icon="inline-start" />
               {t("retry")}
             </Button>
             <Button variant="ghost" size="xs" onClick={() => discard(id)}>
@@ -264,7 +263,7 @@ function PendingTile({ id }: { id: string }) {
 }
 
 /** Bloco "Imagens" do cartão aberto: contador, grade, envio por botão (arrastar e colar vêm do cartão todo). */
-export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 2 | 3 }) {
+export function CardImages({ cardId }: { cardId: string }) {
   const t = useTranslations("studio.images");
   const tc = useTranslations("studio.card");
   const { imagesOf, loaded } = useImagesData();
@@ -286,7 +285,7 @@ export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 
   return (
     <section className="grid gap-2" aria-labelledby={`images-title-${cardId}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 id={`images-title-${cardId}`} className="text-sm leading-none font-medium">
+        <h3 id={`images-title-${cardId}`} className="text-[15px] font-semibold">
           {t("title")}
         </h3>
         <span
@@ -318,10 +317,8 @@ export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 
           <button
             type="button"
             onClick={choose}
-            className="flex min-h-32 w-full flex-col items-center justify-center gap-1.5 rounded-lg bg-muted/50 px-4 py-6 text-center text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-4 py-5 text-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            <ImagePlus aria-hidden="true" className="size-6" />
-            <span className="font-medium text-foreground">{t("add")}</span>
             <span className="pointer-coarse:hidden">
               {t.rich("dropHint", {
                 choose: (chunks) => <span className="underline underline-offset-2">{chunks}</span>,
@@ -331,10 +328,10 @@ export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 
             <span className="text-xs">{t("formatsHint")}</span>
           </button>
         ) : (
-          <div className="h-32 animate-pulse rounded-lg bg-muted/50" />
+          <div className="h-24 animate-pulse rounded-xl bg-secondary" />
         )
       ) : (
-        <ul role="list" className={cn("grid gap-2", columns === 2 ? "grid-cols-2" : "grid-cols-3")}>
+        <ul role="list" className="grid grid-cols-3 gap-2">
           {images.map((image) => (
             <Thumb key={image.id} image={image} />
           ))}
@@ -347,9 +344,9 @@ export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 
                 type="button"
                 onClick={choose}
                 aria-label={t("add")}
-                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md bg-muted/50 text-xs text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md bg-secondary text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <Plus aria-hidden="true" className="size-5" />
+                <PlusIcon aria-hidden="true" className="size-5" />
                 {t("addShort")}
               </button>
             </li>
@@ -362,7 +359,7 @@ export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 
           role="alert"
           className="mt-1 flex items-start gap-2 rounded-md bg-destructive/5 px-3 py-2 text-xs"
         >
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+          <AlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-destructive" />
           <ul role="list" className="min-w-0 flex-1 space-y-1">
             {problems.map((p) => (
               <li key={p.id}>
@@ -376,7 +373,7 @@ export function CardImages({ cardId, columns = 3 }: { cardId: string; columns?: 
             aria-label={t("dismiss")}
             onClick={() => dismissIssues(cardId)}
           >
-            <X aria-hidden="true" />
+            <CloseIcon aria-hidden="true" />
           </Button>
         </div>
       ) : null}

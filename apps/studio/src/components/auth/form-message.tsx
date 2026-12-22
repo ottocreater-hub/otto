@@ -1,4 +1,4 @@
-import { CircleAlert, Clock } from "lucide-react";
+import { AlertIcon, ClockIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { FormState } from "@/lib/auth/form-state";
@@ -15,7 +15,7 @@ export function FormMessage({ state, className }: { state: FormState; className?
   const rateLimited = state.code === "rate_limited";
   return (
     <Alert variant={rateLimited ? "default" : "destructive"} className={className}>
-      {rateLimited ? <Clock aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
+      {rateLimited ? <ClockIcon aria-hidden="true" /> : <AlertIcon aria-hidden="true" />}
       <AlertDescription>{t(state.code)}</AlertDescription>
     </Alert>
   );

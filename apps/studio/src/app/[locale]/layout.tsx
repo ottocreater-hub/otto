@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Bricolage_Grotesque, Figtree, Fredoka, JetBrains_Mono } from "next/font/google";
+import { Fredoka, Inter, JetBrains_Mono } from "next/font/google";
 import { FormDraftRestore } from "@/components/app/form-draft-restore";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -11,16 +11,10 @@ import { LOCALE_SEGMENTS, localeFromSegment } from "@/i18n/locales";
 import { getSiteUrl } from "@/lib/env";
 import "../globals.css";
 
-const bricolage = Bricolage_Grotesque({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
-const figtree = Figtree({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-figtree",
+  axes: ["opsz"],
+  variable: "--font-inter",
   display: "swap",
 });
 const mono = JetBrains_Mono({
@@ -53,8 +47,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAF7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0D0B12" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#17141d" },
   ],
 };
 
@@ -68,7 +62,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       lang={locale}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${bricolage.variable} ${figtree.variable} ${mono.variable} ${fredoka.variable} h-full antialiased`}
+      className={`${inter.variable} ${mono.variable} ${fredoka.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <NextIntlClientProvider>

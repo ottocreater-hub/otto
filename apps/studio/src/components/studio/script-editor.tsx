@@ -4,23 +4,24 @@ import type { Editor } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import {
-  Bold,
-  Heading1,
-  Heading2,
-  Heading3,
-  Italic,
-  Link2,
-  List,
-  ListChecks,
-  ListOrdered,
-  Minus,
-  Quote,
-  type LucideIcon,
-} from "lucide-react";
+  BoldIcon,
+  Heading1Icon,
+  Heading2Icon,
+  Heading3Icon,
+  ItalicIcon,
+  LinkIcon,
+  BulletListIcon,
+  ChecklistIcon,
+  NumberedListIcon,
+  DividerIcon,
+  QuoteIcon,
+  type Icon,
+} from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { placeSlashMenu, SLASH_GAP } from "@/lib/cards/slash-menu";
 import { looksLikeMarkdown, normalizeLinkUrl, scriptExtensions } from "@/lib/cards/script-markdown";
 import { cn } from "@/lib/utils";
 
@@ -28,27 +29,49 @@ type BlockId = "h1" | "h2" | "h3" | "bullet" | "numbered" | "task" | "quote" | "
 
 const BLOCKS: readonly {
   id: BlockId;
-  icon: LucideIcon;
+  icon: Icon;
   hint: string;
   run: (chain: ReturnType<Editor["chain"]>) => ReturnType<Editor["chain"]>;
 }[] = [
-  { id: "h1", icon: Heading1, hint: "#", run: (c) => c.setHeading({ level: 1 }) },
-  { id: "h2", icon: Heading2, hint: "##", run: (c) => c.setHeading({ level: 2 }) },
-  { id: "h3", icon: Heading3, hint: "###", run: (c) => c.setHeading({ level: 3 }) },
-  { id: "bullet", icon: List, hint: "-", run: (c) => c.toggleBulletList() },
-  { id: "numbered", icon: ListOrdered, hint: "1.", run: (c) => c.toggleOrderedList() },
-  { id: "task", icon: ListChecks, hint: "[]", run: (c) => c.toggleTaskList() },
-  { id: "quote", icon: Quote, hint: ">", run: (c) => c.setBlockquote() },
-  { id: "divider", icon: Minus, hint: "---", run: (c) => c.setHorizontalRule() },
+  { id: "h1", icon: Heading1Icon, hint: "#", run: (c) => c.setHeading({ level: 1 }) },
+  { id: "h2", icon: Heading2Icon, hint: "##", run: (c) => c.setHeading({ level: 2 }) },
+  { id: "h3", icon: Heading3Icon, hint: "###", run: (c) => c.setHeading({ level: 3 }) },
+  { id: "bullet", icon: BulletListIcon, hint: "-", run: (c) => c.toggleBulletList() },
+  { id: "numbered", icon: NumberedListIcon, hint: "1.", run: (c) => c.toggleOrderedList() },
+  { id: "task", icon: ChecklistIcon, hint: "[]", run: (c) => c.toggleTaskList() },
+  { id: "quote", icon: QuoteIcon, hint: ">", run: (c) => c.setBlockquote() },
+  { id: "divider", icon: DividerIcon, hint: "---", run: (c) => c.setHorizontalRule() },
 ];
 
 /** "/" digitado no começo de uma linha ou depois de um espaço, com o que veio depois dele. */
 const SLASH = /(?:^|\s)\/([^\s/]*)$/;
 
-type SlashState = { from: number; to: number; query: string; top: number; left: number };
+type SlashState = {
+  from: number;
+  to: number;
+  query: string;
+  left: number;
+  maxHeight: number;
+} & ({ top: number; bottom?: never } | { bottom: number; top?: never });
 
 function fold(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** O pedaço da janela em que o menu aparece inteiro: o cartão lateral rola por dentro e corta o resto. */
+function visibleArea(element: HTMLElement): { areaTop: number; areaBottom: number } {
+  const viewport = window.visualViewport;
+  let areaTop = 0;
+  // No celular o teclado aberto encolhe a área visível.
+  let areaBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = window.getComputedStyle(node);
+    if (overflowY !== "auto" && overflowY !== "scroll") continue;
+    const box = node.getBoundingClientRect();
+    areaTop = Math.max(areaTop, box.top);
+    areaBottom = Math.min(areaBottom, box.bottom);
+  }
+  return { areaTop, areaBottom };
 }
 
 /**
@@ -61,7 +84,6 @@ export function ScriptEditor({
   value,
   max,
   placeholder,
-  page,
   onChange,
   onBlur,
 }: {
@@ -71,7 +93,6 @@ export function ScriptEditor({
   value: string;
   max: number;
   placeholder: string;
-  page: boolean;
   onChange: (markdown: string) => void;
   onBlur: () => void;
 }) {
@@ -109,18 +130,30 @@ export function ScriptEditor({
     const query = match[1] ?? "";
     const caret = editor.view.coordsAtPos($from.pos);
     const box = wrapRef.current.getBoundingClientRect();
-    setSlash((prev) => {
-      const next = {
-        from: $from.pos - query.length - 1,
-        to: $from.pos,
-        query,
-        top: caret.bottom - box.top + 4,
-        left: Math.max(0, Math.min(caret.left - box.left, box.width - 240)),
-      };
-      return prev && prev.query === query && prev.from === next.from && prev.top === next.top
-        ? prev
-        : next;
+    const { above, maxHeight } = placeSlashMenu({
+      caretTop: caret.top,
+      caretBottom: caret.bottom,
+      ...visibleArea(wrapRef.current),
     });
+    const next: SlashState = {
+      from: $from.pos - query.length - 1,
+      to: $from.pos,
+      query,
+      left: Math.max(0, Math.min(caret.left - box.left, box.width - 240)),
+      maxHeight,
+      ...(above
+        ? { bottom: box.bottom - caret.top + SLASH_GAP }
+        : { top: caret.bottom - box.top + SLASH_GAP }),
+    };
+    setSlash((prev) =>
+      prev &&
+      prev.query === query &&
+      prev.from === next.from &&
+      prev.top === next.top &&
+      prev.bottom === next.bottom
+        ? prev
+        : next,
+    );
   }, []);
 
   const editor = useEditor(
@@ -221,6 +254,13 @@ export function ScriptEditor({
     };
   });
 
+  // Com o menu encolhido, a opção marcada pelas setas continua à vista.
+  useEffect(() => {
+    wrapRef.current
+      ?.querySelector('[role="option"][aria-selected="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, slash]);
+
   // O painel lateral fecha com Esc; com o menu "/" aberto, o Esc só fecha o menu.
   useEscapeGuard(slash !== null, () => setSlash(null));
 
@@ -230,10 +270,7 @@ export function ScriptEditor({
     <div className="grid gap-1.5">
       <div
         ref={wrapRef}
-        className={cn(
-          "script-editor relative min-h-48 rounded-md border px-3 py-2 transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
-          page ? "max-w-[68ch] border-transparent hover:border-input" : "border-input",
-        )}
+        className="script-editor relative -mx-2 rounded-md px-2 py-1 transition-colors focus-within:bg-secondary/60 hover:bg-secondary/60"
       >
         {editor ? (
           <>
@@ -243,8 +280,13 @@ export function ScriptEditor({
               <div
                 role="listbox"
                 aria-label={t("slashLabel")}
-                style={{ top: slash.top, left: slash.left }}
-                className="absolute z-20 max-h-64 w-60 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+                style={{
+                  top: slash.top,
+                  bottom: slash.bottom,
+                  left: slash.left,
+                  maxHeight: slash.maxHeight,
+                }}
+                className="absolute z-50 w-60 overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-float"
                 onMouseDown={(e) => e.preventDefault()}
               >
                 {items.length === 0 ? (
@@ -258,7 +300,9 @@ export function ScriptEditor({
                       aria-selected={i === activeIndex}
                       className={cn(
                         "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none",
-                        i === activeIndex ? "bg-accent text-accent-foreground" : "hover:bg-muted",
+                        i === activeIndex
+                          ? "bg-accent text-accent-foreground"
+                          : "hover:bg-secondary",
                       )}
                       onMouseEnter={() => setActive(i)}
                       onClick={() => choose(block)}
@@ -368,7 +412,7 @@ function SelectionBar({ editor }: { editor: Editor }) {
       shouldShow={({ editor: ed, state: s, from, to }) =>
         ed.isEditable && !s.selection.empty && from !== to && !ed.isActive("codeBlock")
       }
-      className="z-30 flex items-center gap-0.5 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+      className="z-30 flex items-center gap-0.5 rounded-xl bg-popover p-1 text-popover-foreground shadow-float"
     >
       {linking ? (
         <div className="flex items-center gap-1">
@@ -402,17 +446,17 @@ function SelectionBar({ editor }: { editor: Editor }) {
             active={state.bold}
             onClick={() => editor.chain().focus().toggleBold().run()}
           >
-            <Bold aria-hidden="true" />
+            <BoldIcon aria-hidden="true" />
           </BarButton>
           <BarButton
             label={t("italic")}
             active={state.italic}
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
-            <Italic aria-hidden="true" />
+            <ItalicIcon aria-hidden="true" />
           </BarButton>
           <BarButton label={t("link")} active={state.link} onClick={startLink}>
-            <Link2 aria-hidden="true" />
+            <LinkIcon aria-hidden="true" />
           </BarButton>
         </>
       )}

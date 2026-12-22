@@ -1,10 +1,11 @@
 "use client";
 
-import { ListFilter, RefreshCw } from "lucide-react";
+import { FilterIcon, RefreshIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { useCards } from "@/components/studio/cards-provider";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +16,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { parsePlatforms, PLATFORMS, type Platform } from "@/lib/cards/model";
-import { PLATFORM_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
 /** Filtro de rede guardado na URL (`?platform=tiktok,youtube`). Vale para quadro e calendário. */
@@ -53,12 +53,11 @@ export function PlatformFilter() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
-          size="sm"
+          variant="secondary"
           aria-label={t("filter.label")}
-          className={cn("text-muted-foreground", selected.length > 0 && "bg-muted text-foreground")}
+          className={cn(selected.length > 0 && "bg-accent text-accent-foreground")}
         >
-          <ListFilter aria-hidden="true" data-icon="inline-start" />
+          <FilterIcon aria-hidden="true" data-icon="inline-start" />
           {label}
         </Button>
       </DropdownMenuTrigger>
@@ -73,10 +72,7 @@ export function PlatformFilter() {
               set(PLATFORMS.filter((x) => next.includes(x)));
             }}
           >
-            <span
-              aria-hidden="true"
-              className={cn("size-1.5 rounded-full", PLATFORM_STYLE[p].dot)}
-            />
+            <PlatformIcon platform={p} />
             {t(`platform.${p}`)}
           </DropdownMenuCheckboxItem>
         ))}
@@ -91,31 +87,26 @@ export function PlatformFilter() {
   );
 }
 
-/** "Ao vivo" quando a checagem funciona; senão pede para atualizar. */
+/** Só aparece quando a checagem falha, e então pede para atualizar. */
 export function LiveIndicator() {
   const t = useTranslations("studio.live");
   const { live, refresh } = useCards();
-  if (live) {
-    return (
-      <span
-        className="inline-flex items-center gap-2 text-sm whitespace-nowrap text-muted-foreground"
-        role="status"
-      >
-        <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-stage-published-dot opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2 rounded-full bg-stage-published-dot" />
-        </span>
-        {t("on")}
-      </span>
-    );
-  }
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-muted-foreground" role="status">
-      {t("off")}
-      <Button variant="outline" size="sm" onClick={() => void refresh()}>
-        <RefreshCw aria-hidden="true" data-icon="inline-start" />
-        {t("refresh")}
-      </Button>
+    <span
+      className={
+        live ? "sr-only" : "inline-flex items-center gap-2 text-[13px] text-muted-foreground"
+      }
+      role="status"
+    >
+      {live ? null : (
+        <>
+          {t("off")}
+          <Button variant="outline" size="sm" onClick={() => void refresh()}>
+            <RefreshIcon aria-hidden="true" data-icon="inline-start" />
+            {t("refresh")}
+          </Button>
+        </>
+      )}
     </span>
   );
 }

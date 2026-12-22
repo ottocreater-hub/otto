@@ -1,3 +1,5 @@
+import { diffDays } from "@/lib/cards/calendar";
+
 /**
  * Formatação de dia do calendário. `YYYY-MM-DD` vira uma data LOCAL (ano, mês, dia): nunca
  * `new Date("YYYY-MM-DD")`, que lê como UTC e mostra o dia anterior no Brasil.
@@ -20,6 +22,28 @@ export function formatShortDate(ymd: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(localDate(ymd));
 }
 
+/** Data curta de um cartão, sem "de" nem ponto: "22 dez". */
+export function formatCardDate(ymd: string, locale: string): string {
+  return formatShortDate(ymd, locale).replace(" de ", " ").replace(/\.$/, "");
+}
+
+/** Data num campo do cartão: "Hoje, 22 dez", "Sábado, 26 dez"; com o ano quando é outro. */
+export function formatFieldDate(ymd: string, today: string, locale: string): string {
+  const days = diffDays(today, ymd);
+  const day =
+    days === 0 || days === 1
+      ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day")
+      : new Intl.DateTimeFormat(locale, { weekday: "long" }).format(localDate(ymd));
+  const date =
+    ymd.slice(0, 4) === today.slice(0, 4)
+      ? formatCardDate(ymd, locale)
+      : new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" })
+          .format(localDate(ymd))
+          .replaceAll(" de ", " ")
+          .replace(".", "");
+  return `${upperFirst(day, locale)}, ${date}`;
+}
+
 export function formatLongDate(ymd: string, locale: string): string {
   const text = new Intl.DateTimeFormat(locale, {
     weekday: "long",
@@ -33,17 +57,11 @@ export function formatWeekday(ymd: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(localDate(ymd));
 }
 
-export function formatMonthYear(ymd: string, locale: string): string {
-  const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
-    localDate(ymd),
-  );
-  return upperFirst(text, locale);
-}
-
-export function formatRange(startYmd: string, endYmd: string, locale: string): string {
-  const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  const year = new Intl.DateTimeFormat(locale, { year: "numeric" }).format(localDate(endYmd));
-  return `${fmt.format(localDate(startYmd))} – ${fmt.format(localDate(endYmd))}, ${year}`;
+/** Título do calendário: mês e ano separados, para o ano sair em cinza ("Dezembro 2026"). */
+export function monthTitle(ymd: string, locale: string): { month: string; year: string } {
+  const date = localDate(ymd);
+  const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(date);
+  return { month: upperFirst(month, locale), year: String(date.getFullYear()) };
 }
 
 /** Tempo relativo curto ("há 2 min") a partir de um instante ISO. */

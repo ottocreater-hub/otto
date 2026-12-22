@@ -1,0 +1,239 @@
+{
+  "pt-BR": {
+    "common": {
+      "mascot": {
+        "issues": "Otto preocupado, segurando uma lista"
+      }
+    },
+    "studio": {
+      "nav": {
+        "search": "Buscar"
+      },
+      "search": {
+        "title": "Buscar no Otto",
+        "placeholder": "Buscar um cartão ou uma ação",
+        "cards": "Cartões",
+        "goTo": "Ir para",
+        "actions": "Ações",
+        "create": "Criar cartão “{title}”",
+        "themeLight": "Usar o tema claro",
+        "themeDark": "Usar o tema escuro",
+        "empty": "Nada encontrado para “{query}”."
+      },
+      "today": {
+        "forToday": "Para hoje",
+        "emptyToday": "Nada marcado para hoje.",
+        "daysLate": "{days, plural, one {# dia de atraso} other {# dias de atraso}}",
+        "markRecordedLabel": "Marcar “{title}” como gravado",
+        "markPublishedLabel": "Marcar “{title}” como publicado",
+        "showMore": "Ver mais {count}",
+        "showLess": "Ver menos",
+        "reschedule": "Remarcar",
+        "rescheduleLabel": "Remarcar “{title}”",
+        "toToday": "Hoje",
+        "pickDate": "Escolher data",
+        "rescheduled": "“{title}” foi para {date}.",
+        "bringAll": "Trazer todos para hoje",
+        "broughtAll": "{count, plural, one {# atrasado veio para hoje.} other {# atrasados vieram para hoje.}}",
+        "bringAllError": "{count, plural, one {# atrasado não pôde ser remarcado.} other {# atrasados não puderam ser remarcados.}} Tente de novo."
+      },
+      "landing": {
+        "navFeatures": "Recursos",
+        "subtitle": "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário.",
+        "seeHow": "Ver como funciona",
+        "previewLabel": "Prévia interativa do Otto",
+        "previewNote": "Exemplo. Nada é salvo.",
+        "previewReset": "Recomeçar",
+        "askLabel": "Peça ao Claude:",
+        "ask1": "Monta minha semana",
+        "ask2": "Passa o vídeo de quarta para sexta",
+        "ask3": "O que falta gravar?",
+        "reply1": "Pronto. Criei 7 cartões, de segunda a domingo.",
+        "reply2": "Feito. O vídeo de quarta agora está na sexta.",
+        "reply3": "{count, plural, =0 {Nada. Está tudo gravado.} one {Falta # vídeo. Destaquei no quadro.} other {Faltam # vídeos. Destaquei no quadro.}}",
+        "funTitle1": "Oito braços.",
+        "funTitle2": "Uma agenda só.",
+        "funText": "Você cuida das ideias. O Otto mostra em que etapa está cada uma. Toque em uma etapa.",
+        "funIdea": "Toda ideia começa com um ponto de interrogação.",
+        "funScript": "O roteiro em ordem, do gancho à última linha.",
+        "funRecording": "Hora de achar o melhor ângulo.",
+        "funEditing": "De olho naquele corte que escapou.",
+        "funPublished": "No ar. Pode vestir a capa.",
+        "how1Text": "Gere um token (uma senha só para isso) no Otto e cole no Claude. A página Conectar mostra cada passo.",
+        "how2Text": "“Monta minha semana”, “passa o vídeo de quarta para sexta”. O Claude escreve direto no seu quadro.",
+        "place3Text": "Gancho, roteiro, legenda, notas e até 10 imagens no mesmo lugar.",
+        "place4Title": "Hoje",
+        "place4Text": "O que gravar, o que publicar e o que atrasou. Remarque ali mesmo.",
+        "place5Title": "Conectado ao Claude",
+        "place5Text": "Você gera o token e revoga quando quiser. Ele só alcança os seus cartões.",
+        "faq1a": "Por enquanto, o Claude, no aplicativo e no Claude Code. A conexão é pela internet.",
+        "faq4a": "Não. Você gera um token e cola no Claude. A página Conectar ao Claude mostra o passo a passo.",
+        "faq5q": "Posso guardar imagens nos cartões?",
+        "faq5a": "Sim, até 10 por cartão, com até 10 MB cada, em JPG, PNG, WebP ou GIF."
+      }
+    },
+    "marketing": {
+      "footer": {
+        "iconCredit": "Ícones: <link>Solar</link>, de 480 Design (<license>CC BY 4.0</license>)."
+      }
+    }
+  },
+  "en": {
+    "common": {
+      "mascot": {
+        "issues": "Otto looking worried, holding a checklist"
+      }
+    },
+    "studio": {
+      "nav": {
+        "search": "Search"
+      },
+      "search": {
+        "title": "Search Otto",
+        "placeholder": "Search for a card or an action",
+        "cards": "Cards",
+        "goTo": "Go to",
+        "actions": "Actions",
+        "create": "Create card “{title}”",
+        "themeLight": "Use light theme",
+        "themeDark": "Use dark theme",
+        "empty": "Nothing found for “{query}”."
+      },
+      "today": {
+        "forToday": "For today",
+        "emptyToday": "Nothing planned for today.",
+        "daysLate": "{days, plural, one {# day late} other {# days late}}",
+        "markRecordedLabel": "Mark “{title}” as recorded",
+        "markPublishedLabel": "Mark “{title}” as published",
+        "showMore": "Show {count} more",
+        "showLess": "Show less",
+        "reschedule": "Reschedule",
+        "rescheduleLabel": "Reschedule “{title}”",
+        "toToday": "Today",
+        "pickDate": "Pick a date",
+        "rescheduled": "“{title}” moved to {date}.",
+        "bringAll": "Move all to today",
+        "broughtAll": "{count, plural, one {# overdue item moved to today.} other {# overdue items moved to today.}}",
+        "bringAllError": "{count, plural, one {# overdue item couldn't be moved.} other {# overdue items couldn't be moved.}} Try again."
+      },
+      "landing": {
+        "navFeatures": "Features",
+        "subtitle": "Ask Claude to plan your week of videos. The cards show up on your board and calendar.",
+        "seeHow": "See how it works",
+        "previewLabel": "Interactive preview of Otto",
+        "previewNote": "Example. Nothing is saved.",
+        "previewReset": "Start over",
+        "askLabel": "Ask Claude:",
+        "ask1": "Plan my week",
+        "ask2": "Move Wednesday's video to Friday",
+        "ask3": "What do I still need to film?",
+        "reply1": "Done. I created 7 cards, Monday to Sunday.",
+        "reply2": "Done. Wednesday's video is now on Friday.",
+        "reply3": "{count, plural, =0 {Nothing. It's all filmed.} one {# video left. I highlighted it on the board.} other {# videos left. I highlighted them on the board.}}",
+        "funTitle1": "Eight arms.",
+        "funTitle2": "One calendar.",
+        "funText": "You take care of the ideas. Otto shows which stage each one is in. Tap a stage.",
+        "funIdea": "Every idea starts with a question mark.",
+        "funScript": "The script in order, from the hook to the last line.",
+        "funRecording": "Time to find the best angle.",
+        "funEditing": "On the lookout for that cut you missed.",
+        "funPublished": "It's live. You've earned the cape.",
+        "how1Text": "Create a token (a password just for this) in Otto and paste it into Claude. The Connect page shows you each step.",
+        "how2Text": "“Plan my week”, “move Wednesday's video to Friday”. Claude writes straight to your board.",
+        "place3Text": "Hook, script, caption, notes and up to 10 images in one place.",
+        "place4Title": "Today",
+        "place4Text": "What to record, what to publish and what is overdue. Reschedule right there.",
+        "place5Title": "Connected to Claude",
+        "place5Text": "You create the token and revoke it whenever you want. It only reaches your cards.",
+        "faq1a": "For now, Claude, in the app and in Claude Code. It connects over the internet.",
+        "faq4a": "No. You create a token and paste it into Claude. The Connect Claude page walks you through it.",
+        "faq5q": "Can I keep images in my cards?",
+        "faq5a": "Yes, up to 10 per card, up to 10 MB each, in JPG, PNG, WebP or GIF."
+      }
+    },
+    "marketing": {
+      "footer": {
+        "iconCredit": "Icons: <link>Solar</link> by 480 Design (<license>CC BY 4.0</license>)."
+      }
+    }
+  },
+  "es": {
+    "common": {
+      "mascot": {
+        "issues": "Otto preocupado, con una lista en la mano"
+      }
+    },
+    "studio": {
+      "nav": {
+        "search": "Buscar"
+      },
+      "search": {
+        "title": "Buscar en Otto",
+        "placeholder": "Buscar una tarjeta o una acción",
+        "cards": "Tarjetas",
+        "goTo": "Ir a",
+        "actions": "Acciones",
+        "create": "Crear la tarjeta “{title}”",
+        "themeLight": "Usar el tema claro",
+        "themeDark": "Usar el tema oscuro",
+        "empty": "No hay resultados para “{query}”."
+      },
+      "today": {
+        "forToday": "Para hoy",
+        "emptyToday": "Nada programado para hoy.",
+        "daysLate": "{days, plural, one {# día de atraso} other {# días de atraso}}",
+        "markRecordedLabel": "Marcar “{title}” como grabado",
+        "markPublishedLabel": "Marcar “{title}” como publicado",
+        "showMore": "Ver {count} más",
+        "showLess": "Ver menos",
+        "reschedule": "Reprogramar",
+        "rescheduleLabel": "Reprogramar “{title}”",
+        "toToday": "Hoy",
+        "pickDate": "Elegir fecha",
+        "rescheduled": "“{title}” pasó al {date}.",
+        "bringAll": "Pasar todo a hoy",
+        "broughtAll": "{count, plural, one {# atrasado pasó a hoy.} other {# atrasados pasaron a hoy.}}",
+        "bringAllError": "{count, plural, one {No se pudo reprogramar # atrasado.} other {No se pudieron reprogramar # atrasados.}} Inténtalo de nuevo."
+      },
+      "landing": {
+        "navFeatures": "Funciones",
+        "subtitle": "Pídele a Claude que arme tu semana de videos. Las tarjetas aparecen en tu tablero y en tu calendario.",
+        "seeHow": "Ver cómo funciona",
+        "previewLabel": "Vista previa interactiva de Otto",
+        "previewNote": "Ejemplo. No se guarda nada.",
+        "previewReset": "Reiniciar",
+        "askLabel": "Pídele a Claude:",
+        "ask1": "Arma mi semana",
+        "ask2": "Pasa el video del miércoles al viernes",
+        "ask3": "¿Qué me falta grabar?",
+        "reply1": "Listo. Creé 7 tarjetas, de lunes a domingo.",
+        "reply2": "Hecho. El video del miércoles ahora está en el viernes.",
+        "reply3": "{count, plural, =0 {Nada. Ya está todo grabado.} one {Falta # video. Lo destaqué en el tablero.} other {Faltan # videos. Los destaqué en el tablero.}}",
+        "funTitle1": "Ocho brazos.",
+        "funTitle2": "Una sola agenda.",
+        "funText": "Tú te encargas de las ideas. Otto muestra en qué etapa está cada una. Toca una etapa.",
+        "funIdea": "Toda idea empieza con un signo de interrogación.",
+        "funScript": "El guion en orden, del gancho a la última línea.",
+        "funRecording": "Hora de encontrar el mejor ángulo.",
+        "funEditing": "Atento a ese corte que se te escapó.",
+        "funPublished": "Ya está publicado. Te ganaste la capa.",
+        "how1Text": "Genera un token (una contraseña solo para esto) en Otto y pégalo en Claude. La página Conectar te muestra cada paso.",
+        "how2Text": "“Arma mi semana”, “pasa el video del miércoles al viernes”. Claude escribe directo en tu tablero.",
+        "place3Text": "Gancho, guion, descripción, notas y hasta 10 imágenes en un solo lugar.",
+        "place4Title": "Hoy",
+        "place4Text": "Qué grabar, qué publicar y qué se atrasó. Reprograma ahí mismo.",
+        "place5Title": "Conectado a Claude",
+        "place5Text": "Tú generas el token y lo revocas cuando quieras. Solo llega a tus tarjetas.",
+        "faq1a": "Por ahora, Claude, en la aplicación y en Claude Code. La conexión es por internet.",
+        "faq4a": "No. Generas un token y lo pegas en Claude. La página Conectar Claude te guía paso a paso.",
+        "faq5q": "¿Puedo guardar imágenes en las tarjetas?",
+        "faq5a": "Sí, hasta 10 por tarjeta, de hasta 10 MB cada una, en JPG, PNG, WebP o GIF."
+      }
+    },
+    "marketing": {
+      "footer": {
+        "iconCredit": "Iconos: <link>Solar</link>, de 480 Design (<license>CC BY 4.0</license>)."
+      }
+    }
+  }
+}

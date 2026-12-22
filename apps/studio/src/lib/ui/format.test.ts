@@ -1,27 +1,37 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatLongDate,
-  formatMonthYear,
-  formatRange,
-  formatShortDate,
-  upperFirst,
-} from "./format";
+import { formatFieldDate, formatLongDate, formatShortDate, monthTitle, upperFirst } from "./format";
 
 describe("datas do calendário", () => {
   it("mantém as preposições em minúscula em pt e es", () => {
-    expect(formatMonthYear("2026-12-14", "pt-BR")).toBe("Dezembro de 2026");
-    expect(formatMonthYear("2026-12-14", "es")).toBe("Diciembre de 2026");
+    expect(monthTitle("2026-12-14", "pt-BR")).toEqual({ month: "Dezembro", year: "2026" });
+    expect(monthTitle("2026-12-14", "es")).toEqual({ month: "Diciembre", year: "2026" });
     expect(formatShortDate("2026-12-14", "pt-BR")).toBe("14 de dez.");
     expect(formatLongDate("2026-12-14", "pt-BR")).toBe("Segunda-feira, 14 de dezembro");
-    expect(formatRange("2026-12-14", "2026-12-20", "pt-BR")).toContain("14 de dez.");
   });
 
   it("em inglês só a primeira letra sobe", () => {
-    expect(formatMonthYear("2026-12-14", "en")).toBe("December 2026");
+    expect(monthTitle("2026-12-14", "en").month).toBe("December");
   });
 
   it("upperFirst não mexe no resto do texto", () => {
     expect(upperFirst("dezembro de 2026", "pt-BR")).toBe("Dezembro de 2026");
     expect(upperFirst("", "pt-BR")).toBe("");
+  });
+});
+
+describe("formatFieldDate", () => {
+  const today = "2026-12-22";
+
+  it("chama hoje e amanhã pelo nome", () => {
+    expect(formatFieldDate(today, today, "pt-BR")).toBe("Hoje, 22 dez");
+    expect(formatFieldDate("2026-12-23", today, "en")).toBe("Tomorrow, Dec 23");
+  });
+
+  it("mostra o dia da semana nas outras datas", () => {
+    expect(formatFieldDate("2026-12-26", today, "pt-BR")).toBe("Sábado, 26 dez");
+  });
+
+  it("inclui o ano quando é outro", () => {
+    expect(formatFieldDate("2027-01-05", today, "pt-BR")).toBe("Terça-feira, 5 jan 2027");
   });
 });

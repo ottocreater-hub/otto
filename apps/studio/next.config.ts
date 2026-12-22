@@ -5,10 +5,23 @@ import { assertSiteUrl } from "./site-url-check";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// /confirm carrega o token do e-mail no endereço: não pode ser emoldurada por outro site (clique enganado no botão)
+// nem mandar esse endereço como referência.
+const CONFIRM_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
+
 const nextConfig: NextConfig = {
-  transpilePackages: ["@dino/shared"],
+  transpilePackages: ["@dino/shared", "@dino/mcp"],
   cacheComponents: true,
+  // O selo de desenvolvimento do Next cobria o item "Conectar ao Claude" da barra lateral.
+  devIndicators: { position: "bottom-right" },
   partialPrefetching: true,
+  async headers() {
+    // O segundo cobre `/pt/confirm`, que o proxy redireciona (308) para `/confirm`.
+    return ["/confirm", "/:locale/confirm"].map((source) => ({ source, headers: CONFIRM_HEADERS }));
+  },
   // O nome antigo da área logada (era o scanner) cai na tela inicial "Hoje", em vez de 404.
   async redirects() {
     return [

@@ -1,201 +1,289 @@
-import {
-  ArrowRight,
-  CalendarDays,
-  FileText,
-  Plug,
-  SquareKanban,
-  Sparkles,
-  MessageSquare,
-} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { DinoMark } from "@/components/brand/dino-mark";
 import { DinoMascot } from "@/components/brand/dino-mascot";
-import { HeroDemo } from "@/components/marketing/hero-demo";
-import { Reveal } from "@/components/marketing/reveal";
-import { Container, SectionHeading } from "@/components/marketing/section-heading";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
+  BoardDuotoneIcon,
+  CalendarDuotoneIcon,
+  ChevronDownIcon,
+  DocumentDuotoneIcon,
+  PlugDuotoneIcon,
+  SunDuotoneIcon,
+  type Icon,
+} from "@/components/icons";
+import { CONTAINER, SECTION, TITLE } from "@/components/marketing/classes";
+import { HeroActions } from "@/components/marketing/downloads";
+import { PreviewDemo } from "@/components/marketing/preview-demo";
+import { StagePoses } from "@/components/marketing/stage-poses";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
 import { accountHref } from "@/i18n/links";
+import { weekDays } from "@/lib/cards/calendar";
+import { PLATFORMS, type CardStatus, type Platform } from "@/lib/cards/model";
+import { STAGE_STYLE } from "@/lib/ui/studio-labels";
+import { cn } from "@/lib/utils";
 
-export function Hero() {
+function StartButton() {
   const t = useTranslations("studio.landing");
   const locale = useLocale();
   return (
-    <section
-      id="top"
-      className="relative overflow-hidden pt-32 pb-16 text-center md:pt-44 md:pb-24"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-24 left-1/2 size-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.18),transparent)] blur-3xl"
-      />
-      <Container className="relative">
-        <Badge
-          variant="outline"
-          className="h-8 gap-2 rounded-full bg-card/60 px-3 text-sm font-medium text-muted-foreground"
-        >
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-          {t("chip")}
-        </Badge>
-        <h1 className="mx-auto mt-6 max-w-[16ch] font-display text-[44px] leading-[46px] font-semibold tracking-[-0.045em] text-balance sm:max-w-none sm:text-[56px] sm:leading-[58px] lg:text-[88px] lg:leading-[88px]">
+    <Button asChild size="cta">
+      <Link prefetch={false} href={accountHref(locale, "/signup")}>
+        {t("start")}
+      </Link>
+    </Button>
+  );
+}
+
+export function Hero() {
+  const t = useTranslations("studio.landing");
+  return (
+    <section id="top" className="pt-12 pb-10 text-center md:pt-20 md:pb-16">
+      {/* Sem JavaScript os controles da prévia e das etapas não fariam nada: somem. */}
+      <noscript>
+        <style>{"[data-needs-js]{display:none!important}"}</style>
+      </noscript>
+      <div className={CONTAINER}>
+        <p className="text-[15px] font-medium text-muted-foreground">{t("chip")}</p>
+        <h1 className="mt-4 text-[44px] leading-[48px] font-semibold tracking-[-0.04em] md:text-[72px] md:leading-[76px]">
           {t("title1")}
           <br />
           {t.rich("title2", {
             dino: (chunks) => (
-              <>
-                <span className="mr-[0.02em] ml-[0.08em] inline-flex size-[0.9em] items-center justify-center rounded-[0.22em] border bg-card align-[-0.12em]">
-                  <DinoMark blink className="size-[0.72em]" />
-                </span>
-                <span className="text-primary">{chunks}</span>
-              </>
+              <span className="whitespace-nowrap">
+                <DinoMark className="mr-[0.08em] inline size-[0.92em] align-[-0.14em]" />
+                {chunks}
+              </span>
             ),
           })}
         </h1>
-        <p className="mx-auto mt-6 max-w-[620px] text-lg leading-7 text-muted-foreground md:text-xl md:leading-8">
+        <p className="mx-auto mt-6 max-w-[600px] text-lg leading-[27px] tracking-[-0.012em] text-muted-foreground md:text-[21px] md:leading-[30px]">
           {t("subtitle")}
         </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild size="cta" className="shadow-glow">
-            <Link prefetch={false} href={accountHref(locale, "/signup")}>
-              {t("start")}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="cta">
-            <Link prefetch={false} href={accountHref(locale, "/login")}>
-              {t("logIn")}
-            </Link>
-          </Button>
+        <HeroActions />
+        <div role="img" aria-label={t("networks")} className="mt-8 flex justify-center gap-5">
+          {PLATFORMS.map((platform) => (
+            <PlatformIcon key={platform} platform={platform} className="size-5" />
+          ))}
         </div>
-        <p className="mt-6 text-sm text-muted-foreground">{t("networks")}</p>
-        <div className="mt-12">
-          <HeroDemo />
+        <div className="mt-10 md:mt-14">
+          <PreviewDemo />
         </div>
-      </Container>
+      </div>
+    </section>
+  );
+}
+
+export function Arms() {
+  return (
+    <section className={SECTION}>
+      <div className={CONTAINER}>
+        <StagePoses />
+      </div>
     </section>
   );
 }
 
 const STEPS = [
-  { n: "01", title: "how1Title", text: "how1Text", icon: Plug },
-  { n: "02", title: "how2Title", text: "how2Text", icon: MessageSquare },
-  { n: "03", title: "how3Title", text: "how3Text", icon: Sparkles },
+  { n: "1", title: "how1Title", text: "how1Text" },
+  { n: "2", title: "how2Title", text: "how2Text" },
+  { n: "3", title: "how3Title", text: "how3Text" },
 ] as const;
 
 export function HowItWorks() {
   const t = useTranslations("studio.landing");
   return (
-    <section id="how-it-works" className="scroll-mt-24 py-16 md:py-24">
-      <Container>
-        <Reveal>
-          <SectionHeading eyebrow={t("howEyebrow")} title={t("howTitle")} />
-        </Reveal>
-        <ol className="mt-12 grid gap-4 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <li key={s.n}>
-              <Reveal className="h-full rounded-2xl border bg-card p-6">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-muted-foreground">{s.n}</span>
-                  <s.icon aria-hidden="true" className="size-5 text-primary" />
-                </div>
-                <h3 className="mt-4 font-display text-xl font-semibold">{t(s.title)}</h3>
-                <p className="mt-2 leading-7 text-muted-foreground">{t(s.text)}</p>
-              </Reveal>
+    <section id="how-it-works" className={SECTION}>
+      <div className={CONTAINER}>
+        <h2 className={cn(TITLE, "max-w-[18ch]")}>{t("howTitle")}</h2>
+        <ol className="mt-10 grid gap-10 md:grid-cols-3">
+          {STEPS.map((step) => (
+            <li key={step.n}>
+              <span
+                aria-hidden="true"
+                className="text-sm font-semibold text-muted-foreground tabular-nums"
+              >
+                {step.n}
+              </span>
+              <h3 className="mt-3 text-xl font-semibold tracking-[-0.014em]">{t(step.title)}</h3>
+              <p className="mt-2 leading-7 text-muted-foreground">{t(step.text)}</p>
             </li>
           ))}
         </ol>
-      </Container>
+      </div>
     </section>
   );
 }
 
-const PLACES = [
-  { title: "place1Title", text: "place1Text", icon: SquareKanban },
-  { title: "place2Title", text: "place2Text", icon: CalendarDays },
-  { title: "place3Title", text: "place3Text", icon: FileText },
-] as const;
+const MINI: { status: CardStatus; key: "demo1" | "demo2" | "demo6"; platform: Platform }[] = [
+  { status: "idea", key: "demo1", platform: "tiktok" },
+  { status: "recording", key: "demo2", platform: "tiktok" },
+  { status: "published", key: "demo6", platform: "linkedin" },
+];
 
-export function Places() {
+/** Pedaço do quadro, em HTML. Ilustração: o texto ao lado já diz o que é. */
+function BoardPiece() {
+  const t = useTranslations("studio");
+  return (
+    <div aria-hidden="true" className="mt-6 grid grid-cols-3 gap-2">
+      {MINI.map((item) => (
+        <div key={item.key} className="flex min-w-0 flex-col">
+          <p className="flex items-center gap-1.5 text-xs font-semibold">
+            <span className={cn("size-2 shrink-0 rounded-full", STAGE_STYLE[item.status].dot)} />
+            <span className="truncate">{t(`stage.${item.status}`)}</span>
+          </p>
+          <div className="mt-2 flex-1 rounded-[12px] bg-card p-2.5">
+            <p className="line-clamp-3 text-xs leading-4 font-medium">{t(`landing.${item.key}`)}</p>
+            <PlatformIcon platform={item.platform} className="mt-2 size-3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const WEEK_MARKS: (Platform | null)[] = [
+  "tiktok",
+  null,
+  "youtube",
+  "instagram",
+  "x",
+  null,
+  "youtube",
+];
+
+/** Uma semana do calendário, em HTML. */
+function WeekPiece() {
+  const locale = useLocale();
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
+  return (
+    <div aria-hidden="true" className="mt-6 grid grid-cols-7 gap-1.5">
+      {weekDays("2024-01-01").map((date, i) => {
+        const platform = WEEK_MARKS[i];
+        return (
+          <div key={date} className="min-w-0 text-center">
+            <p className="text-xs text-muted-foreground uppercase">
+              {weekday.format(new Date(`${date}T00:00:00Z`))}
+            </p>
+            <div className="mt-2 flex h-20 items-start justify-center rounded-[10px] bg-card pt-3">
+              {platform ? <PlatformIcon platform={platform} className="size-4" /> : null}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Feature({
+  icon: FeatureIcon,
+  title,
+  text,
+  className,
+  children,
+}: {
+  icon: Icon;
+  title: string;
+  text: string;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={cn("min-w-0 rounded-[20px] bg-muted p-6 md:p-8", className)}>
+      <FeatureIcon aria-hidden="true" className="size-7 text-primary" />
+      <h3 className="mt-4 text-xl font-semibold tracking-[-0.014em]">{title}</h3>
+      <p className="mt-2 leading-7 text-muted-foreground">{text}</p>
+      {children}
+    </div>
+  );
+}
+
+export function Features() {
   const t = useTranslations("studio.landing");
   return (
-    <section id="features" className="scroll-mt-24 py-16 md:py-24">
-      <Container>
-        <Reveal>
-          <SectionHeading eyebrow={t("placeEyebrow")} title={t("placeTitle")} />
-        </Reveal>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {PLACES.map((p) => (
-            <Reveal key={p.title} className="rounded-2xl border bg-card p-6">
-              <p.icon aria-hidden="true" className="size-6 text-primary" />
-              <h3 className="mt-4 font-display text-xl font-semibold">{t(p.title)}</h3>
-              <p className="mt-2 leading-7 text-muted-foreground">{t(p.text)}</p>
-            </Reveal>
-          ))}
+    <section id="features" className={SECTION}>
+      <div className={CONTAINER}>
+        <h2 className={cn(TITLE, "max-w-[18ch]")}>{t("placeTitle")}</h2>
+        <div className="mt-10 grid gap-4 md:grid-cols-6">
+          <Feature
+            icon={BoardDuotoneIcon}
+            title={t("place1Title")}
+            text={t("place1Text")}
+            className="md:col-span-3"
+          >
+            <BoardPiece />
+          </Feature>
+          <Feature
+            icon={CalendarDuotoneIcon}
+            title={t("place2Title")}
+            text={t("place2Text")}
+            className="md:col-span-3"
+          >
+            <WeekPiece />
+          </Feature>
+          <Feature
+            icon={SunDuotoneIcon}
+            title={t("place4Title")}
+            text={t("place4Text")}
+            className="md:col-span-2"
+          />
+          <Feature
+            icon={DocumentDuotoneIcon}
+            title={t("place3Title")}
+            text={t("place3Text")}
+            className="md:col-span-2"
+          />
+          <Feature
+            icon={PlugDuotoneIcon}
+            title={t("place5Title")}
+            text={t("place5Text")}
+            className="md:col-span-2"
+          />
         </div>
-      </Container>
+      </div>
     </section>
   );
 }
 
-const FAQ_KEYS = ["faq1", "faq2", "faq3", "faq4"] as const;
+const FAQ_KEYS = ["faq1", "faq2", "faq3", "faq4", "faq5"] as const;
 
+/** `<details>`: abre e fecha sem JavaScript. */
 export function Faq() {
   const t = useTranslations("studio.landing");
   return (
-    <section id="faq" className="scroll-mt-24 py-16 md:py-24">
-      <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-        <Reveal>
-          <SectionHeading eyebrow={t("faqEyebrow")} title={t("faqTitle")} />
-        </Reveal>
-        <Reveal>
-          <Accordion type="single" collapsible>
-            {FAQ_KEYS.map((k) => (
-              <AccordionItem key={k} value={k} className="border-b">
-                <AccordionTrigger className="py-5 text-left text-lg font-medium hover:no-underline aria-expanded:no-underline">
-                  {t(`${k}q`)}
-                </AccordionTrigger>
-                <AccordionContent className="pb-5 leading-7 text-muted-foreground">
-                  {t(`${k}a`)}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </Reveal>
-      </Container>
+    <section id="faq" className={SECTION}>
+      <div className={cn(CONTAINER, "grid gap-8 lg:grid-cols-[1fr_1.4fr]")}>
+        <h2 className={cn(TITLE, "max-w-[12ch]")}>{t("faqTitle")}</h2>
+        <div className="divide-y border-y">
+          {FAQ_KEYS.map((key) => (
+            <details key={key} className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+                {t(`${key}q`)}
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              <p className="pb-5 leading-7 text-muted-foreground">{t(`${key}a`)}</p>
+            </details>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
 
 export function FinalCta() {
   const t = useTranslations("studio.landing");
-  const locale = useLocale();
   return (
-    <section id="join" className="scroll-mt-24 py-16 md:py-24">
-      <Container>
-        <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border bg-card px-6 py-16 text-center md:py-24">
-            <div className="relative">
-              <DinoMascot pose="hero" sizes="160px" className="mx-auto w-40" />
-              <h2 className="mx-auto mt-6 max-w-[18ch] font-display text-[40px] leading-[44px] font-semibold tracking-[-0.04em] md:text-[56px] md:leading-[60px]">
-                {t("ctaTitle")}
-              </h2>
-              <Button asChild size="cta" className="mt-10 shadow-glow">
-                <Link prefetch={false} href={accountHref(locale, "/signup")}>
-                  {t("start")}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </Reveal>
-      </Container>
+    <section className={SECTION}>
+      <div className={CONTAINER}>
+        <div className="rounded-[20px] bg-muted px-6 py-14 text-center md:py-20">
+          <DinoMascot pose="hero" sizes="160px" className="mx-auto w-40" />
+          <h2 className={cn(TITLE, "mx-auto mt-6 mb-8 max-w-[20ch]")}>{t("ctaTitle")}</h2>
+          <StartButton />
+        </div>
+      </div>
     </section>
   );
 }

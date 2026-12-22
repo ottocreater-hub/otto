@@ -5,7 +5,7 @@ export function DinoMark({ className }: { className?: string; blink?: boolean })
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/brand/otto2-mark.png"
+      src="/brand/otto3-mark.png"
       alt=""
       aria-hidden="true"
       width={256}

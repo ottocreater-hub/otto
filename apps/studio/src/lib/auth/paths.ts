@@ -1,5 +1,12 @@
 /** Rotas que exigem sessão. O redirect acontece no src/proxy.ts; cada leitura de dados ainda confia no RLS. */
-const PROTECTED_PREFIXES = ["/today", "/board", "/calendar", "/cards", "/connect"] as const;
+const PROTECTED_PREFIXES = [
+  "/today",
+  "/board",
+  "/calendar",
+  "/cards",
+  "/connect",
+  "/welcome",
+] as const;
 
 /** Rotas só para quem NÃO tem sessão (quem já entrou vai para o dashboard). */
 const GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"] as const;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon } from "@/components/icons";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
@@ -24,8 +24,8 @@ export default async function ForgotPasswordPage({
     <ForgotPasswordForm
       top={
         <Button asChild variant="ghost" size="sm" className="mb-6 -ml-2.5">
-          <Link href="/login">
-            <ArrowLeft aria-hidden="true" data-icon="inline-start" />
+          <Link prefetch={false} href="/login">
+            <ArrowLeftIcon aria-hidden="true" data-icon="inline-start" />
             {t("back")}
           </Link>
         </Button>

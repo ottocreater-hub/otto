@@ -44,26 +44,52 @@ export function shellQuote(value: string): string {
   return /^[A-Za-z0-9_./:@+-]+$/.test(value) ? value : `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
-export const TOKEN_PLACEHOLDER = "\u0001TOKEN\u0001";
-
-export function claudeCodeCommand(opts: { node: string; file: string; apiUrl: string }): string {
-  return [
-    "claude mcp add otto \\",
-    `  -e DINO_TOKEN=${TOKEN_PLACEHOLDER} \\`,
-    `  -e DINO_API_URL=${shellQuote(opts.apiUrl)} \\`,
-    `  -- ${shellQuote(opts.node)} ${shellQuote(opts.file)}`,
-  ].join("\n");
+/**
+ * Mensagem para quando `create_api_token` falha. Pede login se a sessão acabou: o banco responde `not_authenticated`
+ * (sessão encerrada em outro aparelho, com o JWT ainda no prazo) ou 401 (JWT vencido ou já sem sessão).
+ */
+export function createTokenErrorKey(
+  error: { message: string } | null,
+  status: number,
+): "reloginError" | "limitError" | "createError" {
+  if (status === 401 || error?.message.includes("not_authenticated")) return "reloginError";
+  return error?.message.includes("token_limit_reached") ? "limitError" : "createError";
 }
 
-export function claudeDesktopConfig(opts: { node: string; file: string; apiUrl: string }): string {
+export const TOKEN_PLACEHOLDER = "\u0001TOKEN\u0001";
+
+/** Comando de uma linha do Claude Code para a conexão remota (`/api/mcp`). */
+export function claudeCodeCommand(mcpUrl: string): string {
+  return `claude mcp add --scope user --transport http otto ${shellQuote(mcpUrl)} --header "Authorization: Bearer ${TOKEN_PLACEHOLDER}"`;
+}
+
+/**
+ * O arquivo de configuração do Claude Desktop só roda processos locais, então a ponte é o `mcp-remote`, com versão
+ * FIXA (roda no computador da pessoa e vê o token). A 0.19.0 usa `undici` 7, que pede Node 20.18.1 ou mais novo.
+ */
+export const MCP_REMOTE_PACKAGE = "mcp-remote@0.19.0";
+
+/**
+ * O cabeçalho vai sem espaço em `args` e o valor em `env`: há versões do Claude Desktop (Windows) que quebram
+ * argumentos com espaço (contorno documentado no README do mcp-remote).
+ */
+export function claudeDesktopConfig(mcpUrl: string): string {
   return `{
   "mcpServers": {
     "otto": {
-      "command": ${JSON.stringify(opts.node)},
-      "args": [${JSON.stringify(opts.file)}],
+      "command": "npx",
+      "args": [
+        "-y",
+        "${MCP_REMOTE_PACKAGE}",
+        ${JSON.stringify(mcpUrl)},
+        "--transport",
+        "http-only",
+        "--no-oauth",
+        "--header",
+        "Authorization:\${AUTH_HEADER}"
+      ],
       "env": {
-        "DINO_TOKEN": "${TOKEN_PLACEHOLDER}",
-        "DINO_API_URL": ${JSON.stringify(opts.apiUrl)}
+        "AUTH_HEADER": "Bearer ${TOKEN_PLACEHOLDER}"
       }
     }
   }

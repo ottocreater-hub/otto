@@ -22,7 +22,7 @@ export async function localizedMetadata(
   const t = await getTranslations({ locale, namespace: "metadata" });
   const segment = segmentOf(locale);
   const url = `/${segment}${path}`;
-  const image = { url: `/og/og-${segment}.png`, width: 1200, height: 630, alt: t("ogAlt") };
+  const image = { url: `/og/otto-${segment}.png`, width: 1200, height: 630, alt: t("ogAlt") };
 
   return {
     title: options.absoluteTitle ? { absolute: title } : title,

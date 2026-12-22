@@ -1,12 +1,19 @@
 "use client";
 
-import { Languages, LogOut, Monitor, Moon, Palette, Sun } from "lucide-react";
+import {
+  ChevronDownIcon,
+  LanguagesIcon,
+  LogOutIcon,
+  MonitorIcon,
+  MoonIcon,
+  PaletteIcon,
+  SunIcon,
+} from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { LanguageItems, usePickLocale } from "@/components/app/language-menu";
 import { useLogout } from "@/components/auth/logout-button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { DinoMark } from "@/components/brand/dino-mark";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,9 +27,10 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
-/** Tema, idioma e sair. Usado no menu do celular e no menu da conta da barra lateral. */
-export function UserMenuItems() {
+/** Tema, idioma e sair. */
+function UserMenuItems() {
   const { theme = "light", setTheme } = useTheme();
   const t = useTranslations("app.userMenu");
   const { run, isPending } = useLogout();
@@ -31,21 +39,21 @@ export function UserMenuItems() {
     <>
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <Palette aria-hidden="true" />
+          <PaletteIcon aria-hidden="true" />
           {t("theme")}
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
             <DropdownMenuRadioItem value="system">
-              <Monitor aria-hidden="true" />
+              <MonitorIcon aria-hidden="true" />
               {t("system")}
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="light">
-              <Sun aria-hidden="true" />
+              <SunIcon aria-hidden="true" />
               {t("light")}
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="dark">
-              <Moon aria-hidden="true" />
+              <MoonIcon aria-hidden="true" />
               {t("dark")}
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
@@ -53,7 +61,7 @@ export function UserMenuItems() {
       </DropdownMenuSub>
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <Languages aria-hidden="true" />
+          <LanguagesIcon aria-hidden="true" />
           {t("language")}
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
@@ -68,32 +76,35 @@ export function UserMenuItems() {
           run();
         }}
       >
-        <LogOut aria-hidden="true" />
+        <LogOutIcon aria-hidden="true" />
         {isPending ? t("loggingOut") : t("logOut")}
       </DropdownMenuItem>
     </>
   );
 }
 
-export function UserMenu({ email }: { email: string }) {
+/** Menu da conta (mascote, nome, seta), na barra lateral e no topo do celular. Idioma e tema só aqui. */
+export function AccountMenu({ email, className }: { email: string; className?: string }) {
   const t = useTranslations("app.userMenu");
-  const initials = email.slice(0, 2).toUpperCase();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label={t("account")}>
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-        </Button>
+        <button
+          type="button"
+          className={cn(
+            "flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold transition-colors duration-150 hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-solid max-md:h-11",
+            className,
+          )}
+        >
+          <DinoMark className="size-6" />
+          <span className="flex-1">Otto</span>
+          <span className="sr-only">{t("account")}</span>
+          <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+        </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
-          {email}
-        </DropdownMenuLabel>
+      <DropdownMenuContent align="start" className="w-60">
+        <DropdownMenuLabel className="truncate font-normal">{email}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <UserMenuItems />
       </DropdownMenuContent>

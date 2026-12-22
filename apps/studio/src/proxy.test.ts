@@ -171,14 +171,17 @@ describe("proxy: auth e app sem prefixo", () => {
 });
 
 describe("proxy: rotas sem idioma", () => {
-  it("/api/mcp/* passa sem tocar na sessão nem no idioma", async () => {
-    const response = await proxy(
-      request("/api/mcp/cards", { cookie: "sb-x-auth-token=abc", "accept-language": "es" }),
-    );
-    expect(response.headers.get("location")).toBeNull();
-    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
-    expect(response.headers.get("set-cookie")).toBeNull();
-  });
+  it.each(["/api/mcp", "/api/mcp/cards"])(
+    "%s passa sem tocar na sessão nem no idioma",
+    async (p) => {
+      const response = await proxy(
+        request(p, { cookie: "sb-x-auth-token=abc", "accept-language": "es" }),
+      );
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+      expect(response.headers.get("set-cookie")).toBeNull();
+    },
+  );
 
   it.each(["/api/cards", "/auth/callback", "/robots.txt"])("%s passa direto", async (path) => {
     const response = await proxy(request(path));
@@ -218,7 +221,7 @@ async function follow(path: string, headers: Record<string, string> = {}) {
 }
 
 describe("proxy: sem loop de redirects (guarda do 308 /login -> /login)", () => {
-  it.each(["/login", "/signup", "/forgot-password", "/reset-password"])(
+  it.each(["/login", "/signup", "/forgot-password", "/reset-password", "/confirm"])(
     "%s sem sessão termina em rewrite, sem nenhum redirect",
     async (path) => {
       const variants: Record<string, string>[] = [

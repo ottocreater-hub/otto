@@ -10,6 +10,7 @@ import {
 } from "@dino/shared/schemas";
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/paths";
 import { AUTH_NEXT_COOKIE, PASSWORD_UPDATED_PATH } from "@/lib/auth/constants";
+import { parseEmailLink } from "@/lib/auth/email-link";
 import { firstFieldErrors, type FormCode, type FormState } from "@/lib/auth/form-state";
 import { getSiteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -128,6 +129,26 @@ export async function requestPasswordReset(
   });
 
   return { status: "success", email: parsed.data.email };
+}
+
+/**
+ * O botão "Continuar" da página /confirm. É o único lugar que consome o link do e-mail: por ser POST, antivírus e
+ * pré-visualização (GET/HEAD) não gastam o link, e ninguém troca de conta só por abri-lo.
+ */
+export async function confirmEmailLink(_prev: FormState, formData: FormData): Promise<FormState> {
+  const link = parseEmailLink(text(formData, "token_hash"), text(formData, "type"));
+  if (!link) return { status: "error", code: "reset_link_invalid" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ type: link.type, token_hash: link.tokenHash });
+  if (error) {
+    const invalidCode = link.type === "recovery" ? "reset_link_invalid" : "confirm_link_invalid";
+    return { status: "error", code: isRateLimited(error) ? "rate_limited" : invalidCode };
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.delete({ name: AUTH_NEXT_COOKIE, path: "/auth" });
+  redirect(link.type === "recovery" ? "/reset-password" : DEFAULT_AFTER_LOGIN);
 }
 
 export async function resetPassword(_prev: FormState, formData: FormData): Promise<FormState> {

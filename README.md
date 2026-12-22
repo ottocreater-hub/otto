@@ -59,6 +59,10 @@ Dúvidas e ideias vão para as [Discussions](https://github.com/ottocreater-hub/
 
 Ao participar, você concorda com o [Código de Conduta](CODE_OF_CONDUCT.md).
 
+## Créditos
+
+Ícones: [Solar Icons](https://www.figma.com/community/file/1166831539721848736), por 480 Design ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Os títulos do editor, as setas duplas e o indicador de carregamento são desenhos próprios no mesmo traço.
+
 ---
 
 ## English summary
@@ -68,4 +72,5 @@ Otto is a routine assistant for content creators: a board and calendar for video
 - **Run locally:** `corepack enable && pnpm install && npx supabase start && pnpm env:local && pnpm dev`.
 - **Contribute:** bug fixes, docs and translations are welcome as direct PRs. New features need an issue labeled `approved` first. Every PR is reviewed and approved by the maintainer. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Security:** report privately, see [SECURITY.md](SECURITY.md).
+- **Icons:** [Solar Icons](https://www.figma.com/community/file/1166831539721848736) by 480 Design, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **License:** [GNU AGPL-3.0](LICENSE). If you run a modified version as a public service, you must share your changes under the same license.

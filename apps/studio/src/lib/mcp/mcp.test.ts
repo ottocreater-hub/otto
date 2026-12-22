@@ -128,8 +128,13 @@ describe("GET /whoami", () => {
     expect(await res.json()).toEqual({ ok: true, cards: 7, today: "2027-01-11" });
     expect(calls).toEqual([{ fn: "mcp_whoami", args: { p_token: TOKEN } }]);
   });
-  it("localToday usa a data local, não UTC", () => {
-    expect(localToday(new Date(2027, 0, 5, 23, 30))).toBe("2027-01-05");
+  it.each([
+    ["2027-01-06T02:30:00Z", "2027-01-05"], // 23:30 em São Paulo, já dia 6 em UTC
+    ["2027-01-06T02:59:59Z", "2027-01-05"],
+    ["2027-01-06T03:00:00Z", "2027-01-06"], // meia-noite em São Paulo
+    ["2027-01-01T01:00:00Z", "2026-12-31"], // vira o ano
+  ])("localToday: %s é %s em America/Sao_Paulo", (instant, day) => {
+    expect(localToday(new Date(instant))).toBe(day);
   });
 });
 

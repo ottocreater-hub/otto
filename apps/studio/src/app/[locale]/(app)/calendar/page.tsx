@@ -1,14 +1,12 @@
 import { Suspense } from "react";
 import { CalendarView } from "@/components/studio/calendar-view";
-import { ContentsHeader } from "@/components/studio/contents-header";
 import type { Metadata } from "next";
 import { pageTitle, resolveLocale } from "@/i18n/server";
 
 function Content() {
   return (
-    <main className="flex-1 pb-24 md:pb-12">
-      <ContentsHeader />
-      <div className="mx-auto w-full max-w-[1400px] px-6 pt-6 md:px-8">
+    <main className="flex-1 px-5 pt-4 pb-36 md:px-7 md:pt-10 md:pb-12">
+      <div className="mx-auto w-full max-w-[1400px]">
         <CalendarView />
       </div>
     </main>

@@ -1,58 +1,59 @@
 "use client";
 
-import { CalendarDays, Plug, SquareKanban, Sun, type LucideIcon } from "lucide-react";
+import {
+  BoardDuotoneIcon,
+  BoardIcon,
+  CalendarDuotoneIcon,
+  CalendarIcon,
+  type Icon,
+  PlugDuotoneIcon,
+  PlugIcon,
+  SunDuotoneIcon,
+  SunIcon,
+} from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useOverdueCount } from "@/components/studio/use-overdue";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const NAV_ITEMS: readonly {
   href: "/today" | "/board" | "/calendar" | "/connect";
   labelKey: "today" | "board" | "calendar" | "connect";
   shortKey: "today" | "board" | "agenda" | "connectShort";
-  icon: LucideIcon;
+  icon: Icon;
+  /** Bold Duotone, só no item ativo. */
+  activeIcon: Icon;
 }[] = [
-  { href: "/today", labelKey: "today", shortKey: "today", icon: Sun },
-  { href: "/board", labelKey: "board", shortKey: "board", icon: SquareKanban },
-  { href: "/calendar", labelKey: "calendar", shortKey: "agenda", icon: CalendarDays },
-  { href: "/connect", labelKey: "connect", shortKey: "connectShort", icon: Plug },
+  {
+    href: "/today",
+    labelKey: "today",
+    shortKey: "today",
+    icon: SunIcon,
+    activeIcon: SunDuotoneIcon,
+  },
+  {
+    href: "/board",
+    labelKey: "board",
+    shortKey: "board",
+    icon: BoardIcon,
+    activeIcon: BoardDuotoneIcon,
+  },
+  {
+    href: "/calendar",
+    labelKey: "calendar",
+    shortKey: "agenda",
+    icon: CalendarIcon,
+    activeIcon: CalendarDuotoneIcon,
+  },
+  {
+    href: "/connect",
+    labelKey: "connect",
+    shortKey: "connectShort",
+    icon: PlugIcon,
+    activeIcon: PlugDuotoneIcon,
+  },
 ];
-
-export function MainNav() {
-  const t = useTranslations("studio.nav");
-  const label = useTranslations("app.nav");
-  const pathname = usePathname();
-  return (
-    <nav aria-label={label("label")} className="hidden gap-1 md:flex">
-      {NAV_ITEMS.map((item) => {
-        const active = pathname === item.href;
-        const Icon = item.icon;
-        return (
-          <Button
-            key={item.href}
-            asChild
-            variant="ghost"
-            size="sm"
-            className={cn(active ? "bg-muted text-foreground" : "text-muted-foreground")}
-          >
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              title={t(item.labelKey)}
-            >
-              <Icon aria-hidden="true" data-icon="inline-start" />
-              <span className={cn(item.href === "/connect" && "max-lg:sr-only")}>
-                {t(item.labelKey)}
-              </span>
-            </Link>
-          </Button>
-        );
-      })}
-    </nav>
-  );
-}
 
 /** Barra inferior do celular: 4 destinos, respeitando a área segura do aparelho. */
 export function BottomNav() {
@@ -61,6 +62,9 @@ export function BottomNav() {
   const label = useTranslations("app.nav");
   const pathname = usePathname();
   const overdue = useOverdueCount();
+  // O filtro de rede acompanha a troca entre Quadro e Calendário.
+  const platform = useSearchParams().get("platform");
+  const suffix = platform ? `?platform=${encodeURIComponent(platform)}` : "";
   return (
     <nav
       aria-label={label("label")}
@@ -69,24 +73,28 @@ export function BottomNav() {
       <ul className="mx-auto grid h-full max-w-md grid-cols-4">
         {NAV_ITEMS.map((item) => {
           const active = pathname === item.href;
-          const Icon = item.icon;
+          const Icon = active ? item.activeIcon : item.icon;
           return (
             <li key={item.href} className="min-w-0">
               <Link
-                href={item.href}
+                href={
+                  item.href === "/board" || item.href === "/calendar"
+                    ? `${item.href}${suffix}`
+                    : item.href
+                }
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  active ? "font-semibold text-foreground" : "text-muted-foreground",
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-xs focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid",
+                  active ? "font-medium text-primary" : "text-muted-foreground",
                 )}
               >
                 <span className="relative">
-                  <Icon aria-hidden="true" className="size-5" />
+                  <Icon aria-hidden="true" className="size-6" />
                   {item.href === "/today" && overdue > 0 ? (
                     <>
                       <span
                         aria-hidden="true"
-                        className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-amber-500 px-1 text-center text-[10px] leading-4 font-semibold text-white tabular-nums"
+                        className="absolute -top-1 left-full ml-0.5 text-xs font-medium text-warning tabular-nums"
                       >
                         {overdue}
                       </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Languages } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, LanguagesIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useTransition } from "react";
@@ -67,12 +67,9 @@ function usePickLocale() {
 /** Menu com as três opções. `nav` mostra ícone e código (EN); `footer`, o nome inteiro. */
 export function LanguageMenu({
   variant,
-  dark = false,
   className,
 }: {
   variant: "nav" | "footer";
-  /** Telas escuras (landing): o menu vai para o body e precisa da classe `dark` própria. */
-  dark?: boolean;
   className?: string;
 }) {
   const t = useTranslations("lang");
@@ -95,18 +92,18 @@ export function LanguageMenu({
         >
           {variant === "nav" ? (
             <>
-              <Languages aria-hidden="true" className="size-4" />
+              <LanguagesIcon aria-hidden="true" className="size-4" />
               {names.short}
             </>
           ) : (
             <>
               {names.name}
-              <ChevronDown aria-hidden="true" data-icon="inline-end" />
+              <ChevronDownIcon aria-hidden="true" data-icon="inline-end" />
             </>
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={cn(dark && "dark")}>
+      <DropdownMenuContent align="end">
         <LanguageItems current={current} onPick={pick} />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -129,7 +126,7 @@ export function LanguageItems({
       onSelect={() => onPick(locale)}
     >
       {LOCALE_NAMES[locale].name}
-      {locale === current ? <Check aria-hidden="true" className="ml-auto" /> : null}
+      {locale === current ? <CheckIcon aria-hidden="true" className="ml-auto" /> : null}
     </DropdownMenuItem>
   ));
 }
@@ -159,7 +156,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             lang={locale}
             aria-label={LOCALE_NAMES[locale].name}
             aria-current={locale === current ? "true" : undefined}
-            className="flex-1 data-[state=on]:bg-foreground data-[state=on]:font-semibold data-[state=on]:text-background data-[state=on]:hover:bg-foreground data-[state=on]:hover:text-background"
+            className="h-11 flex-1 data-[state=on]:bg-foreground data-[state=on]:font-semibold data-[state=on]:text-background data-[state=on]:hover:bg-foreground data-[state=on]:hover:text-background"
           >
             {LOCALE_NAMES[locale].short}
           </ToggleGroupItem>

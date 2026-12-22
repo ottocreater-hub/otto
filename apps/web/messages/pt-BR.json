@@ -170,7 +170,7 @@
       "email": "E-mail",
       "emailPlaceholder": "voce@example.com",
       "password": "Senha",
-      "passwordHint": "Pelo menos {min} caracteres.",
+      "passwordHint": "Pelo menos {min} caracteres, com letra e número.",
       "showPassword": "Mostrar senha",
       "hidePassword": "Ocultar senha"
     },
@@ -202,7 +202,8 @@
       "newPassword": "Nova senha",
       "confirmPassword": "Confirme a nova senha",
       "button": "Salvar nova senha",
-      "pending": "Salvando…"
+      "pending": "Salvando…",
+      "account": "Conta: {email}"
     },
     "checkInbox": {
       "title": "Confira sua caixa de entrada",
@@ -220,6 +221,19 @@
     "logout": {
       "button": "Sair",
       "pending": "Saindo…"
+    },
+    "confirmLink": {
+      "recoveryTitle": "Redefinir sua senha",
+      "recoveryDescription": "Clique em Continuar para escolher uma senha nova.",
+      "emailTitle": "Confirmar seu e-mail",
+      "emailDescription": "Clique em Continuar para confirmar sua conta e entrar.",
+      "brokenTitle": "Este link não funciona",
+      "brokenDescription": "Ele está incompleto. Abra de novo pelo e-mail ou peça um novo.",
+      "signedIn": "Você está em {email}. Ao continuar, você sai dessa conta e entra na conta do link.",
+      "button": "Continuar",
+      "pending": "Abrindo…",
+      "stay": "Ficar na minha conta",
+      "requestNew": "Pedir um novo link"
     }
   },
   "forms": {
@@ -232,7 +246,9 @@
       "password_too_long": "Use no máximo {max} caracteres.",
       "wrong_password": "Senha incorreta.",
       "passwords_mismatch": "As senhas não coincidem.",
-      "invalid": "Confira este campo e tente de novo."
+      "invalid": "Confira este campo e tente de novo.",
+      "password_needs_letter_and_number": "Inclua pelo menos uma letra (a-z) e um número.",
+      "password_too_common": "Essa senha é muito comum. Escolha outra."
     },
     "message": {
       "beta_closed": "O Dino está em beta fechado e, por enquanto, só aceita cadastros com convite.",
@@ -244,7 +260,8 @@
       "reset_email_failed": "Não conseguimos enviar o e-mail. Tente de novo daqui a pouco.",
       "reset_link_invalid": "Este link de redefinição é inválido ou expirou. Peça um novo.",
       "same_password": "Escolha uma senha que você ainda não usou.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "confirm_link_invalid": "Este link de confirmação é inválido ou expirou. Tente entrar com sua senha."
     }
   },
   "waitlist": {
@@ -278,7 +295,8 @@
     "dashboard": "Painel",
     "newProject": "Novo projeto",
     "project": "Projeto",
-    "scan": "Análise"
+    "scan": "Análise",
+    "confirmLink": "Abrir link"
   },
   "common": {
     "close": "Fechar",
