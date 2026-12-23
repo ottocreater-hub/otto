@@ -52,15 +52,11 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
           <SheetClose asChild>
             {signedIn ? (
               <Button asChild size="cta" className="w-full">
-                <Link prefetch={false} href={accountHref(locale, "/board")}>
-                  {t("openDashboard")}
-                </Link>
+                <a href={accountHref(locale, "/board")}>{t("openDashboard")}</a>
               </Button>
             ) : (
               <Button asChild variant="secondary" size="cta" className="w-full">
-                <Link prefetch={false} href={accountHref(locale, "/signup")}>
-                  {t("signUp")}
-                </Link>
+                <a href={accountHref(locale, "/signup")}>{t("signUp")}</a>
               </Button>
             )}
           </SheetClose>

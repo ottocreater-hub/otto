@@ -15,8 +15,17 @@ import { login } from "@/lib/auth/actions";
 import { initialFormState } from "@/lib/auth/form-state";
 import { cn } from "@/lib/utils";
 
-/** `secondary`: dentro do aplicativo o botão principal é o "Entrar pelo navegador", acima. */
-export function LoginForm({ next, secondary }: { next?: string; secondary?: boolean }) {
+export function LoginForm({
+  next,
+  canRecover,
+  secondary,
+}: {
+  next?: string;
+  /** Falso quando o envio de e-mail está desligado: não há o que oferecer. */
+  canRecover: boolean;
+  /** Dentro do aplicativo o botão principal é o "Entrar pelo navegador", acima. */
+  secondary?: boolean;
+}) {
   const t = useTranslations("auth.login");
   const tAuth = useTranslations("auth.fields");
   const fieldError = useFieldErrorText();
@@ -48,15 +57,21 @@ export function LoginForm({ next, secondary }: { next?: string; secondary?: bool
         <Field data-invalid={errors.password ? true : undefined}>
           <div className="flex items-center justify-between">
             <FieldLabel htmlFor="password">{tAuth("password")}</FieldLabel>
-            <Link
-              // Os segmentos de prefetch das rotas reescritas pelo proxy dão 404; a navegação normal funciona.
-              // Vale para todo link entre as telas de conta.
-              prefetch={false}
-              href="/forgot-password"
-              className={cn(authLinkClass, "text-sm")}
-            >
-              {t("forgot")}
-            </Link>
+            {canRecover ? (
+              <Link
+                // Os segmentos de prefetch das rotas reescritas pelo proxy dão 404; a navegação normal funciona.
+                // Vale para todo link entre as telas de conta.
+                prefetch={false}
+                href="/forgot-password"
+                // Cresce mais para cima: embaixo vem o campo da senha.
+                className={cn(
+                  authLinkClass,
+                  "text-sm max-md:after:-top-4.5 max-md:after:-bottom-1.5",
+                )}
+              >
+                {t("forgot")}
+              </Link>
+            ) : null}
           </div>
           <PasswordInput
             id="password"

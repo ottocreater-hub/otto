@@ -3,12 +3,13 @@ import { localeCookie } from "@/i18n/cookie";
 import { LOCALE_COOKIE, segmentOf } from "@/i18n/locales";
 import { trustedCountryHeader } from "@/i18n/country-header";
 import { negotiateLocale } from "@/i18n/negotiate";
-import { classifyPath } from "@/i18n/routing";
+import { classifyPath, type RouteDecision } from "@/i18n/routing";
 import {
   DESKTOP_NEXT_COOKIE,
   desktopAuthorizePath,
   desktopCookie,
   parseDesktopRequest,
+  pendingDesktopPath,
 } from "@/lib/auth/desktop";
 import {
   DEFAULT_AFTER_LOGIN,
@@ -59,6 +60,28 @@ function markPrivate(response: NextResponse, countryHeader: string | null): Next
 }
 
 /**
+ * A pessoa largou o pedido do aplicativo? Só vale em navegação de verdade (nunca prefetch nem POST): abrir o início do
+ * site ou uma tela do app, ou chegar de fora (endereço digitado, favorito, outro site) numa tela de visitante sem o
+ * pedido no endereço. Criar conta ou trocar a senha anda por links internos e mantém o cookie. Esquecer nunca libera
+ * nada: o cookie só escolhe o destino depois do login.
+ */
+function leftDesktopFlow(request: NextRequest, decision: RouteDecision): boolean {
+  if (request.method !== "GET" || isPrefetch(request)) return false;
+  if (!request.cookies.has(DESKTOP_NEXT_COOKIE)) return false;
+  if (decision.type === "root" || decision.type === "public-prefixed") return true;
+  if (decision.type !== "rewrite") return false;
+
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname !== DESKTOP_AUTHORIZE_PATH && isProtectedPath(pathname)) return true;
+  if (!isGuestOnlyPath(pathname)) return false;
+  // Sem o cabeçalho (navegador antigo) não dá para saber de onde veio: guarda.
+  const site = request.headers.get("sec-fetch-site");
+  if (site === null || site === "same-origin") return false;
+  // `error` é o aviso de link de e-mail vencido, que ainda faz parte do fluxo.
+  return !pendingDesktopPath(searchParams.get("next")) && !searchParams.has("error");
+}
+
+/**
  * Proxy (antigo middleware, renomeado no Next 16): renova a sessão, escolhe o idioma e aplica
  * os redirects de auth. A checagem de auth não fica só aqui nem só no layout: cada leitura de
  * dados confia no RLS.
@@ -74,9 +97,20 @@ export async function proxy(request: NextRequest) {
   // Troca do código do aplicativo: a rota grava a sessão nova; renovar aqui um cookie velho só atrapalharia.
   if (apiPath === "/desktop/exchange") return NextResponse.next();
 
-  const { response, isAuthenticated } = await updateSession(request);
+  const session = await updateSession(request);
+  const decision = classifyPath(request.nextUrl.pathname);
+  const result = route(request, session, decision);
+  if (leftDesktopFlow(request, decision)) result.cookies.delete(DESKTOP_NEXT_COOKIE);
+  return result;
+}
+
+/** O que responder a um pedido, já com a sessão renovada. */
+function route(
+  request: NextRequest,
+  { response, isAuthenticated }: Awaited<ReturnType<typeof updateSession>>,
+  decision: RouteDecision,
+): NextResponse {
   const { pathname, search } = request.nextUrl;
-  const decision = classifyPath(pathname);
 
   if (decision.type === "pass") return response;
 

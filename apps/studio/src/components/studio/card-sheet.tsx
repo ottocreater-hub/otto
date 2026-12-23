@@ -19,7 +19,7 @@ import {
   type CardEditorHandle,
   type SaveState,
 } from "@/components/studio/card-editor";
-import { useCardUrl } from "@/components/studio/card-url";
+import { focusBackTarget, useCardUrl } from "@/components/studio/card-url";
 import { useImageUploads } from "@/components/studio/images-provider";
 import { useCards } from "@/components/studio/cards-provider";
 import {
@@ -48,7 +48,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { isDateString } from "@/lib/cards/calendar";
-import { shouldWarnMissing } from "@/lib/cards/deletions";
+import { isGoneHere, shouldWarnMissing } from "@/lib/cards/deletions";
 import { isPlatform, isStatus, LIMITS, type CardStatus, type Platform } from "@/lib/cards/model";
 
 /** Painel solto, a 12 px das bordas; no celular, a tela toda. */
@@ -156,7 +156,7 @@ export function CardSheet() {
   const t = useTranslations("studio.card");
   const ti = useTranslations("studio.images");
   const { current, close, open } = useCardUrl();
-  const { cards, state, deletedHere, forgetDeleted } = useCards();
+  const { cards, state, deletedHere } = useCards();
   const { activeCount, cancelCard } = useImageUploads();
   const tp = useTranslations("studio.cardPage");
   const tc = useTranslations("common");
@@ -176,7 +176,11 @@ export function CardSheet() {
   );
   const missing =
     !onCardPage && shouldWarnMissing({ current, cards, ready: state === "ready", deletedHere });
-  useEffect(() => forgetDeleted(current), [current, pathname, forgetDeleted]);
+  // "Voltar" para o painel de um cartão apagado aqui: limpa o endereço sem avisar nada.
+  const gone = !onCardPage && isGoneHere({ current, cards, deletedHere });
+  useEffect(() => {
+    if (gone) close();
+  }, [gone, close]);
   useEffect(() => {
     if (missing) {
       toast(t("notFound"));
@@ -190,6 +194,12 @@ export function CardSheet() {
   const newTitle = (search.get("title") ?? "").slice(0, LIMITS.title);
   const pageHref = card ? `/cards/${card.id}?from=${pathname.slice(1)}` : "";
   const openNow = !onCardPage && Boolean(current) && (isNew || Boolean(card));
+  // O último cartão mostrado: ao fechar, a URL já não diz qual era.
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (card) shown.current = card.id;
+    else if (isNew) shown.current = null;
+  }, [card, isNew]);
 
   return (
     <Sheet
@@ -210,6 +220,12 @@ export function CardSheet() {
           if (isNew) return;
           e.preventDefault();
           if (e.currentTarget instanceof HTMLElement) e.currentTarget.focus();
+        }}
+        onCloseAutoFocus={(e) => {
+          const target = focusBackTarget(shown.current);
+          if (!target) return;
+          e.preventDefault();
+          target.focus();
         }}
       >
         <div className="flex h-16 shrink-0 items-center gap-1 pr-3 pl-7">
@@ -281,7 +297,8 @@ export function CardSheet() {
             initialTitle={newTitle}
             initialStatus={isStatus(rawStatus) ? rawStatus : "idea"}
             initialDate={isDateString(rawDate) ? rawDate : null}
-            onCreated={(id) => open(id)}
+            // Substitui "?card=new": voltar não pode reabrir o formulário vazio.
+            onCreated={(id) => open(id, undefined, { replace: true })}
           />
         ) : card ? (
           <CardEditor

@@ -18,13 +18,18 @@ export function upperFirst(text: string, locale: string): string {
   return first.toLocaleUpperCase(locale) + text.slice(1);
 }
 
-export function formatShortDate(ymd: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(localDate(ymd));
+/** Dia e mês; com o ano quando `today` é de outro ano ("28 de set. de 2027"). */
+export function formatShortDate(ymd: string, locale: string, today: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: ymd.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+  }).format(localDate(ymd));
 }
 
-/** Data curta de um cartão, sem "de" nem ponto: "22 dez". */
-export function formatCardDate(ymd: string, locale: string): string {
-  return formatShortDate(ymd, locale).replace(" de ", " ").replace(/\.$/, "");
+/** Data curta de um cartão, sem "de" nem ponto: "22 dez", "28 set 2027". */
+export function formatCardDate(ymd: string, locale: string, today: string): string {
+  return formatShortDate(ymd, locale, today).replaceAll(" de ", " ").replace(".", "");
 }
 
 /** Data num campo do cartão: "Hoje, 22 dez", "Sábado, 26 dez"; com o ano quando é outro. */
@@ -34,14 +39,7 @@ export function formatFieldDate(ymd: string, today: string, locale: string): str
     days === 0 || days === 1
       ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day")
       : new Intl.DateTimeFormat(locale, { weekday: "long" }).format(localDate(ymd));
-  const date =
-    ymd.slice(0, 4) === today.slice(0, 4)
-      ? formatCardDate(ymd, locale)
-      : new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" })
-          .format(localDate(ymd))
-          .replaceAll(" de ", " ")
-          .replace(".", "");
-  return `${upperFirst(day, locale)}, ${date}`;
+  return `${upperFirst(day, locale)}, ${formatCardDate(ymd, locale, today)}`;
 }
 
 export function formatLongDate(ymd: string, locale: string): string {

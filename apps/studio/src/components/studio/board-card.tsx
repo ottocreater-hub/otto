@@ -70,7 +70,7 @@ export function BoardCardBody({ card, today }: { card: ContentCard; today: strin
               title={next.late ? t("overdue") : undefined}
             >
               {next.kind === "record" ? `${tToday("tagRecord")} ` : null}
-              {formatCardDate(next.date, locale)}
+              {formatCardDate(next.date, locale, today)}
               {next.late ? <span className="sr-only">{`. ${t("overdue")}`}</span> : null}
             </span>
           ) : null}

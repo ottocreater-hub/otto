@@ -6,6 +6,25 @@ import { useCallback } from "react";
 /** Rotas que mostram o cartão em Sheet. Em qualquer outra, abrir um cartão leva ao quadro. */
 const SHEET_ROUTES = ["/today", "/board", "/calendar"];
 
+/** Quem estava com o foco quando o painel abriu: é para lá que ele volta ao fechar. */
+let opener: Element | null = null;
+
+/**
+ * Para onde o foco volta quando o painel fecha. O painel abre pela URL, sem um botão "dono", e sem isto o foco cairia
+ * no começo da página. Se quem abriu sumiu (a busca, ou o cartão que mudou de coluna), vale o próprio cartão.
+ */
+export function focusBackTarget(cardId: string | null): HTMLElement | null {
+  const usable = (el: Element | null): el is HTMLElement =>
+    el instanceof HTMLElement &&
+    el !== document.body &&
+    el.isConnected &&
+    el.getClientRects().length > 0;
+  if (usable(opener)) return opener;
+  if (!cardId) return null;
+  const same = document.querySelectorAll(`[data-card-opener="${CSS.escape(cardId)}"]`);
+  return [...same].find(usable) ?? null;
+}
+
 /**
  * O cartão aberto vive na URL (`?card=<id>` ou `?card=new`), junto com `status`, `date` e `title` do cartão novo.
  * Abrir e fechar preservam o resto da URL (filtro de rede, visão do calendário).
@@ -16,7 +35,14 @@ export function useCardUrl() {
   const params = useSearchParams();
 
   const open = useCallback(
-    (card: string, extra?: { status?: string; date?: string; title?: string }) => {
+    (
+      card: string,
+      extra?: { status?: string; date?: string; title?: string },
+      /** `replace`: troca a entrada atual do histórico, para "voltar" não passar por ela. */
+      { replace = false }: { replace?: boolean } = {},
+    ) => {
+      // Trocar de cartão com o painel já aberto não muda para onde o foco volta.
+      if (!params.get("card")) opener = document.activeElement;
       const onSheetRoute = SHEET_ROUTES.includes(pathname);
       const next = new URLSearchParams(onSheetRoute ? params.toString() : "");
       next.set("card", card);
@@ -28,7 +54,8 @@ export function useCardUrl() {
         if (extra?.date) next.set("date", extra.date);
         if (extra?.title) next.set("title", extra.title);
       }
-      router.push(`${onSheetRoute ? pathname : "/board"}?${next.toString()}`, { scroll: false });
+      const href = `${onSheetRoute ? pathname : "/board"}?${next.toString()}`;
+      router[replace ? "replace" : "push"](href, { scroll: false });
     },
     [params, pathname, router],
   );

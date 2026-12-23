@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { MenuIcon } from "@/components/icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LanguageMenu } from "@/components/app/language-menu";
@@ -22,6 +23,36 @@ async function hasSession(): Promise<boolean> {
   }
 }
 
+/** O menu do celular sem JavaScript: o mesmo botão, abrindo a lista com `<details>` do próprio navegador. */
+function MenuWithoutScript({ signedIn }: { signedIn: boolean }) {
+  const t = useTranslations("marketing.nav");
+  const locale = useLocale();
+  const item = "flex h-12 items-center text-lg font-medium";
+  return (
+    <details>
+      <summary
+        aria-label={t("openMenu")}
+        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"
+      >
+        <MenuIcon aria-hidden="true" className="size-4" />
+      </summary>
+      <nav
+        aria-label={t("mainLabel")}
+        className="absolute inset-x-0 top-full flex flex-col rounded-b-[20px] border-b bg-background px-5 py-3 shadow-float"
+      >
+        {NAV_LINKS.map((link) => (
+          <a key={link.hash} href={landingHref(locale, link.hash)} className={item}>
+            {t(link.labelKey)}
+          </a>
+        ))}
+        <a href={accountHref(locale, signedIn ? "/board" : "/signup")} className={item}>
+          {signedIn ? t("openDashboard") : t("signUp")}
+        </a>
+      </nav>
+    </details>
+  );
+}
+
 /** Botões da direita (desktop) e "Log in" + menu (mobile). */
 function NavActions({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("marketing.nav");
@@ -32,34 +63,36 @@ function NavActions({ signedIn }: { signedIn: boolean }) {
         <LanguageMenu variant="nav" />
         {signedIn ? (
           <Button asChild size="lg" className="rounded-full px-4">
-            <Link prefetch={false} href={accountHref(locale, "/board")}>
-              {t("openDashboard")}
-            </Link>
+            <a href={accountHref(locale, "/board")}>{t("openDashboard")}</a>
           </Button>
         ) : (
           <>
             <Button asChild variant="ghost" size="lg" className="rounded-full">
-              <Link prefetch={false} href={accountHref(locale, "/login")}>
-                {t("logIn")}
-              </Link>
+              <a href={accountHref(locale, "/login")}>{t("logIn")}</a>
             </Button>
             <Button asChild size="lg" className="rounded-full px-4">
-              <Link prefetch={false} href={accountHref(locale, "/signup")}>
-                {t("signUp")}
-              </Link>
+              <a href={accountHref(locale, "/signup")}>{t("signUp")}</a>
             </Button>
           </>
         )}
       </div>
       <div className="flex items-center gap-1 md:hidden">
         {signedIn ? null : (
-          <Button asChild variant="ghost" size="lg" className="rounded-full max-[399px]:px-2">
-            <Link prefetch={false} href={accountHref(locale, "/login")}>
-              {t("logIn")}
-            </Link>
+          <Button
+            asChild
+            variant="ghost"
+            size="lg"
+            className="rounded-full max-md:min-w-11 max-[399px]:px-2"
+          >
+            <a href={accountHref(locale, "/login")}>{t("logIn")}</a>
           </Button>
         )}
-        <MobileMenu signedIn={signedIn} />
+        <span data-needs-js="">
+          <MobileMenu signedIn={signedIn} />
+        </span>
+        <noscript>
+          <MenuWithoutScript signedIn={signedIn} />
+        </noscript>
       </div>
     </>
   );
@@ -75,6 +108,10 @@ export function MarketingNav() {
   const locale = useLocale();
   return (
     <HeaderShell>
+      {/* Sem JavaScript os botões que dependem dele somem (ver `data-needs-js`). */}
+      <noscript>
+        <style>{"[data-needs-js]{display:none!important}"}</style>
+      </noscript>
       <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-5">
         <div className="flex items-center gap-1 md:gap-2">
           <Wordmark className="min-h-11" />

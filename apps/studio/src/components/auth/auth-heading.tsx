@@ -17,4 +17,5 @@ export function AuthFooter({ children }: { children: ReactNode }) {
 }
 
 export const authLinkClass =
-  "rounded-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid";
+  // No celular o pseudo-elemento aumenta a área de toque para 44 px sem mexer no desenho.
+  "relative max-md:after:absolute max-md:after:-inset-x-2 max-md:after:-inset-y-3.5 rounded-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid";

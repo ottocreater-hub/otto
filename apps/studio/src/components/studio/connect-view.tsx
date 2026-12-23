@@ -49,6 +49,10 @@ const DESKTOP_FILE_WINDOWS = "%APPDATA%\\Claude\\claude_desktop_config.json";
 const LOCAL_CONNECTOR_GUIDE =
   "https://github.com/ottocreater-hub/otto/blob/main/apps/mcp/README.md";
 
+/** O painel da aba recebe o foco pelo teclado: precisa mostrar onde ele está. */
+const PANEL_FOCUS =
+  "rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid";
+
 async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -354,11 +358,11 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
             <TabsTrigger value="code">{t("tabCode")}</TabsTrigger>
             <TabsTrigger value="desktop">{t("tabDesktop")}</TabsTrigger>
           </TabsList>
-          <TabsContent value="code" className="grid gap-3 pt-2">
+          <TabsContent value="code" className={cn("grid gap-3 pt-2", PANEL_FOCUS)}>
             <p className="text-sm">{t("codeLead")}</p>
             <CodeBlock text={codeCommand} token={sessionToken} />
           </TabsContent>
-          <TabsContent value="desktop" className="grid gap-4 pt-2">
+          <TabsContent value="desktop" className={cn("grid gap-4 pt-2", PANEL_FOCUS)}>
             {publicSite ? (
               <div className="grid gap-3">
                 <p className="text-sm">{t("connectorLead")}</p>
@@ -381,7 +385,7 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
               </div>
             ) : null}
             <details open={!publicSite} className="grid gap-3">
-              <summary className="cursor-pointer py-2 text-sm font-medium">
+              <summary className="cursor-pointer py-2 text-sm font-medium max-md:py-3">
                 {t("fileTitle")}
               </summary>
               <div className="grid gap-3 pt-3">
@@ -431,14 +435,16 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
       </section>
 
       <details className="border-t pt-2">
-        <summary className="cursor-pointer py-2 text-sm font-medium">{t("advancedTitle")}</summary>
+        <summary className="cursor-pointer py-2 text-sm font-medium max-md:py-3">
+          {t("advancedTitle")}
+        </summary>
         <div className="grid gap-2 pt-1 text-sm text-muted-foreground">
           <p>{t("advancedText")}</p>
           <a
             href={LOCAL_CONNECTOR_GUIDE}
             target="_blank"
             rel="noreferrer"
-            className="w-fit font-medium text-link underline underline-offset-4"
+            className="w-fit font-medium text-link underline underline-offset-4 max-md:py-3"
           >
             {t("advancedLink")}
           </a>
@@ -486,7 +492,6 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("tokenReadyTitle")}</DialogTitle>
-            <DialogDescription>{t("copyNow")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-1.5">
             <Label htmlFor="token-value">{t("tokenLabel")}</Label>
@@ -502,9 +507,12 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
               <CopyButton text={sessionToken ?? ""} label={t("copy")} />
             </div>
           </div>
-          <Alert>
-            <AlertDescription>{t("copyNow")}</AlertDescription>
-          </Alert>
+          {/* O aviso aparece uma vez só e é também a descrição do diálogo. */}
+          <DialogDescription asChild>
+            <Alert>
+              <AlertDescription>{t("copyNow")}</AlertDescription>
+            </Alert>
+          </DialogDescription>
           <DialogFooter>
             <Button onClick={() => setDialog("closed")}>{t("done")}</Button>
           </DialogFooter>

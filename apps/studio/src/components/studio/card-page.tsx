@@ -107,6 +107,11 @@ export function CardPageView({ id }: { id: string }) {
   const place = isPlace(from) ? from : null;
   const backHref = `/${place ?? "board"}`;
   const card = useMemo(() => cards.find((c) => c.id === id), [cards, id]);
+  // Apagado aqui mesmo (inclusive se o "voltar" do navegador trouxer a página de novo): sai, sem aviso.
+  const gone = !card && deletedHere.has(id);
+  useEffect(() => {
+    if (gone) router.replace(backHref);
+  }, [gone, backHref, router]);
 
   if (state === "error" && !card) {
     return (
@@ -134,8 +139,8 @@ export function CardPageView({ id }: { id: string }) {
     );
   }
 
-  // Apagado aqui mesmo: fica em branco até sair, em vez de piscar "não existe mais".
-  if (!card && deletedHere.has(id)) return <main className="flex-1" aria-busy="true" />;
+  // Fica em branco até sair, em vez de piscar "não existe mais".
+  if (gone) return <main className="flex-1" aria-busy="true" />;
 
   if (!card) {
     return (

@@ -1,5 +1,4 @@
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { DinoMark } from "@/components/brand/dino-mark";
 import { DinoMascot } from "@/components/brand/dino-mascot";
 import {
@@ -28,9 +27,7 @@ function StartButton() {
   const locale = useLocale();
   return (
     <Button asChild size="cta">
-      <Link prefetch={false} href={accountHref(locale, "/signup")}>
-        {t("start")}
-      </Link>
+      <a href={accountHref(locale, "/signup")}>{t("start")}</a>
     </Button>
   );
 }
@@ -39,10 +36,6 @@ export function Hero() {
   const t = useTranslations("studio.landing");
   return (
     <section id="top" className="pt-12 pb-10 text-center md:pt-20 md:pb-16">
-      {/* Sem JavaScript os controles da prévia e das etapas não fariam nada: somem. */}
-      <noscript>
-        <style>{"[data-needs-js]{display:none!important}"}</style>
-      </noscript>
       <div className={CONTAINER}>
         <p className="text-[15px] font-medium text-muted-foreground">{t("chip")}</p>
         <h1 className="mt-4 text-[44px] leading-[48px] font-semibold tracking-[-0.04em] md:text-[72px] md:leading-[76px]">

@@ -428,7 +428,7 @@ function SelectionBar({ editor }: { editor: Editor }) {
             aria-label={t("linkUrl")}
             aria-invalid={invalid}
             title={invalid ? t("linkInvalid") : undefined}
-            className="h-8 w-52"
+            className="h-8 w-52 max-md:h-11"
           />
           <Button type="button" size="sm" onClick={applyLink}>
             {t("linkApply")}

@@ -9,6 +9,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Button } from "@/components/ui/button";
 import { pageTitle, resolveLocale } from "@/i18n/server";
 import { isDesktopApp } from "@/lib/auth/desktop";
+import { isEmailDeliveryOn } from "@/lib/auth/email-delivery";
 import { safeNextPath } from "@/lib/auth/paths";
 
 export async function generateMetadata({
@@ -44,13 +45,14 @@ async function LoginContent({
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   // Só repassa `next` se for um caminho interno válido (anti open redirect).
   const next = rawNext ? safeNextPath(rawNext) : undefined;
+  const canRecover = await isEmailDeliveryOn();
   // Só dentro do aplicativo (que acrescenta `OttoDesktop/<versão>` ao user agent).
   const desktop = isDesktopApp((await headers()).get("user-agent"));
   return (
     <>
       <LinkErrorNotice searchParams={searchParams} />
       {desktop ? <BrowserSignIn /> : null}
-      <LoginForm next={next} secondary={desktop} />
+      <LoginForm next={next} canRecover={canRecover} secondary={desktop} />
     </>
   );
 }

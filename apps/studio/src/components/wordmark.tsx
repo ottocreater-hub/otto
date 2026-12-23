@@ -24,8 +24,11 @@ export function Wordmark({
   const locale = useLocale();
   const target = href ?? landingHref(locale);
   const s = SIZES[size];
+  // Para a landing é `<a>` comum, de propósito: navegação de verdade passa pelo proxy, que assim percebe quem
+  // saiu do login (e esquece o pedido pendente do aplicativo).
+  const Anchor = href ? Link : "a";
   return (
-    <Link
+    <Anchor
       href={target}
       aria-label={target === "/board" || target === "/today" ? t("dashboard") : t("home")}
       className={cn(
@@ -42,6 +45,6 @@ export function Wordmark({
       >
         otto
       </span>
-    </Link>
+    </Anchor>
   );
 }

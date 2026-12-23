@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { authLinkClass } from "@/components/auth/auth-heading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { authorizeDesktop, switchAccount, type DesktopState } from "@/lib/auth/desktop-actions";
 
 const subscribeNothing = () => () => {};
+
+/** Alvo de foco por código (não é um controle): contorno só para quem está no teclado. */
+const focusTargetClass =
+  "outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid";
 
 /** O código vale 60 s; depois disso "Abrir o Otto" já não funcionaria. */
 const CODE_LIFETIME_MS = 55_000;
@@ -35,6 +39,13 @@ export function DesktopAuthorize({
   );
   const url = result.status === "ready" ? result.url : null;
   const open = url !== null && url !== expiredUrl;
+  // O botão some (ou fica desabilitado) depois de confirmar e o foco cairia no corpo da página.
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result.status === "ready") messageRef.current?.focus();
+    if (result.status === "error") errorRef.current?.focus();
+  }, [result]);
 
   useEffect(() => {
     if (!url) return;
@@ -53,7 +64,7 @@ export function DesktopAuthorize({
   return (
     <div className="flex flex-col gap-5">
       {result.status === "error" ? (
-        <Alert variant="destructive">
+        <Alert ref={errorRef} tabIndex={-1} variant="destructive" className={focusTargetClass}>
           <AlertDescription>
             {t(result.code === "rate_limited" ? "rateLimited" : "failed")}
           </AlertDescription>
@@ -62,7 +73,12 @@ export function DesktopAuthorize({
 
       {open ? (
         <div className="flex flex-col gap-3">
-          <p role="status" className="text-sm">
+          <p
+            ref={messageRef}
+            tabIndex={-1}
+            role="status"
+            className={`rounded-sm text-sm ${focusTargetClass}`}
+          >
             {t("returning")}
           </p>
           <Button asChild size="xl" className="w-full">
@@ -92,7 +108,11 @@ export function DesktopAuthorize({
 
       <form action={switchAccount} className="flex justify-center">
         {hidden}
-        <button type="submit" className={`${authLinkClass} cursor-pointer text-sm`}>
+        {/* 44 px de toque; a margem negativa devolve a sobra e o desenho não muda. */}
+        <button
+          type="submit"
+          className={`${authLinkClass} -my-3 inline-flex min-h-11 cursor-pointer items-center text-sm`}
+        >
           {t("otherAccount")}
         </button>
       </form>

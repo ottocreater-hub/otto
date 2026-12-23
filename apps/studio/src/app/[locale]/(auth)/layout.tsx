@@ -12,7 +12,7 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[lo
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col px-5 py-5 md:px-8 md:py-6">
-        <Wordmark />
+        <Wordmark className="max-md:min-h-11 max-md:self-start" />
         <main className="flex flex-1 flex-col justify-start py-10 pt-6 lg:justify-center lg:pt-10">
           <div className="mx-auto w-full max-w-[360px]">
             {children}

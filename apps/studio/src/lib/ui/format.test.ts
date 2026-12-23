@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { formatFieldDate, formatLongDate, formatShortDate, monthTitle, upperFirst } from "./format";
+import {
+  formatCardDate,
+  formatFieldDate,
+  formatLongDate,
+  formatShortDate,
+  monthTitle,
+  upperFirst,
+} from "./format";
 
 describe("datas do calendário", () => {
   it("mantém as preposições em minúscula em pt e es", () => {
     expect(monthTitle("2026-12-14", "pt-BR")).toEqual({ month: "Dezembro", year: "2026" });
     expect(monthTitle("2026-12-14", "es")).toEqual({ month: "Diciembre", year: "2026" });
-    expect(formatShortDate("2026-12-14", "pt-BR")).toBe("14 de dez.");
+    expect(formatShortDate("2026-12-14", "pt-BR", "2026-12-22")).toBe("14 de dez.");
     expect(formatLongDate("2026-12-14", "pt-BR")).toBe("Segunda-feira, 14 de dezembro");
   });
 
@@ -16,6 +23,22 @@ describe("datas do calendário", () => {
   it("upperFirst não mexe no resto do texto", () => {
     expect(upperFirst("dezembro de 2026", "pt-BR")).toBe("Dezembro de 2026");
     expect(upperFirst("", "pt-BR")).toBe("");
+  });
+});
+
+describe("data curta do cartão", () => {
+  const today = "2026-12-22";
+
+  it("não repete o ano corrente", () => {
+    expect(formatCardDate("2026-09-28", "pt-BR", today)).toBe("28 set");
+    expect(formatCardDate("2026-09-28", "en", today)).toBe("Sep 28");
+  });
+
+  it("mostra o ano quando é outro, nas três línguas", () => {
+    expect(formatCardDate("2027-09-28", "pt-BR", today)).toBe("28 set 2027");
+    expect(formatCardDate("2027-09-28", "en", today)).toBe("Sep 28, 2027");
+    expect(formatCardDate("2025-09-28", "es", today)).toBe("28 sept 2025");
+    expect(formatShortDate("2027-01-04", "pt-BR", today)).toBe("4 de jan. de 2027");
   });
 });
 

@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { addDeleted, dropDeleted, keepDeleted, type DeletedHere } from "@/lib/cards/deletions";
+import { addDeleted, dropDeleted, type DeletedHere } from "@/lib/cards/deletions";
 import { getCardsClient } from "@/lib/cards/client";
 import {
   CARD_COLUMNS,
@@ -41,9 +41,8 @@ type CardsContextValue = {
   update: (id: string, patch: Partial<CardFields>) => Promise<boolean>;
   move: (id: string, status: CardStatus) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
-  /** Apagados nesta aba cuja URL ainda não fechou. */
+  /** Apagados nesta aba: o endereço deles fecha em silêncio. */
   deletedHere: DeletedHere;
-  forgetDeleted: (current: string | null) => void;
 };
 
 const CardsContext = createContext<CardsContextValue | null>(null);
@@ -226,10 +225,6 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   );
 
   const [deletedHere, setDeletedHere] = useState<DeletedHere>(() => new Set());
-  const forgetDeleted = useCallback(
-    (current: string | null) => setDeletedHere((prev) => keepDeleted(prev, current)),
-    [],
-  );
 
   const remove: CardsContextValue["remove"] = useCallback(async (id) => {
     mutating.current += 1;
@@ -262,21 +257,8 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       move,
       remove,
       deletedHere,
-      forgetDeleted,
     }),
-    [
-      cards,
-      state,
-      live,
-      freshIds,
-      refresh,
-      create,
-      update,
-      move,
-      remove,
-      deletedHere,
-      forgetDeleted,
-    ],
+    [cards, state, live, freshIds, refresh, create, update, move, remove, deletedHere],
   );
   return <CardsContext.Provider value={value}>{children}</CardsContext.Provider>;
 }
