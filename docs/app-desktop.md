@@ -34,7 +34,7 @@ OTTO_APP_URL=http://localhost:3000 pnpm exec electron . --remote-debugging-port=
 
 O botão só aparece no site quando o user agent tem `OttoDesktop/<versão>`. O app intercepta a navegação para `/desktop/login` e abre o navegador padrão. O endereço aberto é montado no processo principal com o site fixo do app: nada vindo da página define o destino.
 
-1. O app abre `<site>/desktop/authorize?state=…&code_challenge=…` e mostra "Continue no navegador", com "Abrir de novo" e "Cancelar".
+1. O app abre `<site>/desktop/authorize?state=…&code_challenge=…` e mostra "Continue no navegador que abriu", com "Abrir de novo" e "Cancelar".
 2. O site responde com `otto://auth/callback?code=…&state=…`.
 3. O app troca o código em `POST <site>/desktop/exchange` (cabeçalho `x-otto-desktop: 1`, corpo `code` e `code_verifier`), com a sessão da janela. Depois apaga os dados da conta anterior, recarrega e mostra com qual conta entrou.
 
@@ -52,9 +52,33 @@ Um link no formato certo com um `state` que esta cópia nunca pediu (outra cópi
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u /caminho/do/Otto.app
 ```
 
+## Janela e menu
+
+No Mac a janela não tem barra de título: os três botões ficam sobre o topo da página. No Windows continua a barra comum do sistema, com o menu, até haver um Windows de verdade para testar.
+
+O menu pede à página cinco coisas (⌘ no Mac, Ctrl no Windows):
+
+| Comando    | Atalho    | Evento          |
+| ---------- | --------- | --------------- |
+| Novo cartão | ⌘/Ctrl+N | `otto:new-card` |
+| Hoje       | ⌘/Ctrl+1  | `otto:today`    |
+| Quadro     | ⌘/Ctrl+2  | `otto:board`    |
+| Calendário | ⌘/Ctrl+3  | `otto:calendar` |
+| Buscar     | ⌘/Ctrl+K  | `otto:search`   |
+
+Cada um é um evento sem dados e sem resposta, disparado num mundo isolado. Os itens só ficam ativos em `/today`, `/board`, `/calendar`, `/cards` e `/connect`. O comando é descartado com a página carregando ou com um diálogo do app aberto, e a página o ignora com um diálogo dela na tela (`apps/studio/src/lib/desktop/commands.ts`).
+
+## Idioma
+
+O app usa o idioma do site, guardado no cookie `dino_locale` (`pt-BR`, `es` ou `en`), o único que ele lê, sempre pelo nome. Se o cookie não existe na abertura, o app grava o idioma do computador; um valor que já existe não é sobrescrito. A cada página carregada ele relê o cookie, e o menu e as telas do app acompanham a troca feita no site.
+
+## Arquivo de sim ou não
+
+`signed-in.json`, na pasta de dados do app, guarda só `true` ou `false`: havia uma conta aberta na última tela vista. Vira `true` em `/today`, `/board`, `/calendar`, `/cards`, `/connect` e `/welcome`, e `false` em `/login`, `/signup` e `/forgot-password`. Serve apenas para escolher o desenho das telas "abrindo" e "sem internet" do próprio app, com ou sem barra lateral. Não diz nada sobre a conta.
+
 ## Tema da janela
 
-A barra da janela segue o tema escolhido **no site** (claro, escuro ou sistema), inclusive com o app aberto; o último visto vale para a abertura e a tela sem internet. O app lê a chave `theme` do `localStorage` num mundo isolado, sem ponte para a página. Sem escolha guardada, fica claro, que é o padrão do site novo (`apps/studio`); se o padrão do site mudar, `apps/desktop/src/theme.ts` muda junto. Entrar pelo navegador apaga os dados locais, então o tema volta ao claro.
+A janela segue o tema escolhido **no site** (claro, escuro ou sistema), inclusive com o app aberto; o último visto vale para a abertura e a tela sem internet. O app lê a chave `theme` do `localStorage` num mundo isolado, sem ponte para a página. Sem escolha guardada, fica claro, que é o padrão do site novo (`apps/studio`); se o padrão do site mudar, `apps/desktop/src/theme.ts` muda junto. Entrar pelo navegador apaga os dados locais, então o tema volta ao claro.
 
 ## Publicar uma versão
 
@@ -110,13 +134,13 @@ codesign --verify --deep --strict --verbose=2 Otto.app
 npx @electron/fuses read --app Otto.app
 ```
 
-### Limites conhecidos da 0.1.0
+### Limites conhecidos da 0.2.0
 
 - **Cookies sem criptografia extra** (`enableCookieEncryption` desligado): a sessão fica na pasta do usuário, protegida só pelas permissões do sistema. Ligar exige assinatura estável.
 - **Sem atualização automática.** O app avisa quando há versão nova e abre o download. Correção séria do Electron pede versão nova. O Electron 45 deixa de receber correções em **27/04/2027**.
 - **Porta de depuração.** O app montado descarta `--remote-debugging-port` e `--remote-debugging-pipe` na partida, porque a porta abre sem senha e entrega até o cookie da sessão. É reforço, não barreira: quem já consegue iniciar programas na conta da pessoa tem outros caminhos, e as fuses não cobrem essas opções.
-- **Pendências para depois da 0.1.0:**
-  - alertas de segurança nas dependências de montagem do electron-builder (`pnpm audit` em `apps/desktop`; `pnpm audit --prod` não acusa nada);
+- **Pendências para depois da 0.2.0:**
+  - alerta de segurança no `plist` 3.1.0, dependência de montagem do electron-builder, que não vai dentro do app (corrigido no 5.0.1; `pnpm audit --prod` em `apps/desktop` não acusa nada). `tar`, `minimatch` e `semver` têm versão fixada em `apps/desktop/pnpm-workspace.yaml`;
   - downloads do mesmo site;
   - link `https` aberto no navegador sem clique da pessoa.
 - **Endereço fixo:** os apps instalados dependem de `useotto.vercel.app` continuar no ar, **sem redirecionar** para outro domínio. Trocar de domínio exige versão nova antes.

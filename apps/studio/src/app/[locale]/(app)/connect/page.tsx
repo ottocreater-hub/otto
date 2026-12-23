@@ -3,8 +3,17 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ConnectView } from "@/components/studio/connect-view";
 import { PageHeader } from "@/components/page-header";
+import {
+  FRAME_BAR,
+  FRAME_COLUMN,
+  FRAME_MAIN,
+  FRAME_TITLE,
+  ScreenBody,
+  ScreenFallback,
+} from "@/components/studio/frame";
 import type { Metadata } from "next";
 import { pageTitle, resolveLocale } from "@/i18n/server";
+import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/env";
 
 async function ConnectContent({ params }: { params: PageProps<"/[locale]/connect">["params"] }) {
@@ -14,10 +23,19 @@ async function ConnectContent({ params }: { params: PageProps<"/[locale]/connect
   // O endereço da conexão é o do site configurado (NEXT_PUBLIC_SITE_URL), não o do navegador.
   const mcpUrl = `${getSiteUrl()}/api/mcp`;
   return (
-    <main className="flex-1 px-5 py-6 pb-24 md:px-7 md:py-10">
-      <div className="mx-auto w-full max-w-[720px]">
-        <PageHeader title={t("title")} description={t("lead")} />
-        <ConnectView mcpUrl={mcpUrl} />
+    <main className={cn("flex-1 px-5 py-6 pb-24 md:px-7 md:py-10", FRAME_MAIN)}>
+      <div className={cn("mx-auto w-full max-w-[720px]", FRAME_COLUMN)}>
+        <header className={cn("hidden desktop:sm:flex", FRAME_BAR)}>
+          <h1 className={cn("font-semibold", FRAME_TITLE)}>{t("title")}</h1>
+        </header>
+        <ScreenBody className="desktop:sm:max-w-[760px]">
+          <PageHeader
+            title={t("title")}
+            description={t("lead")}
+            className="desktop:sm:[&_h1]:hidden"
+          />
+          <ConnectView mcpUrl={mcpUrl} />
+        </ScreenBody>
       </div>
     </main>
   );
@@ -31,7 +49,7 @@ export async function generateMetadata({
 
 export default function ConnectPage({ params }: PageProps<"/[locale]/connect">) {
   return (
-    <Suspense fallback={<main className="flex-1" aria-busy="true" />}>
+    <Suspense fallback={<ScreenFallback />}>
       <ConnectContent params={params} />
     </Suspense>
   );

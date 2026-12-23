@@ -15,10 +15,13 @@ export function Wordmark({
   className,
   href,
   size = "md",
+  linked = true,
 }: {
   className?: string;
   href?: string;
   size?: keyof typeof SIZES;
+  /** Falso só mostra a marca (no aplicativo não há caminho para a página de divulgação). */
+  linked?: boolean;
 }) {
   const t = useTranslations("common.wordmark");
   const locale = useLocale();
@@ -27,15 +30,8 @@ export function Wordmark({
   // Para a landing é `<a>` comum, de propósito: navegação de verdade passa pelo proxy, que assim percebe quem
   // saiu do login (e esquece o pedido pendente do aplicativo).
   const Anchor = href ? Link : "a";
-  return (
-    <Anchor
-      href={target}
-      aria-label={target === "/board" || target === "/today" ? t("dashboard") : t("home")}
-      className={cn(
-        "inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        className,
-      )}
-    >
+  const brand = (
+    <>
       <DinoMark className={s.mark} />
       <span
         className={cn(
@@ -45,6 +41,20 @@ export function Wordmark({
       >
         otto
       </span>
+    </>
+  );
+  if (!linked)
+    return <span className={cn("inline-flex items-center gap-2", className)}>{brand}</span>;
+  return (
+    <Anchor
+      href={target}
+      aria-label={target === "/board" || target === "/today" ? t("dashboard") : t("home")}
+      className={cn(
+        "inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        className,
+      )}
+    >
+      {brand}
     </Anchor>
   );
 }

@@ -98,7 +98,7 @@ O merge na `main` publica o site sozinho: faça os passos 1 a 3 **antes** do mer
 
 O app desktop abre o navegador, a pessoa confirma com um clique e o app recebe um código de uso único (60 s). Quem troca o código por uma sessão é a Edge Function `desktop-login`, a **única** parte que usa a chave de administrador. O Supabase entrega essa chave à função sozinho: **não há segredo para cadastrar**, e ela não vai para a Vercel, o app, o repositório, o CI nem outra função.
 
-### Publicar (antes do merge na `main`, e antes de lançar o app 0.1.0)
+### Publicar (antes do merge na `main`, e antes de lançar o app)
 
 1. **Migrations** `20261222000300_desktop_login_codes` e `20261222000400_desktop_login_confirm` (`db push`, como no passo 1 de "Como publicar"). São aditivas: o site atual não muda. As duas têm de estar aplicadas **antes** da função: sem a segunda, nenhum login pelo app termina.
 2. **Função**, na raiz do repositório:

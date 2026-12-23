@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
+import { FrameSkeleton } from "@/components/studio/frame";
 import { StudioShell } from "@/components/studio/studio-shell";
 import { resolveLocale } from "@/i18n/server";
 import { SESSION_EXPIRED_PATH } from "@/lib/auth/paths";
@@ -28,7 +29,7 @@ async function SessionGate({ children }: { children: React.ReactNode }) {
 export default async function AppLayout({ children, params }: LayoutProps<"/[locale]">) {
   await resolveLocale(params);
   return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy="true" />}>
+    <Suspense fallback={<FrameSkeleton />}>
       <SessionGate>{children}</SessionGate>
     </Suspense>
   );

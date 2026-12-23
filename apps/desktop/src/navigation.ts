@@ -31,6 +31,41 @@ export function isAppUrl(raw: string, rules: Rules): boolean {
   return url !== null && hasOrigin(url, rules.appOrigin);
 }
 
+/** Telas com conta aberta, onde os comandos do menu fazem sentido. */
+const SIGNED_IN_PATHS = ["/today", "/board", "/calendar", "/cards", "/connect"];
+
+const isUnder = (pathname: string, paths: string[]) =>
+  paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+export function isSignedInArea(raw: string, rules: Rules): boolean {
+  const url = parse(raw);
+  return url !== null && hasOrigin(url, rules.appOrigin) && isUnder(url.pathname, SIGNED_IN_PATHS);
+}
+
+/** A página de divulgação não abre no app. Só os caminhos exatos: `/pt/login` passa. */
+const LANDING_PATHS = ["/", "/pt", "/en", "/es"];
+
+export function isLandingUrl(raw: string, rules: Rules): boolean {
+  const url = parse(raw);
+  return url !== null && hasOrigin(url, rules.appOrigin) && LANDING_PATHS.includes(url.pathname);
+}
+
+/** As telas do próprio app (abrindo, sem internet, espera) são `data:` e saem do histórico. */
+export function isStaleHistory(previous: string, next: string, rules: Rules): boolean {
+  return previous.startsWith("data:") && isAppUrl(next, rules);
+}
+
+/**
+ * O que um endereço diz sobre haver conta aberta, só para escolher o desenho das telas do app.
+ * Nunca decide acesso. `null`: não muda o que já se sabia.
+ */
+export function signedInHint(raw: string, rules: Rules): boolean | null {
+  const url = parse(raw);
+  if (!url || !hasOrigin(url, rules.appOrigin)) return null;
+  if (isUnder(url.pathname, [...SIGNED_IN_PATHS, "/welcome"])) return true;
+  return isUnder(url.pathname, ["/login", "/signup", "/forgot-password"]) ? false : null;
+}
+
 /** Para navegações da própria janela. */
 export function classifyNavigation(raw: string, rules: Rules): Destination {
   const url = parse(raw);

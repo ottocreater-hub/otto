@@ -53,7 +53,7 @@ import { isPlatform, isStatus, LIMITS, type CardStatus, type Platform } from "@/
 
 /** Painel solto, a 12 px das bordas; no celular, a tela toda. */
 const PANEL =
-  "gap-0 duration-[250ms] ease-[var(--ease-dino)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px]";
+  "gap-0 duration-[250ms] ease-[var(--ease-dino)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
 
 function readLastPlatform(fallback: Platform): Platform {
   try {

@@ -7,6 +7,7 @@ import { useCallback } from "react";
 import { useCards } from "@/components/studio/cards-provider";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
+import { useDesktop } from "@/hooks/use-desktop";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -42,6 +43,7 @@ export function PlatformFilter() {
   const t = useTranslations("studio");
   const c = useTranslations("studio.contents");
   const { selected, set } = usePlatformFilter();
+  const desktop = useDesktop();
   const names = selected.map((p) => t(`platform.${p}`));
   const label =
     names.length === 0
@@ -55,10 +57,14 @@ export function PlatformFilter() {
         <Button
           variant="secondary"
           aria-label={t("filter.label")}
-          className={cn(selected.length > 0 && "bg-accent text-accent-foreground")}
+          title={desktop ? t("filter.label") : undefined}
+          className={cn(
+            "desktop:sm:max-lg:w-8 desktop:sm:max-lg:px-0!",
+            selected.length > 0 && "bg-accent text-accent-foreground",
+          )}
         >
           <FilterIcon aria-hidden="true" data-icon="inline-start" />
-          {label}
+          <span className="desktop:sm:max-lg:sr-only">{label}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

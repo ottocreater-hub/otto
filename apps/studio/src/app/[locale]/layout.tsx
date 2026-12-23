@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Fredoka, Inter, JetBrains_Mono } from "next/font/google";
+import { DesktopFlag } from "@/components/app/desktop-flag";
 import { FormDraftRestore } from "@/components/app/form-draft-restore";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -64,7 +65,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${mono.variable} ${fredoka.variable} h-full antialiased`}
     >
+      <head>
+        <DesktopFlag />
+      </head>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+        {/* Primeiro no corpo: no Electron, o que vem depois e é clicável recorta a área de arrastar. */}
+        <div aria-hidden="true" className="drag-strip hidden desktop:block" />
         <NextIntlClientProvider>
           <ThemeProvider
             attribute="class"

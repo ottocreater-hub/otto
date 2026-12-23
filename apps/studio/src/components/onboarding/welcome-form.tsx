@@ -63,7 +63,7 @@ export function WelcomeForm() {
         variant="link"
         size="lg"
         disabled={pending}
-        className="absolute top-3 right-3 min-h-11 px-3 md:top-4 md:right-6"
+        className="absolute top-3 right-3 min-h-11 px-3 md:top-4 md:right-6 desktop:top-2 desktop:right-[calc(var(--win-right)+12px)] desktop:min-h-8"
       >
         {t("skip")}
       </Button>

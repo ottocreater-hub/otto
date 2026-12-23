@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { resolveConfig } from "./config";
-import { canOpenExternally, classifyNavigation, isAppUrl } from "./navigation";
+import {
+  canOpenExternally,
+  classifyNavigation,
+  isAppUrl,
+  isLandingUrl,
+  isStaleHistory,
+  signedInHint,
+} from "./navigation";
 
 const rules = resolveConfig();
 const storage = rules.storageOrigins[0];
@@ -68,5 +75,57 @@ describe("janelas novas", () => {
     for (const url of ["http://example.test", "file:///tmp/a", "smb://host/share", "nada"]) {
       expect(canOpenExternally(url)).toBe(false);
     }
+  });
+});
+
+describe("página de divulgação e histórico", () => {
+  it.each(["/", "/pt", "/en", "/es", "/?utm=x", "/pt#preco"])("desvia %s", (path) => {
+    expect(isLandingUrl(`https://useotto.vercel.app${path}`, rules)).toBe(true);
+  });
+
+  it.each(["/pt/login", "/pt/signup", "/pt/confirm", "/today", "/english"])(
+    "deixa passar %s",
+    (path) => {
+      expect(isLandingUrl(`https://useotto.vercel.app${path}`, rules)).toBe(false);
+    },
+  );
+
+  it("não desvia outro endereço", () => {
+    expect(isLandingUrl("https://evil.example/", rules)).toBe(false);
+  });
+
+  it("limpa o histórico só ao sair de uma tela do app para o Otto", () => {
+    const own = "data:text/html,abrindo";
+    const otto = "https://useotto.vercel.app/today";
+    expect(isStaleHistory(own, otto, rules)).toBe(true);
+    expect(isStaleHistory(otto, own, rules)).toBe(false);
+    expect(isStaleHistory(otto, otto, rules)).toBe(false);
+    expect(isStaleHistory(own, own, rules)).toBe(false);
+    expect(isStaleHistory("", otto, rules)).toBe(false);
+  });
+});
+
+describe("moldura das telas do app", () => {
+  it.each(["/today", "/board", "/calendar", "/cards/abc", "/connect", "/welcome"])(
+    "vira barra lateral em %s",
+    (path) => {
+      expect(signedInHint(`https://useotto.vercel.app${path}`, rules)).toBe(true);
+    },
+  );
+
+  it.each(["/login?next=%2Ftoday", "/signup", "/forgot-password"])(
+    "volta à coluna em %s",
+    (path) => {
+      expect(signedInHint(`https://useotto.vercel.app${path}`, rules)).toBe(false);
+    },
+  );
+
+  it.each([
+    "https://useotto.vercel.app/confirm",
+    "https://useotto.vercel.app/pt/login",
+    "https://evil.example/today",
+    "data:text/html,/today",
+  ])("não muda em %s", (url) => {
+    expect(signedInHint(url, rules)).toBeNull();
   });
 });

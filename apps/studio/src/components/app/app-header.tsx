@@ -11,8 +11,8 @@ export function AppHeader({ email }: { email: string }) {
   const t = useTranslations("studio.nav");
   const openSearch = useOpenSearch();
   return (
-    <header className="sticky top-0 z-40 bg-background md:hidden">
-      <div className="flex h-14 w-full items-center justify-between gap-2 px-3">
+    <header className="sticky top-0 z-40 bg-background md:hidden desktop:sm:hidden">
+      <div className="flex h-14 w-full items-center justify-between gap-2 px-3 desktop:pr-[max(12px,var(--win-right))] desktop:pl-[max(12px,var(--win-left))]">
         <AccountMenu email={email} className="hover:bg-muted" />
         <Button variant="ghost" size="icon" aria-label={t("search")} onClick={openSearch}>
           <SearchIcon aria-hidden="true" className="size-5" />

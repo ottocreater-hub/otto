@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { themeFrom, themeWatchScript } from "./theme";
+import { frameOptions, themeFrom, themeWatchScript } from "./theme";
 
 /** Roda o código da página com um `localStorage` e um observador de mentira. */
 function run(known: string | null, stored: { value: string | null }) {
@@ -44,5 +44,19 @@ describe("tema da janela", () => {
     stored.value = "dark";
     mutate();
     await expect(result).resolves.toBe("dark");
+  });
+});
+
+describe("moldura da janela", () => {
+  it("no Mac esconde a barra de título e centra os botões na faixa", () => {
+    expect(frameOptions("darwin")).toEqual({
+      titleBarStyle: "hidden",
+      titleBarOverlay: { height: 48 },
+      trafficLightPosition: { x: 18, y: 17 },
+    });
+  });
+
+  it("no Windows mantém a barra de título comum nesta versão", () => {
+    expect(frameOptions("win32")).toEqual({});
   });
 });

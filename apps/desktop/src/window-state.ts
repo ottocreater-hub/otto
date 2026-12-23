@@ -13,7 +13,8 @@ export interface WindowState {
   maximized: boolean;
 }
 
-export const MIN_SIZE = { width: 420, height: 560 };
+/** Cabe em metade da tela de um MacBook e nunca cai no layout de celular do site. */
+export const MIN_SIZE = { width: 720, height: 560 };
 export const DEFAULT_STATE: WindowState = { width: 1280, height: 800, maximized: false };
 
 /** Quanto da janela precisa aparecer em alguma tela para a posição salva valer. */

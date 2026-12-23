@@ -68,7 +68,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={label("label")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden desktop:sm:hidden"
     >
       <ul className="mx-auto grid h-full max-w-md grid-cols-4">
         {NAV_ITEMS.map((item) => {

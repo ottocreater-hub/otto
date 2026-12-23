@@ -1,9 +1,18 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-export function AuthHeading({ title, description }: { title: string; description: ReactNode }) {
+export function AuthHeading({
+  title,
+  description,
+  className,
+}: {
+  title: string;
+  description: ReactNode;
+  className?: string;
+}) {
   return (
-    <header className="mb-8 flex flex-col gap-2">
-      <h1 className="text-[32px] leading-[38px] font-semibold tracking-[-0.022em] text-balance">
+    <header className={cn("mb-8 flex flex-col gap-2 desktop:mb-6 desktop:text-center", className)}>
+      <h1 className="text-[32px] leading-[38px] font-semibold tracking-[-0.022em] text-balance desktop:text-2xl desktop:leading-[30px]">
         {title}
       </h1>
       <p className="text-[15px] leading-[22px] text-muted-foreground">{description}</p>
@@ -12,8 +21,10 @@ export function AuthHeading({ title, description }: { title: string; description
 }
 
 /** Rodapé das telas de auth (ex.: "New to Otto? Create an account"). */
-export function AuthFooter({ children }: { children: ReactNode }) {
-  return <p className="mt-8 text-center text-sm text-muted-foreground">{children}</p>;
+export function AuthFooter({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn("mt-8 text-center text-sm text-muted-foreground", className)}>{children}</p>
+  );
 }
 
 export const authLinkClass =

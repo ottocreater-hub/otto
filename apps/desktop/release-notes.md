@@ -2,6 +2,13 @@
 
 App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta é a mesma do site.
 
+## Como o app funciona
+
+- **Janela.** No Mac, sem a barra de título: os três botões ficam sobre a página. No Windows, a barra comum do sistema, com o menu.
+- **Atalhos.** Criar cartão: ⌘N. Hoje, Quadro e Calendário: ⌘1, ⌘2 e ⌘3. Buscar: ⌘K. No Windows, use Ctrl no lugar de ⌘.
+- **Idioma.** Na primeira vez, o app abre no idioma do computador (português, espanhol ou inglês). Se você trocar o idioma no Otto, o app acompanha.
+- **Abertura.** O app anota no seu computador apenas se havia uma conta aberta (sim ou não), para desenhar a tela de abertura. Não anota qual conta.
+
 ## Arquivos
 
 - `Otto-mac-arm64.dmg`: Mac com chip Apple
@@ -16,7 +23,7 @@ App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta 
 
 ## Ainda não testado
 
-- Windows em um computador de verdade (a esteira só instala, abre e fecha).
+- Windows em um computador de verdade, inclusive a janela, o menu e os atalhos (o teste automático só instala, abre e fecha).
 - Mac com processador Intel.
 - Assinatura da Apple e da Microsoft e a notarização.
 - O aviso de versão nova.

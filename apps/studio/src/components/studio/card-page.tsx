@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
 import { CardEditor, SaveStatus, type SaveState } from "@/components/studio/card-editor";
 import { useCards } from "@/components/studio/cards-provider";
+import { FRAME_BAR, FRAME_MAIN, FRAME_SCROLL } from "@/components/studio/frame";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -89,7 +90,11 @@ function TopBar({
       </DropdownMenu>
     </>
   );
-  const bar = "sticky top-14 z-30 flex h-14 items-center gap-2 px-4 md:top-0 lg:px-8";
+  const bar = cn(
+    "sticky top-14 z-30 flex h-14 items-center gap-2 px-4 md:top-0 lg:px-8",
+    "desktop:sm:top-0",
+    FRAME_BAR,
+  );
   return <div className={cn(bar, "bg-background", scrolled && "border-b")}>{content}</div>;
 }
 
@@ -130,7 +135,11 @@ export function CardPageView({ id }: { id: string }) {
 
   if (state === "loading") {
     return (
-      <main className="flex-1" aria-busy="true">
+      <main className={cn("flex-1", FRAME_MAIN)} aria-busy="true">
+        <div
+          aria-hidden="true"
+          className="hidden desktop:sm:block desktop:sm:h-(--strip) desktop:sm:border-b"
+        />
         <div className="mx-auto w-full max-w-[720px] space-y-6 px-5 py-10 md:px-7">
           <Skeleton className="h-12 w-2/3" />
           <Skeleton className="h-64 w-full" />
@@ -159,23 +168,25 @@ export function CardPageView({ id }: { id: string }) {
   }
 
   return (
-    <main className="flex-1 pb-24 md:pb-12">
+    <main className={cn("flex-1 pb-24 md:pb-12", FRAME_MAIN)}>
       <TopBar
         backHref={backHref}
         place={place}
         saveState={saveState}
         onDelete={() => setConfirmDelete(true)}
       />
-      <div className="mx-auto w-full max-w-[720px] px-5 py-6 md:px-7 md:py-10">
-        <CardEditor
-          key={card.id}
-          card={card}
-          layout="page"
-          onSaveState={setSaveState}
-          deleteOpen={confirmDelete}
-          onDeleteOpenChange={setConfirmDelete}
-          onClosed={() => router.replace(backHref)}
-        />
+      <div className={FRAME_SCROLL}>
+        <div className="mx-auto w-full max-w-[720px] px-5 py-6 md:px-7 md:py-10">
+          <CardEditor
+            key={card.id}
+            card={card}
+            layout="page"
+            onSaveState={setSaveState}
+            deleteOpen={confirmDelete}
+            onDeleteOpenChange={setConfirmDelete}
+            onClosed={() => router.replace(backHref)}
+          />
+        </div>
       </div>
     </main>
   );
