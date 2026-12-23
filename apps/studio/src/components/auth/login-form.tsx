@@ -15,7 +15,8 @@ import { login } from "@/lib/auth/actions";
 import { initialFormState } from "@/lib/auth/form-state";
 import { cn } from "@/lib/utils";
 
-export function LoginForm({ next }: { next?: string }) {
+/** `secondary`: dentro do aplicativo o botão principal é o "Entrar pelo navegador", acima. */
+export function LoginForm({ next, secondary }: { next?: string; secondary?: boolean }) {
   const t = useTranslations("auth.login");
   const tAuth = useTranslations("auth.fields");
   const fieldError = useFieldErrorText();
@@ -70,7 +71,13 @@ export function LoginForm({ next }: { next?: string }) {
           ) : null}
         </Field>
       </FieldGroup>
-      <Button type="submit" size="xl" disabled={isPending} className="mt-2 w-full">
+      <Button
+        type="submit"
+        size="xl"
+        variant={secondary ? "outline" : "default"}
+        disabled={isPending}
+        className="mt-2 w-full"
+      >
         {isPending ? <Spinner data-icon="inline-start" role="presentation" /> : null}
         {isPending ? t("pending") : t("button")}
       </Button>

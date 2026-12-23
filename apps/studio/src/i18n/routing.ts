@@ -21,7 +21,7 @@ export function isCookieRoute(pathname: string): boolean {
 }
 
 export type RouteDecision =
-  /** `/api`, `/auth/callback`, `/auth/session-expired`, arquivos: sem idioma. */
+  /** `/api`, `/auth/callback`, `/auth/session-expired`, `/desktop/login|exchange`, arquivos: sem idioma. */
   | { type: "pass" }
   /** `/`: negocia e redireciona. */
   | { type: "root" }
@@ -41,6 +41,8 @@ export function classifyPath(pathname: string): RouteDecision {
   if (pathname === "/api" || pathname.startsWith("/api/")) return { type: "pass" };
   if (pathname === "/auth/callback" || pathname === "/auth/session-expired")
     return { type: "pass" };
+  // Login do aplicativo: route handlers sem idioma (a página /desktop/authorize tem idioma).
+  if (pathname === "/desktop/login" || pathname === "/desktop/exchange") return { type: "pass" };
   if (pathname.startsWith("/_next/")) return { type: "pass" };
   if (pathname === "/") return { type: "root" };
   if (pathname === "/waitlist") return { type: "legacy-waitlist" };

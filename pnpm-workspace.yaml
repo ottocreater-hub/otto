@@ -1,5 +1,7 @@
 packages:
   - apps/*
+  # O app de computador instala sozinho (lockfile próprio): o site e a Vercel nunca veem o Electron.
+  - "!apps/desktop"
   - packages/*
   - infra/*
 

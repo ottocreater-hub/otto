@@ -13,6 +13,9 @@ const GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"] as const;
 
 export const DEFAULT_AFTER_LOGIN = "/today";
 
+/** Página do navegador que autoriza o aplicativo. Exige sessão; vale só este caminho, sem subrotas. */
+export const DESKTOP_AUTHORIZE_PATH = "/desktop/authorize";
+
 /** Route handler que limpa uma sessão inválida e manda para /login (ver app/auth/session-expired). */
 export const SESSION_EXPIRED_PATH = "/auth/session-expired";
 
@@ -21,6 +24,7 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
 }
 
 export function isProtectedPath(pathname: string): boolean {
+  if (pathname === DESKTOP_AUTHORIZE_PATH) return true;
   return PROTECTED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
 }
 

@@ -1,4 +1,5 @@
 # Arquivos que não sobem para a Vercel
+apps/desktop
 node_modules
 **/node_modules
 **/.next

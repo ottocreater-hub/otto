@@ -1,0 +1,9 @@
+# Projeto à parte, de propósito: fora do workspace da raiz, o `pnpm install` do site (e da Vercel)
+# não vê o Electron nem o electron-builder. Tem o próprio pnpm-lock.yaml.
+packages: []
+
+# Scripts de instalação de dependências ficam bloqueados (mesma regra da raiz).
+allowBuilds:
+  esbuild: false
+  # só serve ao instalador Squirrel; usamos NSIS
+  electron-winstaller: false

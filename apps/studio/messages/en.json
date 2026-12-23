@@ -232,6 +232,24 @@
       "pending": "Opening…",
       "stay": "Stay in my account",
       "requestNew": "Request a new link"
+    },
+    "desktop": {
+      "loginButton": "Sign in with your browser",
+      "or": "or with email and password",
+      "title": "Sign in to the app",
+      "description": "Otto on this computer is asking to sign in.",
+      "confirm": "Sign in to the app as {email}",
+      "notice": "Only continue if you just asked for this in Otto.",
+      "pending": "Signing in…",
+      "returning": "Returning to Otto… If your browser asks, allow it to open.",
+      "open": "Open Otto",
+      "close": "Once Otto is signed in, you can close this tab.",
+      "retry": "If Otto didn't open, try again.",
+      "otherAccount": "Use another account",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "failed": "We couldn't sign you in to the app. Try again.",
+      "brokenTitle": "This request is incomplete",
+      "brokenDescription": "Go back to the Otto app and click Sign in with your browser again."
     }
   },
   "forms": {
@@ -299,7 +317,8 @@
     "connect": "Connect Claude",
     "today": "Today",
     "card": "Card",
-    "confirmLink": "Open link"
+    "confirmLink": "Open link",
+    "desktopAuthorize": "Sign in to the app"
   },
   "common": {
     "close": "Close",
