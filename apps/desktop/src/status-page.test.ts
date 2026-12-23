@@ -56,6 +56,18 @@ describe("telas do aplicativo", () => {
     expect(page).not.toContain("<a ");
   });
 
+  it("tem faixa de arrastar em todas as telas e a barra lateral só quando pedida", () => {
+    const offline = { kind: "offline", retryUrl: "https://a.test/" } as const;
+    for (const status of [{ kind: "loading" }, offline] as const) {
+      const column = html(statusPage(status, STRINGS.en, "en", mascot));
+      expect(column).toContain('<div class="drag"></div>');
+      expect(column).not.toContain('<div class="side">');
+      const sidebar = html(statusPage(status, STRINGS.en, "en", mascot, "sidebar"));
+      expect(sidebar).toContain('<div class="drag"></div>');
+      expect(sidebar).toContain('<div class="side"></div>');
+    }
+  });
+
   it("escolhe o idioma pelo sistema", () => {
     expect(["pt-BR", "pt_PT", "es-419", "en-US", "fr", undefined].map(pickLocale)).toEqual([
       "pt-BR",

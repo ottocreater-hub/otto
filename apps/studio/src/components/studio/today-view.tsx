@@ -8,6 +8,7 @@ import { DinoMascot } from "@/components/brand/dino-mascot";
 import { FirstSteps } from "@/components/onboarding/first-steps";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
+import { FRAME_BAR, FRAME_TITLE, ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import type { CardStatus } from "@/lib/cards/model";
 import { reschedule } from "@/lib/cards/reschedule";
 import { buildToday, type TodayItem } from "@/lib/cards/today";
 import { formatLongDate, formatShortDate } from "@/lib/ui/format";
+import { cn } from "@/lib/utils";
 
 /** Atrasados visíveis antes de "Ver mais". */
 const OVERDUE_SHOWN = 3;
@@ -244,7 +246,10 @@ function RowList({ items, label, today }: { items: TodayItem[]; label: string; t
 
 function SectionTitle({ id, title, count }: { id: string; title: string; count?: number }) {
   return (
-    <h2 id={id} className="text-xl leading-[26px] font-semibold tracking-[-0.014em]">
+    <h2
+      id={id}
+      className="text-xl leading-[26px] font-semibold tracking-[-0.014em] desktop:sm:text-[17px] desktop:sm:leading-6"
+    >
       {title}
       {count ? (
         <span className="ml-1.5 font-normal text-muted-foreground tabular-nums">{count}</span>
@@ -292,6 +297,45 @@ function Overdue({ items, today }: { items: TodayItem[]; today: string }) {
   );
 }
 
+/* No aplicativo: cabeçalho parado, conteúdo até 680 px rolando embaixo dele. */
+const TODAY_ROOT =
+  "space-y-10 desktop:sm:flex desktop:sm:min-h-0 desktop:sm:flex-1 desktop:sm:flex-col desktop:sm:space-y-0";
+const TODAY_BODY = "desktop:sm:max-w-[720px]";
+
+/** Título e data. No aplicativo é a faixa da janela, com o Novo à direita. */
+function TodayHeader({ date }: { date?: string }) {
+  const t = useTranslations("studio.today");
+  const tContents = useTranslations("studio.contents");
+  const { open } = useCardUrl();
+  return (
+    <header className={cn("desktop:sm:flex", FRAME_BAR)}>
+      <div className="min-w-0 space-y-1 desktop:sm:flex desktop:sm:items-baseline desktop:sm:gap-2 desktop:sm:space-y-0">
+        <h1
+          className={cn(
+            "text-[30px] leading-9 font-semibold tracking-[-0.022em] sm:text-[34px] sm:leading-10",
+            FRAME_TITLE,
+          )}
+        >
+          {t("title")}
+        </h1>
+        {date ? (
+          <p className="text-[17px] leading-6 tracking-[-0.01em] text-muted-foreground desktop:sm:truncate desktop:sm:text-sm desktop:sm:leading-5">
+            {date}
+          </p>
+        ) : null}
+      </div>
+      <Button
+        size="sm"
+        className="hidden desktop:sm:ml-auto desktop:sm:inline-flex desktop:sm:rounded-[8px]"
+        onClick={() => open("new")}
+      >
+        <PlusIcon aria-hidden="true" data-icon="inline-start" />
+        {tContents("new")}
+      </Button>
+    </header>
+  );
+}
+
 /** A visão "Hoje": o que atrasou, o que gravar e publicar hoje e o que vem nos próximos 7 dias. */
 export function TodayView() {
   const t = useTranslations("studio.today");
@@ -303,33 +347,33 @@ export function TodayView() {
   const today = useMemo(() => todayLocal(), []);
   const sections = useMemo(() => buildToday(cards, today), [cards, today]);
 
-  const title = (
-    <h1 className="text-[30px] leading-9 font-semibold tracking-[-0.022em] sm:text-[34px] sm:leading-10">
-      {t("title")}
-    </h1>
-  );
-
   if (state === "loading") {
     return (
-      <div aria-busy="true" className="space-y-10">
-        {title}
-        <Skeleton className="h-40 w-full rounded-lg" />
-        <Skeleton className="h-40 w-full rounded-lg" />
+      <div aria-busy="true" className={TODAY_ROOT}>
+        <TodayHeader />
+        <ScreenBody className={TODAY_BODY}>
+          <div className="space-y-10">
+            <Skeleton className="h-40 w-full rounded-lg" />
+            <Skeleton className="h-40 w-full rounded-lg" />
+          </div>
+        </ScreenBody>
       </div>
     );
   }
   if (state === "error") {
     return (
-      <div className="space-y-10">
-        {title}
-        <Alert variant="destructive">
-          <AlertDescription className="flex flex-wrap items-center gap-3">
-            {t("loadError")}
-            <Button variant="outline" size="sm" onClick={() => void refresh()}>
-              {tBoard("retry")}
-            </Button>
-          </AlertDescription>
-        </Alert>
+      <div className={TODAY_ROOT}>
+        <TodayHeader />
+        <ScreenBody className={TODAY_BODY}>
+          <Alert variant="destructive">
+            <AlertDescription className="flex flex-wrap items-center gap-3">
+              {t("loadError")}
+              <Button variant="outline" size="sm" onClick={() => void refresh()}>
+                {tBoard("retry")}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        </ScreenBody>
       </div>
     );
   }
@@ -340,58 +384,60 @@ export function TodayView() {
   const tomorrow = addDays(today, 1);
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-1">
-        {title}
-        <p className="text-[17px] leading-6 tracking-[-0.01em] text-muted-foreground">
-          {formatLongDate(today, locale)}
-        </p>
-      </header>
+    <div className={TODAY_ROOT}>
+      <TodayHeader date={formatLongDate(today, locale)} />
+      <ScreenBody className={TODAY_BODY}>
+        <div className="space-y-10">
+          <FirstSteps />
 
-      <FirstSteps />
+          {allClear ? (
+            <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+              <DinoMascot pose="empty" decorative className="size-24" sizes="96px" />
+              <h2 className="text-xl font-semibold tracking-[-0.014em]">{t("allClearTitle")}</h2>
+              <p className="max-w-[44ch] text-sm text-muted-foreground">{t("allClearText")}</p>
+              <Button size="lg" onClick={() => open("new")}>
+                <PlusIcon aria-hidden="true" data-icon="inline-start" />
+                {tCard("new")}
+              </Button>
+            </div>
+          ) : (
+            <>
+              {sections.overdue.length > 0 ? (
+                <Overdue items={sections.overdue} today={today} />
+              ) : null}
 
-      {allClear ? (
-        <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-          <DinoMascot pose="empty" decorative className="size-24" sizes="96px" />
-          <h2 className="text-xl font-semibold tracking-[-0.014em]">{t("allClearTitle")}</h2>
-          <p className="max-w-[44ch] text-sm text-muted-foreground">{t("allClearText")}</p>
-          <Button size="lg" onClick={() => open("new")}>
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {tCard("new")}
-          </Button>
+              <section aria-labelledby="today-now" className="space-y-2">
+                <SectionTitle id="today-now" title={t("forToday")} count={forToday.length} />
+                {forToday.length > 0 ? (
+                  <RowList items={forToday} label={t("forToday")} today={today} />
+                ) : (
+                  <p className="text-muted-foreground">{t("emptyToday")}</p>
+                )}
+              </section>
+
+              <section aria-labelledby="today-upcoming" className="space-y-3">
+                <SectionTitle id="today-upcoming" title={t("upcoming")} />
+                {sections.upcoming.length === 0 ? (
+                  <p className="text-muted-foreground">{t("emptyUpcoming")}</p>
+                ) : (
+                  sections.upcoming.map((day) => {
+                    const label =
+                      day.date === tomorrow ? t("tomorrow") : formatLongDate(day.date, locale);
+                    return (
+                      <div key={day.date}>
+                        <h3 className="text-[13px] leading-[18px] text-muted-foreground">
+                          {label}
+                        </h3>
+                        <RowList items={day.items} label={label} today={today} />
+                      </div>
+                    );
+                  })
+                )}
+              </section>
+            </>
+          )}
         </div>
-      ) : (
-        <>
-          {sections.overdue.length > 0 ? <Overdue items={sections.overdue} today={today} /> : null}
-
-          <section aria-labelledby="today-now" className="space-y-2">
-            <SectionTitle id="today-now" title={t("forToday")} count={forToday.length} />
-            {forToday.length > 0 ? (
-              <RowList items={forToday} label={t("forToday")} today={today} />
-            ) : (
-              <p className="text-muted-foreground">{t("emptyToday")}</p>
-            )}
-          </section>
-
-          <section aria-labelledby="today-upcoming" className="space-y-3">
-            <SectionTitle id="today-upcoming" title={t("upcoming")} />
-            {sections.upcoming.length === 0 ? (
-              <p className="text-muted-foreground">{t("emptyUpcoming")}</p>
-            ) : (
-              sections.upcoming.map((day) => {
-                const label =
-                  day.date === tomorrow ? t("tomorrow") : formatLongDate(day.date, locale);
-                return (
-                  <div key={day.date}>
-                    <h3 className="text-[13px] leading-[18px] text-muted-foreground">{label}</h3>
-                    <RowList items={day.items} label={label} today={today} />
-                  </div>
-                );
-              })
-            )}
-          </section>
-        </>
-      )}
+      </ScreenBody>
     </div>
   );
 }

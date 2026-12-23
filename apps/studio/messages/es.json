@@ -235,6 +235,9 @@
     },
     "desktop": {
       "loginButton": "Entrar con el navegador",
+      "welcomeTitle": "Te damos la bienvenida a Otto",
+      "welcomeText": "Entra o crea tu cuenta desde el navegador.",
+      "usePassword": "Usar correo y contraseña",
       "or": "o con correo y contraseña",
       "title": "Entrar en la aplicación",
       "description": "Otto en este ordenador pide iniciar sesión.",

@@ -235,6 +235,9 @@
     },
     "desktop": {
       "loginButton": "Sign in with your browser",
+      "welcomeTitle": "Welcome to Otto",
+      "welcomeText": "Sign in or create your account in your browser.",
+      "usePassword": "Use email and password",
       "or": "or with email and password",
       "title": "Sign in to the app",
       "description": "Otto on this computer is asking to sign in.",

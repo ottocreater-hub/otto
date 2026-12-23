@@ -1,14 +1,54 @@
 import type { MenuItemConstructorOptions } from "electron";
 import type { Strings } from "./i18n";
+import { isSignedInArea } from "./navigation";
+
+/**
+ * O que o menu pede à página: um evento sem dados e sem resposta, com nome de uma lista fechada.
+ * O código é texto fixo, para nada vindo de fora ser executado.
+ */
+export const COMMAND_SCRIPTS = {
+  "new-card": 'window.dispatchEvent(new Event("otto:new-card")); undefined',
+  search: 'window.dispatchEvent(new Event("otto:search")); undefined',
+  today: 'window.dispatchEvent(new Event("otto:today")); undefined',
+  board: 'window.dispatchEvent(new Event("otto:board")); undefined',
+  calendar: 'window.dispatchEvent(new Event("otto:calendar")); undefined',
+} as const;
+
+export type Command = keyof typeof COMMAND_SCRIPTS;
+
+/**
+ * Só envia a uma tela do Otto já carregada e sem diálogo nativo na frente. Se não der, o comando é
+ * descartado: guardado, poderia cair na tela seguinte.
+ */
+export function canSendCommand(
+  page: { url: string; loading: boolean; dialogOpen: boolean },
+  rules: { appOrigin: string; storageOrigins: string[] },
+): boolean {
+  return !page.loading && !page.dialogOpen && isSignedInArea(page.url, rules);
+}
+
+export interface Commands {
+  /** Falso fora da área logada ou sem janela. */
+  enabled: boolean;
+  send: (command: Command) => void;
+}
 
 /** Menus nativos. `reload` é nosso porque, na tela de erro, recarregar volta para o Otto. */
 export function menuTemplate(
   t: Strings,
   platform: NodeJS.Platform,
   reload: () => void,
+  commands: Commands,
 ): MenuItemConstructorOptions[] {
   const mac = platform === "darwin";
   const separator: MenuItemConstructorOptions = { type: "separator" };
+  const item = (label: string, key: string, command: Command): MenuItemConstructorOptions => ({
+    id: command,
+    label,
+    accelerator: `CmdOrCtrl+${key}`,
+    enabled: commands.enabled,
+    click: () => commands.send(command),
+  });
 
   const appMenu: MenuItemConstructorOptions = {
     label: "Otto",
@@ -29,6 +69,7 @@ export function menuTemplate(
 
   return [
     appMenu,
+    { label: t.file, submenu: [item(t.newCard, "N", "new-card")] },
     {
       label: t.edit,
       submenu: [
@@ -44,6 +85,10 @@ export function menuTemplate(
     {
       label: t.view,
       submenu: [
+        item(t.today, "1", "today"),
+        item(t.board, "2", "board"),
+        item(t.calendar, "3", "calendar"),
+        item(t.search, "K", "search"),
         { label: t.reload, accelerator: "CmdOrCtrl+R", click: reload },
         separator,
         { role: "zoomIn", label: t.zoomIn },

@@ -97,7 +97,7 @@ function SearchDialog({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="top-[15%] flex max-h-[min(32rem,70dvh)] translate-y-0 flex-col gap-0 overflow-hidden p-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-none sm:max-w-[600px]"
+        className="top-[15%] flex max-h-[min(32rem,70dvh)] translate-y-0 flex-col gap-0 overflow-hidden p-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-none sm:max-w-[600px] desktop:max-sm:top-(--strip) desktop:max-sm:h-[calc(100dvh-var(--strip))]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           if (!leaving.current) returnTo.current?.focus();

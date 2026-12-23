@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Só dentro do aplicativo de computador (`<html data-desktop>`). No navegador, nada muda. */
+@custom-variant desktop (&:is([data-desktop] *));
 
 :root {
   --radius: 0.75rem;
@@ -476,4 +478,101 @@
 .script-editor .script-prose .ProseMirror-selectednode {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/*
+ * Aplicativo de computador. Sem área informada pelo app (janela com barra de título comum), valem os valores de
+ * reserva: 0 à esquerda e à direita e uma faixa de 48 px.
+ */
+[data-desktop] {
+  --strip: max(48px, env(titlebar-area-height, 48px));
+  --win-left: env(titlebar-area-x, 0px);
+  --win-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  overscroll-behavior: none;
+}
+[data-desktop] .drag-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--strip);
+  pointer-events: none;
+  -webkit-app-region: drag;
+}
+/* O Electron ignora z-index na área de arrastar: tudo que é clicável precisa sair dela. */
+[data-desktop]
+  :is(
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    label,
+    summary,
+    [role],
+    [tabindex],
+    [contenteditable],
+    [data-sonner-toast],
+    [data-slot$="-content"]
+  ) {
+  -webkit-app-region: no-drag;
+}
+/*
+ * O Chromium também conta o que rolou para trás do cabeçalho e abria buracos na faixa. A rolagem começa abaixo
+ * dela, então ali dentro nada precisa sair (`initial`; `none` não muda nada). Abaixo de 640 px quem rola é a janela.
+ */
+@media (width >= 40rem) {
+  [data-desktop]
+    .frame-scroll
+    :is(a, button, input, textarea, select, label, summary, [role], [tabindex], [contenteditable]) {
+    -webkit-app-region: initial;
+  }
+}
+
+/* Cursor de aplicativo: seta na moldura e nos botões; mãozinha só no que abre o navegador. */
+[data-desktop]
+  :is(
+    a,
+    button,
+    label,
+    summary,
+    [role="button"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="option"],
+    [role="tab"]
+  ):not([contenteditable] *) {
+  cursor: default;
+}
+[data-desktop] a[target="_blank"]:not([contenteditable] *) {
+  cursor: pointer;
+}
+[data-desktop] [aria-roledescription="draggable"]:active {
+  cursor: grabbing;
+}
+
+/* Arrastar o mouse pela moldura não seleciona texto; conteúdo, comandos, e-mail e erros continuam selecionáveis. */
+[data-desktop]
+  :is(
+    aside,
+    nav,
+    header,
+    button,
+    label,
+    summary,
+    h1,
+    h2,
+    [role="tab"],
+    [role="menu"],
+    [role="tooltip"]
+  ):not(.script-editor *) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-desktop] :is(code, pre, [role="alert"], [data-slot="dropdown-menu-label"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+[data-desktop] :is(img, a, svg) {
+  -webkit-user-drag: none;
 }

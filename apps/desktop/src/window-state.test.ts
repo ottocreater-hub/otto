@@ -32,7 +32,8 @@ describe("tamanho e posição da janela", () => {
     expect(left.x).toBeUndefined();
   });
 
-  it("respeita o tamanho mínimo", () => {
-    expect(restoreWindowState({ width: 10, height: 10 }, [laptop])).toMatchObject(MIN_SIZE);
+  it("sobe para o mínimo um tamanho salvo menor, como o da versão anterior", () => {
+    expect(restoreWindowState({ width: 420, height: 400 }, [laptop])).toMatchObject(MIN_SIZE);
+    expect(MIN_SIZE).toEqual({ width: 720, height: 560 });
   });
 });

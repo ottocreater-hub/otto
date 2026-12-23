@@ -1,7 +1,7 @@
 {
   "name": "otto-desktop",
   "productName": "Otto",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Aplicativo do Otto para Mac e Windows: uma janela segura para o Otto da internet.",
   "author": "Otto",

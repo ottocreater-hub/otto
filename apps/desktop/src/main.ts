@@ -5,6 +5,7 @@ import {
   BrowserWindow,
   dialog,
   Menu,
+  type MessageBoxOptions,
   nativeTheme,
   net,
   screen,
@@ -16,8 +17,23 @@ import mascot from "../assets/offline.png";
 import { resolveConfig } from "./config";
 import { createCrashLimit } from "./crash-limit";
 import { pickLocale, STRINGS, type Locale } from "./i18n";
-import { contextMenuTemplate, menuTemplate } from "./menu";
-import { canOpenExternally, classifyNavigation, isAppUrl } from "./navigation";
+import { savedLocale, startLocale } from "./language";
+import {
+  canSendCommand,
+  COMMAND_SCRIPTS,
+  contextMenuTemplate,
+  menuTemplate,
+  type Command,
+} from "./menu";
+import {
+  canOpenExternally,
+  classifyNavigation,
+  isAppUrl,
+  isLandingUrl,
+  isSignedInArea,
+  isStaleHistory,
+  signedInHint,
+} from "./navigation";
 import {
   browserSignInUrl,
   cancelLink,
@@ -29,7 +45,7 @@ import {
   startLink,
 } from "./sign-in";
 import { COLORS, statusPage } from "./status-page";
-import { themeFrom, themeWatchScript } from "./theme";
+import { frameOptions, themeFrom, themeWatchScript } from "./theme";
 import { assetName, downloadUrl, findNewerVersion } from "./update";
 import { MIN_SIZE, restoreWindowState } from "./window-state";
 
@@ -50,11 +66,51 @@ if (app.isPackaged) {
 
 const config = resolveConfig(process.env.OTTO_APP_URL);
 let locale: Locale = "en";
+let systemLocale: Locale = "en";
+/** Resolve quando o idioma, o menu e a primeira janela estão prontos. */
+let started: Promise<void>;
 let mainWindow: BrowserWindow | null = null;
 const signIn = createSignIn();
 let signInExpiry: NodeJS.Timeout | undefined;
 const crashes = createCrashLimit();
 let crashNoticeOpen = false;
+let nativeDialogs = 0;
+let menuKey = "";
+
+/** Diálogo nativo na janela: enquanto aberto, os comandos do menu são ignorados. */
+async function showBox(win: BrowserWindow, options: MessageBoxOptions) {
+  nativeDialogs++;
+  try {
+    return await dialog.showMessageBox(win, options);
+  } finally {
+    nativeDialogs--;
+  }
+}
+
+function sendCommand(command: Command) {
+  const contents = mainWindow?.webContents;
+  if (!contents) return;
+  const page = {
+    url: contents.getURL(),
+    loading: contents.isLoadingMainFrame(),
+    dialogOpen: nativeDialogs > 0,
+  };
+  if (!canSendCommand(page, config)) return;
+  const code = COMMAND_SCRIPTS[command];
+  void contents.executeJavaScriptInIsolatedWorld(APP_WORLD, [{ code }]).catch(() => {});
+}
+
+/** Refaz o menu quando muda o idioma ou se os comandos valem na tela atual. */
+function refreshMenu() {
+  const enabled = !!mainWindow && isSignedInArea(mainWindow.webContents.getURL(), config);
+  const key = `${locale} ${enabled}`;
+  if (key === menuKey) return;
+  menuKey = key;
+  const commands = { enabled, send: sendCommand };
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate(menuTemplate(STRINGS[locale], process.platform, reload, commands)),
+  );
+}
 
 const stateFile = () => join(app.getPath("userData"), "window-state.json");
 
@@ -104,6 +160,36 @@ function applyTheme(stored: string) {
   }
 }
 
+const signedInFile = () => join(app.getPath("userData"), "signed-in.json");
+
+/** Havia conta aberta na última tela vista? Um sim ou não, sem nada sobre a conta. */
+function readSignedIn(): boolean {
+  try {
+    return JSON.parse(readFileSync(signedInFile(), "utf8")) === true;
+  } catch {
+    return false;
+  }
+}
+
+function rememberSignedIn(url: string) {
+  const hint = signedInHint(url, config);
+  if (hint === null || hint === readSignedIn()) return;
+  try {
+    writeFileSync(signedInFile(), JSON.stringify(hint));
+  } catch {
+    // Só muda o desenho das telas do app.
+  }
+}
+
+/** O seletor de idioma do site recarrega a página: basta reler o cookie a cada uma. */
+async function followLocale() {
+  const next =
+    (await savedLocale(session.defaultSession.cookies, config.appOrigin)) ?? systemLocale;
+  if (next === locale) return;
+  locale = next;
+  refreshMenu();
+}
+
 /** Acompanha a escolha de tema da página aberta, até ela sair. */
 async function followSiteTheme(contents: WebContents) {
   let known: string | null = null;
@@ -121,11 +207,15 @@ const load = (contents: WebContents, url: string) => void contents.loadURL(url).
 
 function showOffline(contents: WebContents, failedUrl: string) {
   const retryUrl = isAppUrl(failedUrl, config) ? failedUrl : config.startUrl;
-  load(contents, statusPage({ kind: "offline", retryUrl }, STRINGS[locale], locale, mascot));
+  load(contents, screenUrl({ kind: "offline", retryUrl }));
 }
 
-const screenUrl = (status: Parameters<typeof statusPage>[0]) =>
-  statusPage(status, STRINGS[locale], locale, mascot);
+/** Abrindo e sem internet seguem a forma da tela que vem depois; a entrada é sempre uma coluna. */
+function screenUrl(status: Parameters<typeof statusPage>[0]) {
+  const appScreen = status.kind === "loading" || status.kind === "offline";
+  const frame = appScreen && readSignedIn() ? "sidebar" : "column";
+  return statusPage(status, STRINGS[locale], locale, mascot, frame);
+}
 
 const waitingScreen = () =>
   screenUrl({
@@ -169,7 +259,7 @@ let foreignNoticeOpen = false;
 async function explainForeignLink() {
   if (foreignNoticeOpen) return;
   foreignNoticeOpen = true;
-  await app.whenReady();
+  await started;
   if (!mainWindow) createWindow();
   const win = mainWindow;
   if (win) {
@@ -177,7 +267,7 @@ async function explainForeignLink() {
     // Aberto pelo próprio link, a janela ainda está escondida: mostra antes do aviso.
     focusWindow();
     const message = STRINGS[locale].foreignSignIn;
-    await dialog.showMessageBox(win, { type: "info", message, buttons: ["OK"] });
+    await showBox(win, { type: "info", message, buttons: ["OK"] });
   }
   foreignNoticeOpen = false;
 }
@@ -217,7 +307,7 @@ async function openDeepLink(link: string) {
   focusWindow();
   if (result.email && mainWindow) {
     const message = STRINGS[locale].signedInAs.replace("{email}", () => result.email ?? "");
-    await dialog.showMessageBox(mainWindow, { type: "info", message, buttons: ["OK"] });
+    await showBox(mainWindow, { type: "info", message, buttons: ["OK"] });
   }
 }
 
@@ -244,7 +334,7 @@ async function askAfterCrashes() {
   crashNoticeOpen = true;
   const t = STRINGS[locale];
   focusWindow();
-  const { response } = await dialog.showMessageBox(mainWindow, {
+  const { response } = await showBox(mainWindow, {
     type: "error",
     message: t.crashTitle,
     detail: t.crashBody,
@@ -298,6 +388,7 @@ function createWindow(firstUrl = signIn.isPending() ? waitingScreen() : config.s
     minHeight: MIN_SIZE.height,
     title: "Otto",
     backgroundColor: theme.background,
+    ...frameOptions(process.platform),
     show: false,
     webPreferences: {
       contextIsolation: true,
@@ -316,11 +407,30 @@ function createWindow(firstUrl = signIn.isPending() ? waitingScreen() : config.s
   win.on("close", () => saveWindowState(win));
   win.on("closed", () => {
     mainWindow = null;
+    refreshMenu();
   });
 
   const contents = win.webContents;
   watchLoading(contents);
+  // "Voltar" não pode levar de volta a "Abrindo o Otto…" nem à espera do navegador.
+  let previousUrl = "";
+  contents.on("did-navigate", (_event, url) => {
+    if (isStaleHistory(previousUrl, url, config)) contents.navigationHistory.clear();
+    previousUrl = url;
+  });
   contents.on("dom-ready", () => void followSiteTheme(contents).catch(() => {}));
+  // Carregamento de página e troca de tela sem recarregar (entrar por e-mail, por exemplo).
+  const onScreen = (url: string) => {
+    rememberSignedIn(url);
+    refreshMenu();
+  };
+  contents.on("did-navigate", (_event, url) => {
+    onScreen(url);
+    if (isAppUrl(url, config)) void followLocale();
+  });
+  contents.on("did-navigate-in-page", (_event, url, isMainFrame) => {
+    if (isMainFrame) onScreen(url);
+  });
   // Voltar ao site (menu "Recarregar", por exemplo) é desistir de entrar pelo navegador.
   contents.on("did-navigate", (_event, url) => {
     if (isAppUrl(url, config)) cancelSignIn();
@@ -341,17 +451,29 @@ function hardenContents(contents: WebContents) {
     else if (destination === "external") void shell.openExternal(url);
   };
 
+  /** Trata o que não é uma navegação comum dentro do Otto; devolve se já tratou. */
+  const intercept = (url: string): boolean => {
+    const action = signInAction(url, config.appOrigin);
+    if (action === "start") startSignIn();
+    else if (action === "cancel") {
+      cancelSignIn();
+      load(contents, config.startUrl);
+    } else if (isLandingUrl(url, config)) load(contents, config.startUrl);
+    else return false;
+    return true;
+  };
+
   contents.on("will-navigate", (event) => {
-    const action = signInAction(event.url, config.appOrigin);
-    if (!action) return guard(event, event.url);
-    event.preventDefault();
-    if (action === "start") return startSignIn();
-    cancelSignIn();
-    load(contents, config.startUrl);
+    if (intercept(event.url)) event.preventDefault();
+    else guard(event, event.url);
   });
   contents.on("will-redirect", (event) => {
-    if (event.isMainFrame) guard(event, event.url);
-    else if (!isAppUrl(event.url, config)) event.preventDefault();
+    if (!event.isMainFrame) {
+      if (!isAppUrl(event.url, config)) event.preventDefault();
+    } else if (isLandingUrl(event.url, config)) {
+      event.preventDefault();
+      load(contents, config.startUrl);
+    } else guard(event, event.url);
   });
   contents.on("will-frame-navigate", (event) => {
     if (!event.isMainFrame && !isAppUrl(event.url, config)) event.preventDefault();
@@ -365,8 +487,12 @@ function hardenContents(contents: WebContents) {
     event.preventDefault();
     callback("");
   });
+  // ⌘+clique e botão do meio: link do Otto abre na mesma janela, com as mesmas regras. `loadURL` não
+  // dispara `will-navigate`, por isso passa por `intercept` aqui.
   contents.setWindowOpenHandler(({ url }) => {
-    if (canOpenExternally(url)) void shell.openExternal(url);
+    if (isAppUrl(url, config)) {
+      if (!intercept(url)) load(contents, url);
+    } else if (canOpenExternally(url)) void shell.openExternal(url);
     return { action: "deny" };
   });
 }
@@ -390,7 +516,7 @@ async function checkForUpdate() {
   const version = await findNewerVersion(app.getVersion(), (url, init) => net.fetch(url, init));
   if (!version || !mainWindow) return;
   const t = STRINGS[locale];
-  const { response } = await dialog.showMessageBox(mainWindow, {
+  const { response } = await showBox(mainWindow, {
     type: "info",
     message: t.updateTitle,
     detail: t.updateBody.replace("{version}", version).replace("{current}", app.getVersion()),
@@ -421,15 +547,14 @@ function start() {
     if (process.platform !== "darwin") app.quit();
   });
 
-  void app.whenReady().then(() => {
-    locale = pickLocale(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+  started = app.whenReady().then(async () => {
+    systemLocale = pickLocale(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+    locale = await startLocale(session.defaultSession.cookies, config.appOrigin, systemLocale);
     // Só o aplicativo montado, para o modo de desenvolvimento não tomar o `otto://`.
     if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOL);
     nativeTheme.themeSource = readTheme();
     restrictPermissions();
-    Menu.setApplicationMenu(
-      Menu.buildFromTemplate(menuTemplate(STRINGS[locale], process.platform, reload)),
-    );
+    refreshMenu();
     createWindow();
     // Windows fechado: o link que abriu o aplicativo vem nos argumentos.
     const link = process.platform === "win32" ? findDeepLink(process.argv) : null;

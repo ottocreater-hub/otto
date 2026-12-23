@@ -4,12 +4,14 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthFooter, AuthHeading, authLinkClass } from "@/components/auth/auth-heading";
+import { DesktopEntry } from "@/components/auth/desktop-entry";
 import { LinkErrorNotice } from "@/components/auth/link-error-notice";
 import { LoginForm } from "@/components/auth/login-form";
 import { Button } from "@/components/ui/button";
 import { pageTitle, resolveLocale } from "@/i18n/server";
 import { isDesktopApp } from "@/lib/auth/desktop";
 import { isEmailDeliveryOn } from "@/lib/auth/email-delivery";
+import { desktopPlatform } from "@/lib/desktop/flag";
 import { safeNextPath } from "@/lib/auth/paths";
 
 export async function generateMetadata({
@@ -47,7 +49,18 @@ async function LoginContent({
   const next = rawNext ? safeNextPath(rawNext) : undefined;
   const canRecover = await isEmailDeliveryOn();
   // Só dentro do aplicativo (que acrescenta `OttoDesktop/<versão>` ao user agent).
-  const desktop = isDesktopApp((await headers()).get("user-agent"));
+  const userAgent = (await headers()).get("user-agent");
+  const desktop = isDesktopApp(userAgent);
+  // Mac e Windows (os mesmos que recebem `data-desktop`) têm a entrada própria do aplicativo.
+  if (desktopPlatform(userAgent ?? "")) {
+    return (
+      <DesktopEntry
+        next={next}
+        canRecover={canRecover}
+        notice={<LinkErrorNotice searchParams={searchParams} />}
+      />
+    );
+  }
   return (
     <>
       <LinkErrorNotice searchParams={searchParams} />
@@ -62,11 +75,11 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   const t = await getTranslations({ locale, namespace: "auth.login" });
   return (
     <>
-      <AuthHeading title={t("title")} description={t("description")} />
+      <AuthHeading title={t("title")} description={t("description")} className="desktop:hidden" />
       <Suspense fallback={<div className="h-64" aria-hidden />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>
-      <AuthFooter>
+      <AuthFooter className="desktop:hidden">
         {t.rich("footer", {
           link: (chunks) => (
             <Link prefetch={false} href="/signup" className={authLinkClass}>

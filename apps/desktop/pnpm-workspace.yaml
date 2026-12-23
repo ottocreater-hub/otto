@@ -7,3 +7,11 @@ allowBuilds:
   esbuild: false
   # só serve ao instalador Squirrel; usamos NSIS
   electron-winstaller: false
+
+# Alertas de segurança em pacotes de montagem (não vão dentro do app). Tire quando o
+# electron-builder pedir sozinho estas versões.
+overrides:
+  # Versões exatas: as mais novas já publicadas há pelo menos 7 dias em 23/12/2026.
+  "tar@<8.0.2": 8.1.9
+  "minimatch@>=7.0.0": 11.0.13
+  "semver@>=7.0.0 <7.8.6": ^7.8.6

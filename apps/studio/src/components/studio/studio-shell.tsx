@@ -7,6 +7,7 @@ import { BottomNav } from "@/components/app/main-nav";
 import { PasswordUpdatedToast } from "@/components/app/password-updated-toast";
 import { CardSheet } from "@/components/studio/card-sheet";
 import { CardsProvider } from "@/components/studio/cards-provider";
+import { DesktopCommands } from "@/components/studio/desktop-commands";
 import { ImagesProvider } from "@/components/studio/images-provider";
 import { NewCardFab } from "@/components/studio/new-card-button";
 import { SearchProvider } from "@/components/studio/search";
@@ -20,14 +21,17 @@ export function StudioShell({ email, children }: { email: string; children: Reac
     <CardsProvider>
       <ImagesProvider>
         <SearchProvider>
-          <div className="flex min-h-svh flex-1">
+          <div className="flex min-h-svh flex-1 desktop:sm:h-svh desktop:sm:min-h-0 desktop:sm:flex-none desktop:sm:overflow-hidden">
             <AppSidebar email={email} />
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 flex-1 flex-col desktop:sm:relative desktop:sm:min-h-0 desktop:sm:overflow-y-auto">
               <AppHeader email={email} />
               {children}
             </div>
           </div>
           <CardSheet />
+          <Suspense fallback={null}>
+            <DesktopCommands />
+          </Suspense>
           <NewCardFab />
           <BottomNav />
           {/* Confirma a troca de senha e limpa o "?updated=1" do endereço. */}

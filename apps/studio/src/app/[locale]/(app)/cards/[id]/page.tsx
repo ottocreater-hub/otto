@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CardPageView } from "@/components/studio/card-page";
+import { ScreenFallback } from "@/components/studio/frame";
 import { pageTitle, resolveLocale } from "@/i18n/server";
 import { isCardId } from "@/lib/cards/model";
 
@@ -21,7 +22,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/cards/[id]">["
 
 export default function CardPage({ params }: PageProps<"/[locale]/cards/[id]">) {
   return (
-    <Suspense fallback={<main className="flex-1" aria-busy="true" />}>
+    <Suspense fallback={<ScreenFallback />}>
       <Content params={params} />
     </Suspense>
   );

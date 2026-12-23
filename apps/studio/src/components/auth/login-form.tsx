@@ -19,12 +19,18 @@ export function LoginForm({
   next,
   canRecover,
   secondary,
+  autoFocus,
+  className,
 }: {
   next?: string;
   /** Falso quando o envio de e-mail está desligado: não há o que oferecer. */
   canRecover: boolean;
   /** Dentro do aplicativo o botão principal é o "Entrar pelo navegador", acima. */
   secondary?: boolean;
+  /** Formulário aberto por um botão: o foco vai direto para o e-mail. */
+  autoFocus?: boolean;
+  /** Espaço entre os blocos (a entrada do aplicativo é mais junta). */
+  className?: string;
 }) {
   const t = useTranslations("auth.login");
   const tAuth = useTranslations("auth.fields");
@@ -33,10 +39,10 @@ export function LoginForm({
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className={cn("flex flex-col gap-5", className)}>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <FormMessage state={state} />
-      <FieldGroup className="gap-5">
+      <FieldGroup className={cn("gap-5", className)}>
         <Field data-invalid={errors.email ? true : undefined}>
           <FieldLabel htmlFor="email">{tAuth("email")}</FieldLabel>
           <Input
@@ -47,6 +53,7 @@ export function LoginForm({
             placeholder={tAuth("emailPlaceholder")}
             defaultValue={state.email}
             required
+            autoFocus={autoFocus}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
           />
