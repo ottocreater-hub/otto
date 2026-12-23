@@ -2,7 +2,7 @@
 
 import { CalendarIcon, CheckIcon, ChevronDownIcon, PlusIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DinoMascot } from "@/components/brand/dino-mascot";
 import { FirstSteps } from "@/components/onboarding/first-steps";
@@ -56,7 +56,7 @@ function useReschedule() {
       : t("rescheduled", {
           title: first.card.title || tCard("noTitle"),
           // "23 de dez." já termina em ponto: a frase põe o dela.
-          date: formatShortDate(date, locale).replace(/\.$/, ""),
+          date: formatShortDate(date, locale, todayLocal()).replace(/\.$/, ""),
         });
     toast(message, {
       action: {
@@ -78,6 +78,7 @@ function Reschedule({ item, today }: { item: TodayItem; today: string }) {
   const fieldId = useId();
   const [picking, setPicking] = useState(false);
   const [date, setDate] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
   const label = t("rescheduleLabel", { title: item.card.title || tCard("noTitle") });
   const move = (to: string) => void run([item], to);
 
@@ -86,6 +87,7 @@ function Reschedule({ item, today }: { item: TodayItem; today: string }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={trigger}
             variant="outline"
             size="sm"
             aria-label={label}
@@ -112,7 +114,14 @@ function Reschedule({ item, today }: { item: TodayItem; today: string }) {
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={picking} onOpenChange={setPicking}>
-        <DialogContent className="sm:max-w-xs">
+        <DialogContent
+          className="sm:max-w-xs"
+          // O diálogo abre por um item do menu: ao fechar, o foco volta ao botão "Remarcar".
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            trigger.current?.focus();
+          }}
+        >
           <DialogTitle>{t("pickDate")}</DialogTitle>
           <DialogDescription>{label}</DialogDescription>
           <form
@@ -205,6 +214,7 @@ function Row({ item, today }: { item: TodayItem; today: string }) {
       </span>
       <button
         type="button"
+        data-card-opener={card.id}
         onClick={() => open(card.id)}
         className="-ml-1 min-w-0 flex-1 self-stretch rounded-sm px-1 text-left focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid"
       >

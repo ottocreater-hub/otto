@@ -1,8 +1,10 @@
-// Configura o e-mail do Otto em produção: SMTP do Resend, modelos, assuntos e limite de envios no Auth do Supabase.
-// Sem --aplicar só mostra o que mudaria. Nenhum segredo vai para a saída. Passo a passo em docs/deploy.md.
+// Configura o e-mail do Otto em produção: SMTP do Resend, modelos, assuntos, limite de envios e a confirmação
+// de e-mail no Auth do Supabase. Sem --aplicar só mostra o que mudaria. Nenhum segredo vai para a saída.
+// Passo a passo em docs/deploy.md.
 //
-//   node scripts/configurar-email.mjs             # ensaio
-//   node scripts/configurar-email.mjs --aplicar   # grava
+//   node scripts/configurar-email.mjs                      # ensaio
+//   node scripts/configurar-email.mjs --aplicar            # grava (e liga a confirmação de e-mail)
+//   node scripts/configurar-email.mjs --sem-confirmacao    # não mexe na confirmação (combina com --aplicar)
 import { readFileSync } from "node:fs";
 
 const PRODUCTION_REF = "mrjlgelcwwsdtkzbcohx";
@@ -36,7 +38,7 @@ function emailTemplate(config, kind) {
   return { subject: template.subject, content: read(template.content_path) };
 }
 
-function desiredSettings() {
+function desiredSettings({ confirm }) {
   const resendKey = required("RESEND_API_KEY");
   if (!resendKey.startsWith("re_")) {
     throw new Failure("RESEND_API_KEY não parece uma chave do Resend (começa com re_).");
@@ -66,6 +68,9 @@ function desiredSettings() {
     mailer_templates_confirmation_content: confirmation.content,
     mailer_subjects_recovery: recovery.subject,
     mailer_templates_recovery_content: recovery.content,
+    // "Confirm email" ligado. É também o sinal que o site usa para saber que há envio de e-mail: desligado,
+    // ele esconde a recuperação de senha.
+    ...(confirm && { mailer_autoconfirm: false }),
   };
 }
 
@@ -95,12 +100,16 @@ function warnings(current, siteUrl) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const unknown = args.filter((arg) => arg !== "--aplicar");
-  if (unknown.length)
-    throw new Failure(`Opção desconhecida: ${unknown.join(" ")}. Só existe --aplicar.`);
+  const unknown = args.filter((arg) => arg !== "--aplicar" && arg !== "--sem-confirmacao");
+  if (unknown.length) {
+    throw new Failure(
+      `Opção desconhecida: ${unknown.join(" ")}. Só existem --aplicar e --sem-confirmacao.`,
+    );
+  }
   const apply = args.includes("--aplicar");
+  const confirm = !args.includes("--sem-confirmacao");
 
-  const desired = desiredSettings();
+  const desired = desiredSettings({ confirm });
   const accessToken = required("SUPABASE_ACCESS_TOKEN");
   const ref = process.env.SUPABASE_PROJECT_REF?.trim() || PRODUCTION_REF;
   if (!/^[a-z0-9]{20}$/.test(ref)) throw new Failure("SUPABASE_PROJECT_REF inválido.");
@@ -133,6 +142,7 @@ async function main() {
 
   console.log(`Projeto Supabase: ${ref}\n`);
   for (const [field, value] of Object.entries(desired)) {
+    if (field === "mailer_autoconfirm") continue; // tem linha própria abaixo
     // A senha do SMTP nunca é mostrada, nem a atual nem a nova.
     if (field === "smtp_pass") {
       console.log("  smtp_pass: será gravada a chave do Resend (oculta)");
@@ -143,9 +153,13 @@ async function main() {
     }
   }
   const confirmationOff = current.mailer_autoconfirm === true;
+  const plan = !confirmationOff ? "" : confirm ? " -> será LIGADA" : "";
   console.log(
-    `\nConfirmação de e-mail no cadastro: ${confirmationOff ? "desligada" : "ligada"} (o script não mexe).`,
+    `\n${confirmationOff && confirm ? "~" : "="} Confirmação de e-mail no cadastro: ${confirmationOff ? "desligada" : "ligada"}${plan}`,
   );
+  if (confirmationOff && !confirm) {
+    console.log("ATENÇÃO: com ela desligada, o site mantém a recuperação de senha escondida.");
+  }
   const siteUrl = expectedSiteUrl();
   const wrongSiteUrl = current.site_url !== siteUrl;
   if (wrongSiteUrl) {
@@ -154,7 +168,9 @@ async function main() {
   for (const warning of warnings(current, siteUrl)) console.log(`ATENÇÃO: ${warning}`);
 
   if (!apply) {
-    console.log("\nEnsaio: nada foi alterado. Para gravar, rode de novo com --aplicar.");
+    console.log(
+      `\nEnsaio: nada foi alterado. Para gravar, rode de novo com --aplicar${confirm ? "" : " --sem-confirmacao"}.`,
+    );
     return;
   }
 
@@ -175,7 +191,12 @@ async function main() {
   if (missed.length) {
     throw new Failure(`Gravado, mas estes campos não ficaram como pedido: ${missed.join(", ")}.`);
   }
-  console.log("\nGravado. Agora teste 'Esqueci a senha' no site com um e-mail seu.");
+  console.log("\nGravado. Agora teste no site um cadastro novo e 'Esqueci a senha'.");
+  if (confirmationOff && confirm) {
+    console.log(
+      "Se o e-mail não chegar, desligue 'Confirm email' no painel: sem ele ninguém novo consegue entrar.",
+    );
+  }
 }
 
 main().catch((error) => {

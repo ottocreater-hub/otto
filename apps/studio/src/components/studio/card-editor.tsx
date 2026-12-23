@@ -532,7 +532,10 @@ export function CardEditor({
           rows={1}
           maxLength={max}
           placeholder={t(ph)}
-          className={cn(SURFACE, "text-base leading-6 whitespace-pre-wrap md:text-[15px]")}
+          className={cn(
+            SURFACE,
+            "text-base leading-6 whitespace-pre-wrap max-md:py-2.5 md:text-[15px]",
+          )}
           value={draft[key]}
           onChange={(e) => change(key, e.target.value, false)}
           onBlur={() => void flush()}

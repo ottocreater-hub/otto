@@ -5,7 +5,10 @@ import { Wordmark } from "@/components/wordmark";
 import { accountHref, landingHref } from "@/i18n/links";
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground md:min-h-0";
+  "inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground md:min-h-0 md:min-w-0";
+/** Link dentro de frase: a área de toque cresce sem mexer no texto. */
+const creditClass =
+  "relative underline max-md:after:absolute max-md:after:-inset-x-2 max-md:after:-inset-y-4";
 
 const SOLAR_URL = "https://www.figma.com/community/file/1166831539721848736";
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
@@ -28,9 +31,9 @@ export function MarketingFooter() {
             <Link href={landingHref(locale, "faq")} className={linkClass}>
               {t("faq")}
             </Link>
-            <Link prefetch={false} href={accountHref(locale, "/login")} className={linkClass}>
+            <a href={accountHref(locale, "/login")} className={linkClass}>
               {t("logIn")}
-            </Link>
+            </a>
           </nav>
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -39,12 +42,12 @@ export function MarketingFooter() {
             <p>
               {t.rich("iconCredit", {
                 link: (chunks) => (
-                  <a href={SOLAR_URL} rel="noreferrer" className="underline">
+                  <a href={SOLAR_URL} rel="noreferrer" className={creditClass}>
                     {chunks}
                   </a>
                 ),
                 license: (chunks) => (
-                  <a href={LICENSE_URL} rel="noreferrer" className="underline">
+                  <a href={LICENSE_URL} rel="noreferrer" className={creditClass}>
                     {chunks}
                   </a>
                 ),

@@ -11,6 +11,7 @@ import {
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/paths";
 import { AUTH_NEXT_COOKIE, PASSWORD_UPDATED_PATH } from "@/lib/auth/constants";
 import { DESKTOP_NEXT_COOKIE, pendingDesktopPath } from "@/lib/auth/desktop";
+import { isEmailDeliveryOn } from "@/lib/auth/email-delivery";
 import { parseEmailLink } from "@/lib/auth/email-link";
 import { firstFieldErrors, type FormCode, type FormState } from "@/lib/auth/form-state";
 import { requestLocale } from "@/lib/auth/locale";
@@ -71,7 +72,11 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     },
   });
 
-  // E-mail já cadastrado: responde igual a um cadastro novo (não revela se a conta existe).
+  // Sem e-mail, "confira sua caixa de entrada" deixaria a pessoa esperando por nada: manda entrar.
+  if (error?.code === "user_already_exists" && !(await isEmailDeliveryOn())) {
+    return { status: "error", code: "signup_try_login", email: parsed.data.email };
+  }
+  // Com e-mail ligado, conta existente responde igual a um cadastro novo (não revela se ela existe).
   if (error && error.code !== "user_already_exists") {
     // Mensagem genérica: nunca diz se o e-mail já tem conta.
     const code: FormCode = isBetaRefusal(error)
@@ -81,7 +86,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
         : "signup_failed";
     return { status: "error", code, email: parsed.data.email };
   }
-  // Sessão na hora: confirmação de e-mail desligada (ambiente de teste).
+  // Sessão na hora: confirmação de e-mail desligada, já entra.
   if (data.session) redirect((await pendingDesktop()) ?? DEFAULT_AFTER_LOGIN);
 
   // Mesma resposta para e-mail novo e e-mail já cadastrado.
@@ -118,6 +123,9 @@ export async function requestPasswordReset(
   const raw = { email: text(formData, "email") };
   const parsed = ForgotPasswordSchema.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error, raw.email);
+  if (!(await isEmailDeliveryOn())) {
+    return { status: "error", code: "reset_unavailable", email: parsed.data.email };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {

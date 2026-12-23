@@ -3,7 +3,7 @@
 - **Site:** https://useotto.vercel.app (projeto Vercel `otto-studio`, plano Hobby, raiz `apps/studio`, Node 22, pnpm via Corepack).
 - **Banco:** projeto Supabase `otto` (ref `mrjlgelcwwsdtkzbcohx`, us-east-1, plano Free).
 - **Variáveis na Vercel:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `DINO_TRUSTED_COUNTRY_HEADER=x-vercel-ip-country`, `ENABLE_EXPERIMENTAL_COREPACK=1`. Nenhuma chave secreta do Supabase vai para a Vercel.
-- **Auth:** cadastro aberto, sem confirmação por e-mail (decisão do dono, 2026-12-18), porque o e-mail grátis do Supabase só chega à equipe. Gancho de beta fechado desligado. Templates de e-mail só mudam com SMTP próprio (ex.: Resend com domínio).
+- **Auth:** cadastro aberto, sem confirmação por e-mail (decisão do dono, 2026-12-18), porque o e-mail grátis do Supabase só chega à equipe. Ela é ligada junto com o e-mail próprio (abaixo); enquanto estiver desligada, o site esconde a recuperação de senha. Gancho de beta fechado desligado. Templates de e-mail só mudam com SMTP próprio (ex.: Resend com domínio).
 
 ## Como publicar uma versão nova
 
@@ -29,7 +29,7 @@ Passos:
 
 ## E-mail próprio (Resend)
 
-Sem isso, "Esqueci a senha" não chega a quem não é da equipe do projeto no Supabase.
+Sem isso, o e-mail do Supabase não chega a quem não é da equipe do projeto. Com a confirmação de e-mail desligada, o site nem oferece "Esqueci a senha" (a página avisa que ainda não está disponível). O script abaixo grava o SMTP **e liga "Confirm email"** no mesmo passo; o site percebe sozinho, sem publicar de novo.
 
 **Antes de rodar o script, publique o site:** o link do e-mail de recuperação abre a página `/confirm` (botão "Continuar"), que só existe na versão nova.
 
@@ -42,14 +42,16 @@ Sem isso, "Esqueci a senha" não chega a quem não é da equipe do projeto no Su
    read -rs RESEND_API_KEY && export RESEND_API_KEY                 # cole a chave e tecle Enter
    read -rs SUPABASE_ACCESS_TOKEN && export SUPABASE_ACCESS_TOKEN   # cole o token e tecle Enter
    export EMAIL_REMETENTE=ola@seudominio.com                        # endereço no domínio verificado
-   node scripts/configurar-email.mjs             # só mostra o que vai mudar
-   node scripts/configurar-email.mjs --aplicar   # grava
+   node scripts/configurar-email.mjs             # ensaio: só mostra o que vai mudar
+   node scripts/configurar-email.mjs --aplicar   # grava e liga "Confirm email"
    unset RESEND_API_KEY SUPABASE_ACCESS_TOKEN
    ```
 
-   Opcionais: `EMAIL_REMETENTE_NOME` (padrão `Otto`), `EMAIL_LIMITE_POR_HORA` (padrão 30; o plano grátis do Resend envia até 100 por dia), `SUPABASE_PROJECT_REF` (padrão: o projeto `otto`). O script não liga nem desliga a confirmação de e-mail. O **Site URL** do Auth precisa ser o endereço do site (o script não grava se for outro; para outro domínio, informe `EMAIL_SITE_URL`). Se ele avisar sobre **Redirect URLs**, ajuste no painel do Supabase (Authentication > URL Configuration).
-5. **Teste a recuperação:** no site, "Esqueci a senha" com um e-mail que **não** seja da equipe. Confira se chegou, abra o link em **outro aparelho** (o celular, por exemplo), troque a senha e entre.
-6. **Só depois** avalie ligar a confirmação de e-mail (Authentication > Sign In / Providers > Email > Confirm email). Teste um cadastro novo logo em seguida. Limite conhecido: se o link de **confirmação** for aberto em outro aparelho, a conta é confirmada, mas o site mostra "link expirado"; basta entrar com a senha. Hoje a página `/confirm` só aceita o link de recuperação. Para usá-la também na confirmação: acrescente `"email"` em `ACCEPTED_TYPES` (`src/lib/auth/email-link.ts`, em `apps/studio` e `apps/web`), troque em `supabase/templates/confirmation.html` o `{{ .ConfirmationURL }}` por `{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email`, ajuste os testes e publique o site **antes** de rodar o script.
+   Opcionais: `EMAIL_REMETENTE_NOME` (padrão `Otto`), `EMAIL_LIMITE_POR_HORA` (padrão 30; o plano grátis do Resend envia até 100 por dia), `SUPABASE_PROJECT_REF` (padrão: o projeto `otto`). Confira no ensaio a linha "Confirmação de e-mail no cadastro: desligada -> será LIGADA". Para gravar só o SMTP, use `--sem-confirmacao` (a recuperação continua escondida). O **Site URL** do Auth precisa ser o endereço do site (o script não grava se for outro; para outro domínio, informe `EMAIL_SITE_URL`). Se ele avisar sobre **Redirect URLs**, ajuste no painel do Supabase (Authentication > URL Configuration).
+5. **Teste logo em seguida**, com um e-mail que **não** seja da equipe: crie uma conta, abra o e-mail de confirmação e entre. Depois use "Esqueci a senha": confira se chegou, abra o link em **outro aparelho** (o celular, por exemplo), troque a senha e entre.
+6. **Se o e-mail não chegar, desfaça já:** desligue Authentication > Sign In / Providers > Email > Confirm email no painel. Com ela ligada e o envio quebrado, ninguém novo consegue entrar. Contas criadas antes continuam valendo.
+
+   Limite conhecido: se o link de **confirmação** for aberto em outro aparelho, a conta é confirmada, mas o site mostra "link expirado"; basta entrar com a senha (o mesmo vale para a conta criada dentro do aplicativo de computador, porque o link abre no navegador). Hoje a página `/confirm` só aceita o link de recuperação. Para usá-la também na confirmação: acrescente `"email"` em `ACCEPTED_TYPES` (`src/lib/auth/email-link.ts`, em `apps/studio` e `apps/web`), troque em `supabase/templates/confirmation.html` o `{{ .ConfirmationURL }}` por `{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email`, ajuste os testes e publique o site **antes** de rodar o script.
 
 Ao mudar um modelo em `supabase/templates/` ou um assunto em `supabase/config.jsonc`, rode o script de novo: o merge na `main` não atualiza os e-mails.
 

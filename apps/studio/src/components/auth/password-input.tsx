@@ -21,6 +21,7 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
         <InputGroupButton
           type="button"
           size="icon-xs"
+          className="max-md:w-11"
           aria-label={visible ? t("hidePassword") : t("showPassword")}
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}

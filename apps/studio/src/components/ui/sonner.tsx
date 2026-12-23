@@ -29,6 +29,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // "Desfazer" com 44 px no celular (o sonner fixa 24 px).
+          actionButton: "max-md:!h-11 max-md:!px-3",
         },
       }}
       {...props}

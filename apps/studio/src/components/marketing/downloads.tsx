@@ -50,9 +50,7 @@ export async function HeroActions() {
     return (
       <div className={cn(ROW, "mt-8")}>
         <Button asChild size="cta">
-          <Link prefetch={false} href={signup}>
-            {landing("start")}
-          </Link>
+          <a href={signup}>{landing("start")}</a>
         </Button>
         <Button asChild variant="secondary" size="cta">
           <Link href={howItWorks}>{landing("seeHow")}</Link>
@@ -103,18 +101,14 @@ export async function HeroActions() {
             </DownloadMenu>
           </div>
           <Button asChild variant="secondary" size="cta">
-            <Link prefetch={false} href={signup}>
-              {t("browser")}
-            </Link>
+            <a href={signup}>{t("browser")}</a>
           </Button>
         </div>
       ))}
 
       <div className={cn(ROW, hasMac && NOT_ON_MAC, hasWindows && NOT_ON_WINDOWS)}>
         <Button asChild size="cta">
-          <Link prefetch={false} href={signup}>
-            {t("browser")}
-          </Link>
+          <a href={signup}>{t("browser")}</a>
         </Button>
         {/* Sem JavaScript não se sabe o sistema: a seção de downloads fica a um clique. */}
         <Button asChild variant="secondary" size="cta" className="[html[data-os]_&]:hidden">
@@ -225,9 +219,7 @@ export async function DownloadSection() {
         <div className="mt-4 hidden [html[data-os=other]_&]:block">
           <p className="max-w-[56ch] leading-7">{t("other")}</p>
           <Button asChild size="cta" className="mt-4">
-            <Link prefetch={false} href={accountHref(locale, "/signup")}>
-              {t("browser")}
-            </Link>
+            <a href={accountHref(locale, "/signup")}>{t("browser")}</a>
           </Button>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-2">

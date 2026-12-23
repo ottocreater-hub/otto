@@ -10,6 +10,8 @@ const auth = {
   signOut: vi.fn(),
 };
 
+const emailDelivery = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
+vi.mock("@/lib/auth/email-delivery", () => ({ isEmailDeliveryOn: emailDelivery }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
 const request = {
   cookie: undefined as string | undefined,
@@ -36,7 +38,14 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { confirmEmailLink, login, logout, resetPassword, signUp } from "./actions";
+import {
+  confirmEmailLink,
+  login,
+  logout,
+  requestPasswordReset,
+  resetPassword,
+  signUp,
+} from "./actions";
 import { DEFAULT_AFTER_LOGIN } from "./paths";
 import { initialFormState } from "./form-state";
 
@@ -53,6 +62,7 @@ beforeEach(() => {
   request.cookie = undefined;
   request.desktop = undefined;
   request.acceptLanguage = null;
+  emailDelivery.mockResolvedValue(true);
 });
 
 describe("signUp", () => {
@@ -152,6 +162,45 @@ describe("signUp no beta fechado", () => {
     const state = await signUp(initialFormState, form(credentials));
     expect(state.code).toBe("signup_failed");
     expect(state).not.toHaveProperty("message");
+  });
+});
+
+describe("sem envio de e-mail", () => {
+  beforeEach(() => emailDelivery.mockResolvedValue(false));
+
+  it("cadastro com e-mail já usado manda entrar, sem prometer caixa de entrada", async () => {
+    auth.signUp.mockResolvedValueOnce({
+      data: { session: null },
+      error: { code: "user_already_exists", status: 422 },
+    });
+    expect(await signUp(initialFormState, form(credentials))).toEqual({
+      status: "error",
+      code: "signup_try_login",
+      email: "ana@example.com",
+    });
+  });
+
+  it("cadastro novo continua entrando direto", async () => {
+    auth.signUp.mockResolvedValueOnce({ data: { session: {} }, error: null });
+    await expect(signUp(initialFormState, form(credentials))).rejects.toThrow("REDIRECT:/");
+  });
+
+  it("recuperação de senha não chama o Supabase nem promete e-mail", async () => {
+    const state = await requestPasswordReset(initialFormState, form(credentials));
+    expect(state).toEqual({
+      status: "error",
+      code: "reset_unavailable",
+      email: "ana@example.com",
+    });
+    expect(auth.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("requestPasswordReset com envio de e-mail", () => {
+  it("responde sucesso neutro", async () => {
+    auth.resetPasswordForEmail.mockResolvedValueOnce({ error: null });
+    const state = await requestPasswordReset(initialFormState, form(credentials));
+    expect(state).toEqual({ status: "success", email: "ana@example.com" });
   });
 });
 

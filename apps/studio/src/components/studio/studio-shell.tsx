@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AppHeader } from "@/components/app/app-header";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { BottomNav } from "@/components/app/main-nav";
+import { PasswordUpdatedToast } from "@/components/app/password-updated-toast";
 import { CardSheet } from "@/components/studio/card-sheet";
 import { CardsProvider } from "@/components/studio/cards-provider";
 import { ImagesProvider } from "@/components/studio/images-provider";
@@ -29,6 +30,10 @@ export function StudioShell({ email, children }: { email: string; children: Reac
           <CardSheet />
           <NewCardFab />
           <BottomNav />
+          {/* Confirma a troca de senha e limpa o "?updated=1" do endereço. */}
+          <Suspense fallback={null}>
+            <PasswordUpdatedToast />
+          </Suspense>
         </SearchProvider>
       </ImagesProvider>
     </CardsProvider>

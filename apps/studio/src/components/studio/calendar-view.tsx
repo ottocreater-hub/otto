@@ -59,6 +59,7 @@ function CalendarChip({
   return (
     <button
       type="button"
+      data-card-opener={card.id}
       onClick={onOpen}
       title={card.title}
       aria-label={t(record ? "recordChip" : "publishChip", { title: card.title })}
@@ -151,7 +152,10 @@ export function CalendarView() {
         </Button>
       </div>
       <Tabs value={view} onValueChange={(v) => go({ view: v === "month" ? "month" : "week" })}>
-        <TabsList aria-label={t("cal.view")} className="group-data-horizontal/tabs:h-9">
+        <TabsList
+          aria-label={t("cal.view")}
+          className="group-data-horizontal/tabs:h-9 max-md:group-data-horizontal/tabs:h-13"
+        >
           <TabsTrigger value="week" className="px-3">
             {t("cal.week")}
           </TabsTrigger>

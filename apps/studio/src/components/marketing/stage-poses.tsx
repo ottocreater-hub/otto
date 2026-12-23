@@ -46,6 +46,8 @@ export function StagePoses() {
         </h2>
         <p className="mt-6 max-w-[48ch] text-lg leading-7 text-muted-foreground">
           {t("landing.funText")}
+          {/* O convite só vale com os botões abaixo, que somem sem JavaScript. */}
+          <span data-needs-js=""> {t("landing.funTap")}</span>
         </p>
         <div data-needs-js="" className="mt-6 flex flex-wrap gap-2">
           {STATUSES.map((status) => (

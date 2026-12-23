@@ -1,6 +1,6 @@
 /**
- * Exclusões feitas nesta aba. Entre o cartão sair da lista e a URL deixar de apontar para ele, o sumiço é esperado:
- * não é caso de avisar que o cartão "não existe mais".
+ * Exclusões feitas nesta aba. Quem apagou já sabe que o cartão sumiu: se o endereço ainda apontar para ele (ou voltar
+ * a apontar, pelo "voltar" do navegador), a tela só fecha, sem avisar que o cartão "não existe mais".
  */
 export type DeletedHere = ReadonlySet<string>;
 
@@ -15,10 +15,19 @@ export function dropDeleted(deleted: DeletedHere, id: string): DeletedHere {
   return next;
 }
 
-/** A URL mudou: só continua esperado o que ela ainda mostra. Abrir o endereço depois volta a avisar. */
-export function keepDeleted(deleted: DeletedHere, current: string | null): DeletedHere {
-  const next = new Set([...deleted].filter((id) => id === current));
-  return next.size === deleted.size ? deleted : next;
+/** O endereço aponta para um cartão que esta aba apagou? Então é só fechar, em silêncio. */
+export function isGoneHere({
+  current,
+  cards,
+  deletedHere,
+}: {
+  current: string | null;
+  cards: readonly { id: string }[];
+  deletedHere: DeletedHere;
+}): boolean {
+  if (!current) return false;
+  // Ainda na lista = a exclusão não terminou (ou falhou): o cartão segue aberto.
+  return deletedHere.has(current) && !cards.some((c) => c.id === current);
 }
 
 /** O endereço aponta para um cartão que não existe (ou foi apagado em outro lugar)? */

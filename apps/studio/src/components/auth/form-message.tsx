@@ -1,5 +1,7 @@
 import { AlertIcon, ClockIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { authLinkClass } from "@/components/auth/auth-heading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { FormState } from "@/lib/auth/form-state";
 
@@ -16,7 +18,15 @@ export function FormMessage({ state, className }: { state: FormState; className?
   return (
     <Alert variant={rateLimited ? "default" : "destructive"} className={className}>
       {rateLimited ? <ClockIcon aria-hidden="true" /> : <AlertIcon aria-hidden="true" />}
-      <AlertDescription>{t(state.code)}</AlertDescription>
+      <AlertDescription>
+        {t.rich(state.code, {
+          link: (chunks) => (
+            <Link prefetch={false} href="/login" className={authLinkClass}>
+              {chunks}
+            </Link>
+          ),
+        })}
+      </AlertDescription>
     </Alert>
   );
 }

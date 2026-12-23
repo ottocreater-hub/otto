@@ -192,7 +192,7 @@ function Thumb({ image }: { image: CardImage }) {
             variant="secondary"
             size="icon-xs"
             aria-label={t("imageActions")}
-            className="absolute top-1 right-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
+            className="absolute top-1 right-1 opacity-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
           >
             <MoreIcon aria-hidden="true" />
           </Button>
@@ -370,6 +370,7 @@ export function CardImages({ cardId }: { cardId: string }) {
           <Button
             variant="ghost"
             size="icon-xs"
+            className="max-md:size-11"
             aria-label={t("dismiss")}
             onClick={() => dismissIssues(cardId)}
           >

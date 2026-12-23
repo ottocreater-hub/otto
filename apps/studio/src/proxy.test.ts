@@ -257,3 +257,71 @@ describe("proxy: sem loop de redirects (guarda do 308 /login -> /login)", () => 
     expect(final).toBe("/pt/board");
   });
 });
+
+describe("proxy: pedido do aplicativo abandonado", () => {
+  const pending = `/desktop/authorize?state=${"s".repeat(32)}&code_challenge=${"c".repeat(43)}`;
+  const cookie = `otto-desktop-next=${encodeURIComponent(pending)}`;
+  const withNext = `/login?next=${encodeURIComponent(pending)}`;
+
+  /** Os `Sec-Fetch-*` de uma navegação de verdade; `site` diz de onde ela veio. */
+  const navigation = (site: string) => ({
+    cookie,
+    "sec-fetch-mode": "navigate",
+    "sec-fetch-dest": "document",
+    "sec-fetch-site": site,
+  });
+
+  const forgot = (response: Response) =>
+    /otto-desktop-next=;/.test(response.headers.get("set-cookie") ?? "");
+
+  it.each([
+    ["endereço digitado ou favorito", "/login", "none"],
+    ["link de outro site", "/login", "cross-site"],
+    ["criar conta digitado", "/signup", "none"],
+    ["recuperar senha digitado", "/forgot-password", "none"],
+    ["login com outro destino", "/login?next=%2Fboard", "none"],
+    ["início do site", "/pt", "same-origin"],
+    ["raiz", "/", "none"],
+    ["tela do app", "/today", "none"],
+    ["tela do app por link interno", "/board", "same-origin"],
+  ])("esquece o pedido: %s", async (_name, path, site) => {
+    expect(forgot(await proxy(request(path, navigation(site))))).toBe(true);
+  });
+
+  it.each([
+    ["o aplicativo abrindo o navegador", pending, "none"],
+    ["o login que veio desse pedido", withNext, "none"],
+    ["recarregar criar conta depois do link interno", "/signup", "same-origin"],
+    ["voltar ao login por link interno", "/login", "same-origin"],
+    ["link de e-mail vencido", "/login?error=link_expired", "cross-site"],
+    ["link de e-mail que pede Continuar", "/confirm", "cross-site"],
+    ["nova senha", "/reset-password", "same-origin"],
+    ["volta do e-mail", "/auth/callback?code=x", "cross-site"],
+  ])("guarda o pedido: %s", async (_name, path, site) => {
+    expect(forgot(await proxy(request(path, navigation(site))))).toBe(false);
+  });
+
+  it("pré-carregamento, chamada de dados e POST não esquecem nada", async () => {
+    const fetched = { ...navigation("same-origin"), "sec-fetch-mode": "cors" };
+    expect(forgot(await proxy(request("/pt", { ...fetched, "sec-fetch-dest": "empty" })))).toBe(
+      false,
+    );
+    expect(
+      forgot(await proxy(request("/pt", { ...navigation("none"), purpose: "prefetch" }))),
+    ).toBe(false);
+    const post = new NextRequest("http://localhost:3000/login", {
+      method: "POST",
+      headers: navigation("same-origin"),
+    });
+    expect(forgot(await proxy(post))).toBe(false);
+  });
+
+  it("navegador sem Sec-Fetch não perde o pedido na tela de login", async () => {
+    expect(forgot(await proxy(request("/login", { cookie })))).toBe(false);
+  });
+
+  it("sem pedido guardado não mexe em cookie", async () => {
+    const response = await proxy(request("/login", { ...navigation("none"), cookie: "" }));
+    expect(forgot(response)).toBe(false);
+  });
+});

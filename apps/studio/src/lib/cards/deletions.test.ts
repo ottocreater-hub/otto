@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDeleted,
   dropDeleted,
-  keepDeleted,
+  isGoneHere,
   shouldWarnMissing,
   type DeletedHere,
 } from "./deletions";
@@ -15,8 +15,6 @@ describe("aviso de cartão que não existe", () => {
   it("fica calado quando esta aba apagou o cartão e a URL ainda não fechou", () => {
     const deleted = addDeleted(none, "a");
     expect(warn("a", ["b"], deleted)).toBe(false);
-    // A limpeza por mudança de URL não pode tirar o cartão que ela ainda mostra.
-    expect(warn("a", ["b"], keepDeleted(deleted, "a"))).toBe(false);
   });
 
   it("avisa no endereço de um cartão que não existe", () => {
@@ -28,9 +26,15 @@ describe("aviso de cartão que não existe", () => {
     expect(warn("a", [], addDeleted(none, "b"))).toBe(true);
   });
 
-  it("volta a avisar se o endereço do apagado for aberto de novo", () => {
-    const left = keepDeleted(addDeleted(none, "a"), null);
-    expect(warn("a", [], left)).toBe(true);
+  it("fecha em silêncio o endereço de um cartão que esta aba já apagou", () => {
+    const gone = (current: string | null, ids: string[]) =>
+      isGoneHere({ current, cards: ids.map((id) => ({ id })), deletedHere: addDeleted(none, "a") });
+    expect(gone("a", ["b"])).toBe(true);
+    // Exclusão ainda em andamento: o cartão continua na lista e aberto.
+    expect(gone("a", ["a", "b"])).toBe(false);
+    expect(gone("b", ["b"])).toBe(false);
+    expect(gone("x", ["b"])).toBe(false);
+    expect(gone(null, [])).toBe(false);
   });
 
   it("uma exclusão que falhou não esconde o aviso depois", () => {
@@ -41,11 +45,5 @@ describe("aviso de cartão que não existe", () => {
     expect(warn(null, [])).toBe(false);
     expect(warn("new", [])).toBe(false);
     expect(warn("a", [], none, false)).toBe(false);
-  });
-
-  it("devolve o mesmo conjunto quando não há o que limpar (sem renderizar de novo à toa)", () => {
-    expect(keepDeleted(none, null)).toBe(none);
-    const deleted = addDeleted(none, "a");
-    expect(keepDeleted(deleted, "a")).toBe(deleted);
   });
 });

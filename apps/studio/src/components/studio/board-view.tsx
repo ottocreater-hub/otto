@@ -71,6 +71,7 @@ function DraggableCard({
       ref={setNodeRef}
       {...attributes}
       {...listeners}
+      data-card-opener={card.id}
       onClick={onOpen}
       onKeyDown={(e) => {
         if (isDragging && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
