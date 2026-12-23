@@ -24,7 +24,8 @@ import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { LIMITS } from "@/lib/cards/model";
-import { isSearchShortcut, moveIndex, searchResults } from "@/lib/search/results";
+import { moveIndex, searchResults } from "@/lib/search/results";
+import { listenSearchShortcut } from "@/lib/search/shortcut";
 
 const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const noSubscribe = () => () => {};
@@ -59,17 +60,16 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     setOpen(true);
   }, []);
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (!isSearchShortcut(event, isMacPlatform())) return;
-      event.preventDefault();
-      if (event.repeat) return;
-      if (open) setOpen(false);
-      else show();
-    }
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, show]);
+  useEffect(
+    () =>
+      listenSearchShortcut(window, document, {
+        mac: isMacPlatform,
+        open,
+        show,
+        close: () => setOpen(false),
+      }),
+    [open, show],
+  );
 
   return (
     <SearchContext.Provider value={show}>

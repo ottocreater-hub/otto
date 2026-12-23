@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { localeCookie } from "@/i18n/cookie";
-import { LOCALE_COOKIE, segmentOf } from "@/i18n/locales";
+import { LOCALE_COOKIE, localeFromSegment, segmentOf, type Locale } from "@/i18n/locales";
 import { trustedCountryHeader } from "@/i18n/country-header";
 import { negotiateLocale } from "@/i18n/negotiate";
-import { classifyPath, type RouteDecision } from "@/i18n/routing";
+import { classifyPath, hasScreen, notFoundPath, type RouteDecision } from "@/i18n/routing";
 import {
   DESKTOP_NEXT_COOKIE,
   desktopAuthorizePath,
@@ -126,7 +126,13 @@ function route(
     return redirect;
   }
 
-  if (decision.type === "public-prefixed" || decision.type === "unknown-prefixed") return response;
+  if (decision.type === "public-prefixed" || decision.type === "unknown-prefixed") {
+    // O caminho já tem o idioma: só muda a resposta quando não há tela nele.
+    const [, segment = "", ...rest] = pathname.split("/");
+    const locale = localeFromSegment(segment);
+    if (!locale || hasScreen(rest.map((part) => `/${part}`).join(""))) return response;
+    return notFoundRewrite(request, response, locale);
+  }
 
   if (decision.type === "root" || decision.type === "legacy-waitlist") {
     // `/` escolhe um idioma por visitante (307, nunca cacheável); `/waitlist` é a URL antiga (308).
@@ -165,9 +171,20 @@ function route(
     return redirectWithCookies(appUrl, response);
   }
 
+  const locale = negotiate(request, countryHeader);
+  if (!hasScreen(pathname)) {
+    return markPrivate(notFoundRewrite(request, response, locale), countryHeader);
+  }
   const target = request.nextUrl.clone();
-  target.pathname = `/${segmentOf(negotiate(request, countryHeader))}${pathname}`;
+  target.pathname = `/${segmentOf(locale)}${pathname}`;
   return markPrivate(rewriteWithCookies(target, response, request), countryHeader);
+}
+
+/** O endereço continua o digitado; a resposta é a 404 do idioma. */
+function notFoundRewrite(request: NextRequest, response: NextResponse, locale: Locale) {
+  const target = request.nextUrl.clone();
+  target.pathname = notFoundPath(locale);
+  return rewriteWithCookies(target, response, request);
 }
 
 export const config = {

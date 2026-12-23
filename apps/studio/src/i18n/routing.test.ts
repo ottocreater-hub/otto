@@ -1,6 +1,8 @@
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LOCALE, LOCALES, isLocale, localeFromSegment, segmentOf } from "./locales";
-import { classifyPath } from "./routing";
+import { classifyPath, hasScreen } from "./routing";
 
 describe("segmentos de URL", () => {
   it("en/es/pt ↔ en/es/pt-BR, sem aceitar pt-BR no URL", () => {
@@ -62,4 +64,30 @@ describe("login do aplicativo", () => {
       rest: "/desktop/authorize",
     });
   });
+});
+
+describe("hasScreen", () => {
+  const app = fileURLToPath(new URL("../app/[locale]", import.meta.url));
+  // `(grupo)` não entra no endereço e `[id]` vira um valor qualquer; `missing` é a própria 404.
+  const screens = readdirSync(app, { recursive: true, encoding: "utf8" })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => /(^|\/)page\.tsx$/.test(file) && !file.startsWith("missing/"))
+    .map((file) =>
+      file
+        .split("/")
+        .slice(0, -1)
+        .filter((part) => !part.startsWith("("))
+        .map((part) => (part.startsWith("[") ? "/abc" : `/${part}`))
+        .join(""),
+    );
+
+  it("conhece todas as telas que existem", () => {
+    expect(screens.length).toBeGreaterThan(10);
+    expect(screens.filter((screen) => !hasScreen(screen))).toEqual([]);
+  });
+
+  it.each(["/nada", "/today/nada", "/cards", "/cards/a/b", "/login/x", "/waitlist", "/desktop"])(
+    "%s não é tela",
+    (path) => expect(hasScreen(path)).toBe(false),
+  );
 });

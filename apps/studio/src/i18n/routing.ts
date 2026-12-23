@@ -1,11 +1,37 @@
-import { isGuestOnlyPath, isProtectedPath } from "@/lib/auth/paths";
-import { localeFromSegment, type Locale } from "@/i18n/locales";
+import { DESKTOP_AUTHORIZE_PATH, isGuestOnlyPath, isProtectedPath } from "@/lib/auth/paths";
+import { localeFromSegment, segmentOf, type Locale } from "@/i18n/locales";
 
 /** Rotas públicas com prefixo de idioma, depois do prefixo: a landing (`""`) e a lista de espera. */
 const PUBLIC_PREFIXED_REST: readonly string[] = ["", "/waitlist"];
 
 /** Rotas sem prefixo cujo idioma vem do cookie (além das protegidas e das só para visitantes). */
 const EXTRA_COOKIE_ROUTES = ["/reset-password", "/confirm"] as const;
+
+/** Todas as telas que existem em `app/[locale]`, sem o prefixo. Tela nova entra aqui (o teste cobra). */
+const SCREENS: ReadonlySet<string> = new Set([
+  "",
+  "/today",
+  "/board",
+  "/calendar",
+  "/connect",
+  "/welcome",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/confirm",
+  DESKTOP_AUTHORIZE_PATH,
+]);
+
+export function hasScreen(path: string): boolean {
+  return SCREENS.has(path) || /^\/cards\/[^/]+$/.test(path);
+}
+
+/**
+ * A página 404 de cada idioma, para onde o proxy reescreve o que não tem tela: lançar `notFound()` num endereço
+ * qualquer, com Cache Components, responde 200.
+ */
+export const notFoundPath = (locale: Locale): string => `/${segmentOf(locale)}/missing`;
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
