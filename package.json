@@ -19,6 +19,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "desktop:install": "pnpm --dir apps/desktop install --frozen-lockfile",
+    "desktop:check": "pnpm --dir apps/desktop check",
     "db:types": "supabase gen types --lang typescript --schema public > packages/shared/src/db.types.ts.tmp && mv packages/shared/src/db.types.ts.tmp packages/shared/src/db.types.ts && prettier --write packages/shared/src/db.types.ts",
     "env:local": "node scripts/env-local.mjs",
     "db:reset": "supabase db reset",

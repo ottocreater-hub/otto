@@ -213,6 +213,62 @@ export type Database = {
         };
         Relationships: [];
       };
+      desktop_login_attempts: {
+        Row: {
+          attempts: number;
+          bucket: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          bucket: string;
+          window_start: string;
+        };
+        Update: {
+          attempts?: number;
+          bucket?: string;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
+      desktop_login_codes: {
+        Row: {
+          challenge: string;
+          code_hash: string;
+          created_at: string;
+          expires_at: string;
+          failed_attempts: number;
+          password_mark: string;
+          session_id: string;
+          used_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          challenge: string;
+          code_hash: string;
+          created_at?: string;
+          expires_at: string;
+          failed_attempts?: number;
+          password_mark: string;
+          session_id: string;
+          used_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          challenge?: string;
+          code_hash?: string;
+          created_at?: string;
+          expires_at?: string;
+          failed_attempts?: number;
+          password_mark?: string;
+          session_id?: string;
+          used_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       findings: {
         Row: {
           confidence: number;
@@ -283,6 +339,54 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "test_cases";
             referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      mcp_image_uploads: {
+        Row: {
+          card_id: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          mime_type: string;
+          name: string | null;
+          path: string;
+          size_bytes: number;
+          used_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          card_id: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          mime_type: string;
+          name?: string | null;
+          path: string;
+          size_bytes: number;
+          used_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          card_id?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          mime_type?: string;
+          name?: string | null;
+          path?: string;
+          size_bytes?: number;
+          used_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mcp_image_uploads_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: false;
+            referencedRelation: "content_cards";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -611,7 +715,9 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      confirm_desktop_login_code: { Args: { p_code: string }; Returns: boolean };
       create_api_token: { Args: { p_name: string }; Returns: Json };
+      create_desktop_login_code: { Args: { p_challenge: string }; Returns: Json };
       delete_card_image: { Args: { p_id: string }; Returns: boolean };
       extend_scan_lease: {
         Args: { p_lease_seconds?: number; p_scan_id: string; p_worker_id: string };
@@ -628,7 +734,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      mcp_confirm_card_image: { Args: { p_id: string; p_token: string }; Returns: Json };
       mcp_create_cards: { Args: { p_cards: Json; p_token: string }; Returns: Json };
+      mcp_image_clean_name: { Args: { p_name: string }; Returns: string };
+      mcp_image_upload_allowed: { Args: { p_metadata: Json; p_name: string }; Returns: boolean };
       mcp_list_cards: {
         Args: {
           p_from?: string;
@@ -641,6 +750,16 @@ export type Database = {
         Returns: Json;
       };
       mcp_parse_card: { Args: { p_create: boolean; p_obj: Json; p_where: string }; Returns: Json };
+      mcp_reserve_card_image: {
+        Args: {
+          p_card_id: string;
+          p_mime: string;
+          p_name?: string;
+          p_size: number;
+          p_token: string;
+        };
+        Returns: Json;
+      };
       mcp_text_field: {
         Args: { p_default: string; p_key: string; p_max: number; p_obj: Json; p_where: string };
         Returns: string;
@@ -650,6 +769,10 @@ export type Database = {
         Returns: Json;
       };
       mcp_whoami: { Args: { p_token: string }; Returns: Json };
+      redeem_desktop_login_code: {
+        Args: { p_client_ip: string; p_code: string; p_platform_ip: string; p_verifier: string };
+        Returns: Json;
+      };
       request_scan: { Args: { p_locale?: string; p_project_id: string }; Returns: string };
       reserve_card_image: {
         Args: {

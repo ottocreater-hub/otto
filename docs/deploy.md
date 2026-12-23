@@ -14,7 +14,16 @@ O projeto da Vercel está ligado ao GitHub (`ottocreater-hub/otto`):
 
 Passos:
 
-1. Migrations (quando o PR tiver migration nova): **antes** do merge, porque ele publica sozinho. Rode na pasta que está no commit aprovado, sem mudanças locais: `SUPABASE_ACCESS_TOKEN=... npx supabase@latest db push --remote --dry-run`, confira que só aparecem as migrations esperadas e repita sem `--dry-run`. Nunca `db:reset`. Migration é sempre aditiva, para o site antigo continuar funcionando até o deploy novo.
+1. Migrations (quando o PR tiver migration nova): **antes** do merge, porque ele publica sozinho. Nunca `db:reset`. Migration é sempre aditiva, para o site antigo continuar funcionando até o deploy novo. Rode na pasta que está no commit aprovado, sem mudanças locais e depois de `pnpm install --frozen-lockfile`, para usar a versão da CLI fixada no repositório (o `--remote=<ref>` dispensa ligar a pasta ao projeto):
+
+   ```bash
+   read -rs SUPABASE_ACCESS_TOKEN && export SUPABASE_ACCESS_TOKEN   # cole o token e tecle Enter
+   pnpm exec supabase db push --remote=mrjlgelcwwsdtkzbcohx --dry-run   # só lista
+   pnpm exec supabase db push --remote=mrjlgelcwwsdtkzbcohx             # aplica
+   unset SUPABASE_ACCESS_TOKEN
+   ```
+
+   Antes de aplicar, confira que o ensaio só lista as migrations esperadas.
 2. Site: automático no merge. Deploy manual só em emergência: na raiz do repo, `VERCEL_TOKEN=... npx vercel@latest deploy --prod --yes` (o `.vercelignore` impede subir `.env*` e caches).
 3. Conferir: `/pt` e `/login` 200, `/today` 307 para login, `/api/mcp/whoami` 401, `POST /api/mcp` sem token 401.
 
@@ -82,6 +91,52 @@ O merge na `main` publica o site sozinho: faça os passos 1 a 3 **antes** do mer
 4. **Regra de senha:** se a volta for durar, retorne para 8 caracteres, sem exigência. O site anterior aceita 8, mas o Supabase recusaria com erro genérico.
 5. **JWT:** pode ficar em 900 s.
 6. **E-mail:** o link novo abre `/confirm`, que não existia antes. Restaure o modelo de recuperação com `{{ .ConfirmationURL }}` ou, de preferência, corrija para a frente.
+
+## Login do aplicativo pelo navegador
+
+O app desktop abre o navegador, a pessoa confirma com um clique e o app recebe um código de uso único (60 s). Quem troca o código por uma sessão é a Edge Function `desktop-login`, a **única** parte que usa a chave de administrador. O Supabase entrega essa chave à função sozinho: **não há segredo para cadastrar**, e ela não vai para a Vercel, o app, o repositório, o CI nem outra função.
+
+### Publicar (antes do merge na `main`, e antes de lançar o app 0.1.0)
+
+1. **Migrations** `20261222000300_desktop_login_codes` e `20261222000400_desktop_login_confirm` (`db push`, como no passo 1 de "Como publicar"). São aditivas: o site atual não muda. As duas têm de estar aplicadas **antes** da função: sem a segunda, nenhum login pelo app termina.
+2. **Função**, na raiz do repositório:
+
+   ```bash
+   read -rs SUPABASE_ACCESS_TOKEN && export SUPABASE_ACCESS_TOKEN   # cole o token e tecle Enter
+   pnpm exec supabase functions deploy desktop-login --remote=mrjlgelcwwsdtkzbcohx --no-verify-jwt
+   unset SUPABASE_ACCESS_TOKEN
+   ```
+
+   O `--no-verify-jwt` é obrigatório: quem chama ainda não tem sessão. A proteção é o código mais a prova PKCE.
+3. **Variável na Vercel** (`otto-studio`): `DINO_TRUSTED_IP_HEADER=x-real-ip`. Sem ela não há limite de tentativas por pessoa, só o limite geral.
+4. **Site:** merge na `main`.
+5. **Conferir**, sem usar conta nenhuma:
+   - `https://useotto.vercel.app/desktop/exchange` aberto no navegador responde `405`.
+   - O comando abaixo, 21 vezes em menos de 10 minutos: responde `400 invalid_code` (migration e função no ar) e, por volta da 21ª, `429` (o IP da pessoa está chegando). O limite conta IP de saída da Vercel + IP da pessoa: se o da Vercel variar, o `429` pode demorar mais. Ele passa sozinho em até 10 minutos.
+
+     ```bash
+     curl -s -w " %{http_code}\n" https://useotto.vercel.app/desktop/exchange -H 'x-otto-desktop: 1' -H 'content-type: application/json' \
+       -d '{"code":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","code_verifier":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}'
+     ```
+
+   - Logo depois, no SQL Editor, tem de dar `false`. Se der `true`, a função não está recebendo o IP em `cf-connecting-ip` e todos dividem o mesmo limite geral (600 falhas a cada 10 min): descubra o cabeçalho certo e grave em `OTTO_TRUSTED_IP_HEADER` nos secrets da função (nunca um cabeçalho que o cliente possa escrever).
+
+     ```sql
+     select exists(select 1 from public.desktop_login_attempts where bucket = sha256(convert_to('platform:unknown', 'UTF8')));
+     ```
+
+### Desligar rápido
+
+1. **Parar de emitir códigos** (imediato, no SQL Editor): `revoke execute on function public.create_desktop_login_code(text) from authenticated;`. Códigos já emitidos vencem em 60 s. Para religar, o mesmo comando com `grant ... to authenticated`.
+2. **Tirar a chave de administrador de uso** (token lido como no passo 2 da publicação): `pnpm exec supabase functions delete desktop-login --remote=mrjlgelcwwsdtkzbcohx`. A troca passa a responder `503`. Para religar, repita o passo 2 da publicação.
+
+O login com e-mail e senha continua funcionando no site e no app, e quem já entrou no app continua conectado. O botão "Entrar pelo navegador" segue aparecendo, mas mostra erro.
+
+### O que muda para quem usa
+
+- **"Sair"** agora encerra só o aparelho em que foi usado. Antes encerrava todos. Trocar a senha continua encerrando os outros.
+- Entrar pelo navegador **invalida um "Esqueci a senha" pendente** da mesma conta: é só pedir o e-mail de novo (aceito pelo dono).
+- **Medir depois de publicar:** o Auth aceita por padrão 30 verificações a cada 5 minutos por IP, e quem chama é a função. O limite pode então ser dividido por **todos** os logins pelo app: estourado, o app pede para tentar de novo. Não medido em produção.
 
 ## Limites conhecidos
 

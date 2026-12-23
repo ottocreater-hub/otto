@@ -232,6 +232,24 @@
       "pending": "Abriendo…",
       "stay": "Quedarme en mi cuenta",
       "requestNew": "Solicitar un enlace nuevo"
+    },
+    "desktop": {
+      "loginButton": "Entrar con el navegador",
+      "or": "o con correo y contraseña",
+      "title": "Entrar en la aplicación",
+      "description": "Otto en este ordenador pide iniciar sesión.",
+      "confirm": "Entrar en la aplicación como {email}",
+      "notice": "Continúa solo si acabas de pedirlo en Otto.",
+      "pending": "Entrando…",
+      "returning": "Volviendo a Otto… Si el navegador lo pide, permite abrirlo.",
+      "open": "Abrir Otto",
+      "close": "Cuando Otto haya entrado, puedes cerrar esta pestaña.",
+      "retry": "Si Otto no se abrió, inténtalo de nuevo.",
+      "otherAccount": "Usar otra cuenta",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "failed": "No pudimos entrar en la aplicación. Inténtalo de nuevo.",
+      "brokenTitle": "Solicitud incompleta",
+      "brokenDescription": "Vuelve a la aplicación de Otto y haz clic en Entrar con el navegador otra vez."
     }
   },
   "forms": {
@@ -299,7 +317,8 @@
     "connect": "Conectar Claude",
     "today": "Hoy",
     "card": "Tarjeta",
-    "confirmLink": "Abrir enlace"
+    "confirmLink": "Abrir enlace",
+    "desktopAuthorize": "Entrar en la aplicación"
   },
   "common": {
     "close": "Cerrar",

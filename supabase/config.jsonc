@@ -475,6 +475,14 @@
     // },
   },
 
+  // Login do aplicativo pelo navegador. Sem JWT na entrada: quem chama ainda não tem sessão (a credencial é o código
+  // de uso único junto do verificador PKCE). Publicação em docs/deploy.md.
+  "functions": {
+    "desktop-login": {
+      "verify_jwt": false,
+    },
+  },
+
   "analytics": {
     "enabled": false,
     "port": 54327,

@@ -1,6 +1,6 @@
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_AFTER_LOGIN } from "@/lib/auth/paths";
+import { DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -62,5 +62,8 @@ export async function GET(request: NextRequest) {
 
   await supabase.auth.signOut({ scope: "local" });
   url.pathname = "/login";
+  // Mantém o destino (ex.: a autorização do aplicativo), sempre pelo filtro de caminhos internos.
+  const next = safeNextPath(request.nextUrl.searchParams.get("next"), "");
+  if (next) url.searchParams.set("next", next);
   return NextResponse.redirect(url, { headers: NO_STORE });
 }

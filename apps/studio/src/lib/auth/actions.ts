@@ -10,6 +10,7 @@ import {
 } from "@dino/shared/schemas";
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/paths";
 import { AUTH_NEXT_COOKIE, PASSWORD_UPDATED_PATH } from "@/lib/auth/constants";
+import { DESKTOP_NEXT_COOKIE, pendingDesktopPath } from "@/lib/auth/desktop";
 import { parseEmailLink } from "@/lib/auth/email-link";
 import { firstFieldErrors, type FormCode, type FormState } from "@/lib/auth/form-state";
 import { requestLocale } from "@/lib/auth/locale";
@@ -30,6 +31,12 @@ function invalid(
     fieldErrors: firstFieldErrors(error.issues),
     email,
   };
+}
+
+/** Pedido de login do aplicativo que ficou esperando a pessoa criar conta, confirmar o e-mail ou trocar a senha. */
+async function pendingDesktop(): Promise<string | null> {
+  const cookieStore = await cookies();
+  return pendingDesktopPath(cookieStore.get(DESKTOP_NEXT_COOKIE)?.value);
 }
 
 function isRateLimited(error: { status?: number; code?: string }): boolean {
@@ -74,7 +81,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
         : "signup_failed";
     return { status: "error", code, email: parsed.data.email };
   }
-  if (data.session) redirect(DEFAULT_AFTER_LOGIN); // confirmação de e-mail desligada (ambiente de teste)
+  // Sessão na hora: confirmação de e-mail desligada (ambiente de teste).
+  if (data.session) redirect((await pendingDesktop()) ?? DEFAULT_AFTER_LOGIN);
 
   // Mesma resposta para e-mail novo e e-mail já cadastrado.
   return { status: "success", email: parsed.data.email };
@@ -99,7 +107,8 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     return { status: "error", code: "invalid_credentials", email: parsed.data.email };
   }
 
-  redirect(safeNextPath(text(formData, "next")));
+  const next = text(formData, "next");
+  redirect(next ? safeNextPath(next) : ((await pendingDesktop()) ?? DEFAULT_AFTER_LOGIN));
 }
 
 export async function requestPasswordReset(
@@ -153,7 +162,8 @@ export async function confirmEmailLink(_prev: FormState, formData: FormData): Pr
 
   const cookieStore = await cookies();
   cookieStore.delete({ name: AUTH_NEXT_COOKIE, path: "/auth" });
-  redirect(link.type === "recovery" ? "/reset-password" : DEFAULT_AFTER_LOGIN);
+  if (link.type === "recovery") redirect("/reset-password");
+  redirect((await pendingDesktop()) ?? DEFAULT_AFTER_LOGIN);
 }
 
 export async function resetPassword(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -181,11 +191,12 @@ export async function resetPassword(_prev: FormState, formData: FormData): Promi
     };
   }
 
-  redirect(PASSWORD_UPDATED_PATH);
+  redirect((await pendingDesktop()) ?? PASSWORD_UPDATED_PATH);
 }
 
 /** Encerra a sessão no servidor. O cliente faz a navegação completa para /login (ver LogoutButton). */
 export async function logout(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // Só esta sessão: sair no navegador não derruba o aplicativo, e o contrário também. Trocar a senha encerra as outras.
+  await supabase.auth.signOut({ scope: "local" });
 }

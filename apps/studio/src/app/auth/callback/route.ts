@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_NEXT_COOKIE } from "@/lib/auth/constants";
+import { DESKTOP_NEXT_COOKIE, pendingDesktopPath } from "@/lib/auth/desktop";
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,7 +46,11 @@ export async function GET(request: NextRequest) {
   if (error) return fail();
 
   const cookieNext = request.cookies.get(AUTH_NEXT_COOKIE)?.value;
-  const destination = safeNextPath(cookieNext ?? searchParams.get("next"), DEFAULT_AFTER_LOGIN);
+  const desktopNext = pendingDesktopPath(request.cookies.get(DESKTOP_NEXT_COOKIE)?.value);
+  const destination = safeNextPath(
+    cookieNext ?? searchParams.get("next") ?? desktopNext,
+    DEFAULT_AFTER_LOGIN,
+  );
 
   const url = request.nextUrl.clone();
   const target = new URL(destination, url);

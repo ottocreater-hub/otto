@@ -12,6 +12,13 @@ const CONFIRM_HEADERS = [
   { key: "Referrer-Policy", value: "no-referrer" },
 ];
 
+// Login do aplicativo: o botão "Entrar no aplicativo" não pode ser emoldurado. `strict-origin` (e não `no-referrer`)
+// para o POST antes de o React assumir a página continuar saindo com `Origin`.
+const DESKTOP_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Referrer-Policy", value: "strict-origin" },
+];
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@dino/shared", "@dino/mcp"],
   cacheComponents: true,
@@ -20,7 +27,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async headers() {
     // O segundo cobre `/pt/confirm`, que o proxy redireciona (308) para `/confirm`.
-    return ["/confirm", "/:locale/confirm"].map((source) => ({ source, headers: CONFIRM_HEADERS }));
+    return [
+      ...["/confirm", "/:locale/confirm"].map((source) => ({ source, headers: CONFIRM_HEADERS })),
+      ...["/desktop/:path*", "/:locale/desktop/:path*"].map((source) => ({
+        source,
+        headers: DESKTOP_HEADERS,
+      })),
+    ];
   },
   // O nome antigo da área logada (era o scanner) cai na tela inicial "Hoje", em vez de 404.
   async redirects() {

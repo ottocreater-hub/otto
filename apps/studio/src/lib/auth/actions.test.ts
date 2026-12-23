@@ -7,16 +7,24 @@ const auth = {
   getUser: vi.fn(),
   updateUser: vi.fn(),
   verifyOtp: vi.fn(),
+  signOut: vi.fn(),
 };
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
-const request = { cookie: undefined as string | undefined, acceptLanguage: null as string | null };
+const request = {
+  cookie: undefined as string | undefined,
+  desktop: undefined as string | undefined,
+  acceptLanguage: null as string | null,
+};
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     set: vi.fn(),
     delete: vi.fn(),
-    get: (name: string) =>
-      name === "dino_locale" && request.cookie ? { value: request.cookie } : undefined,
+    get: (name: string) => {
+      const value = name === "dino_locale" ? request.cookie : undefined;
+      const desktop = name === "otto-desktop-next" ? request.desktop : undefined;
+      return value || desktop ? { value: value ?? desktop } : undefined;
+    },
   }),
   headers: async () => ({
     get: (name: string) => (name === "accept-language" ? request.acceptLanguage : null),
@@ -28,7 +36,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { confirmEmailLink, login, resetPassword, signUp } from "./actions";
+import { confirmEmailLink, login, logout, resetPassword, signUp } from "./actions";
+import { DEFAULT_AFTER_LOGIN } from "./paths";
 import { initialFormState } from "./form-state";
 
 function form(values: Record<string, string>): FormData {
@@ -42,6 +51,7 @@ const credentials = { email: "Ana@Example.com", password: "senha-forte-1" };
 beforeEach(() => {
   vi.clearAllMocks();
   request.cookie = undefined;
+  request.desktop = undefined;
   request.acceptLanguage = null;
 });
 
@@ -224,5 +234,55 @@ describe("confirmEmailLink (botão Continuar)", () => {
     const state = await confirmEmailLink(initialFormState, form(values));
     expect(state.status).toBe("error");
     expect(auth.verifyOtp).not.toHaveBeenCalled();
+  });
+});
+
+describe("pedido do aplicativo esperando no cookie", () => {
+  const pending = `/desktop/authorize?state=${"s".repeat(43)}&code_challenge=${"c".repeat(43)}`;
+
+  it("vale depois de entrar sem ?next=, de criar conta e de recuperar a senha", async () => {
+    request.desktop = pending;
+    auth.signInWithPassword.mockResolvedValue({ error: null });
+    await expect(login(initialFormState, form(credentials))).rejects.toThrow(`REDIRECT:${pending}`);
+
+    auth.signUp.mockResolvedValue({ data: { session: {} }, error: null });
+    await expect(signUp(initialFormState, form(credentials))).rejects.toThrow(
+      `REDIRECT:${pending}`,
+    );
+
+    // A recuperação passa primeiro pela troca de senha.
+    auth.verifyOtp.mockResolvedValue({ error: null });
+    await expect(
+      confirmEmailLink(initialFormState, form({ token_hash: "a".repeat(56), type: "recovery" })),
+    ).rejects.toThrow("REDIRECT:/reset-password");
+
+    auth.getUser.mockResolvedValue({ data: { user: { id: "u" } } });
+    auth.updateUser.mockResolvedValue({ error: null });
+    await expect(
+      resetPassword(
+        initialFormState,
+        form({ password: "senha-nova-1", confirmPassword: "senha-nova-1" }),
+      ),
+    ).rejects.toThrow(`REDIRECT:${pending}`);
+  });
+
+  it("o ?next= explícito ganha e cookie adulterado é ignorado", async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: null });
+    request.desktop = pending;
+    await expect(login(initialFormState, form({ ...credentials, next: "/board" }))).rejects.toThrow(
+      "REDIRECT:/board",
+    );
+
+    request.desktop = "https://evil.test/";
+    await expect(login(initialFormState, form(credentials))).rejects.toThrow(
+      `REDIRECT:${DEFAULT_AFTER_LOGIN}`,
+    );
+  });
+});
+
+describe("logout", () => {
+  it("encerra só esta sessão (o aplicativo continua logado)", async () => {
+    await logout();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 });

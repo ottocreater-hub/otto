@@ -4,7 +4,18 @@ import { LOCALE_COOKIE, segmentOf } from "@/i18n/locales";
 import { trustedCountryHeader } from "@/i18n/country-header";
 import { negotiateLocale } from "@/i18n/negotiate";
 import { classifyPath } from "@/i18n/routing";
-import { DEFAULT_AFTER_LOGIN, isGuestOnlyPath, isProtectedPath } from "@/lib/auth/paths";
+import {
+  DESKTOP_NEXT_COOKIE,
+  desktopAuthorizePath,
+  desktopCookie,
+  parseDesktopRequest,
+} from "@/lib/auth/desktop";
+import {
+  DEFAULT_AFTER_LOGIN,
+  DESKTOP_AUTHORIZE_PATH,
+  isGuestOnlyPath,
+  isProtectedPath,
+} from "@/lib/auth/paths";
 import { redirectWithCookies, rewriteWithCookies, updateSession } from "@/lib/supabase/proxy";
 
 const NO_STORE = "private, no-store";
@@ -60,6 +71,8 @@ export async function proxy(request: NextRequest) {
   // e nenhuma chamada ao Auth do Supabase antes da rota.
   const apiPath = request.nextUrl.pathname;
   if (apiPath === "/api/mcp" || apiPath.startsWith("/api/mcp/")) return NextResponse.next();
+  // Troca do código do aplicativo: a rota grava a sessão nova; renovar aqui um cookie velho só atrapalharia.
+  if (apiPath === "/desktop/exchange") return NextResponse.next();
 
   const { response, isAuthenticated } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
@@ -96,7 +109,19 @@ export async function proxy(request: NextRequest) {
     loginUrl.pathname = "/login";
     loginUrl.search = "";
     loginUrl.searchParams.set("next", `${pathname}${search}`);
-    return redirectWithCookies(loginUrl, response);
+    const redirect = redirectWithCookies(loginUrl, response);
+    // O pedido do aplicativo também fica num cookie curto, para sobreviver a criar conta ou trocar a senha.
+    if (pathname === DESKTOP_AUTHORIZE_PATH) {
+      const { searchParams } = request.nextUrl;
+      const desktop = parseDesktopRequest(
+        searchParams.get("state"),
+        searchParams.get("code_challenge"),
+      );
+      if (desktop) {
+        redirect.cookies.set(DESKTOP_NEXT_COOKIE, desktopAuthorizePath(desktop), desktopCookie());
+      }
+    }
+    return redirect;
   }
 
   if (isAuthenticated && isGuestOnlyPath(pathname)) {

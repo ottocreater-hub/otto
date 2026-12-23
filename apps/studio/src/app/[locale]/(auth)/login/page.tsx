@@ -1,17 +1,38 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthFooter, AuthHeading, authLinkClass } from "@/components/auth/auth-heading";
 import { LinkErrorNotice } from "@/components/auth/link-error-notice";
 import { LoginForm } from "@/components/auth/login-form";
+import { Button } from "@/components/ui/button";
 import { pageTitle, resolveLocale } from "@/i18n/server";
+import { isDesktopApp } from "@/lib/auth/desktop";
 import { safeNextPath } from "@/lib/auth/paths";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/login">): Promise<Metadata> {
   return { title: await pageTitle(params, "login") };
+}
+
+/** `<a>` comum de propósito: o aplicativo intercepta esta navegação e abre o navegador do computador. */
+async function BrowserSignIn() {
+  const t = await getTranslations("auth.desktop");
+  return (
+    <div className="mb-5 flex flex-col gap-5">
+      <Button asChild size="xl" className="w-full">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- não é página: o app intercepta */}
+        <a href="/desktop/login">{t("loginButton")}</a>
+      </Button>
+      <p className="flex items-center gap-3 text-[13px] text-muted-foreground">
+        <span aria-hidden className="h-px flex-1 bg-border" />
+        {t("or")}
+        <span aria-hidden className="h-px flex-1 bg-border" />
+      </p>
+    </div>
+  );
 }
 
 async function LoginContent({
@@ -23,10 +44,13 @@ async function LoginContent({
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   // Só repassa `next` se for um caminho interno válido (anti open redirect).
   const next = rawNext ? safeNextPath(rawNext) : undefined;
+  // Só dentro do aplicativo (que acrescenta `OttoDesktop/<versão>` ao user agent).
+  const desktop = isDesktopApp((await headers()).get("user-agent"));
   return (
     <>
       <LinkErrorNotice searchParams={searchParams} />
-      <LoginForm next={next} />
+      {desktop ? <BrowserSignIn /> : null}
+      <LoginForm next={next} secondary={desktop} />
     </>
   );
 }
