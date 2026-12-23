@@ -325,6 +325,11 @@
     "confirmLink": "Abrir link",
     "desktopAuthorize": "Entrar no aplicativo"
   },
+  "pageNotFound": {
+    "title": "Página não encontrada",
+    "description": "O endereço que você abriu não existe.",
+    "home": "Ir para o começo"
+  },
   "common": {
     "close": "Fechar",
     "wordmark": {

@@ -97,10 +97,25 @@ describe("proxy: raiz /", () => {
 });
 
 describe("proxy: páginas com prefixo", () => {
-  it.each(["/en", "/es", "/pt", "/pt/waitlist"])("%s segue sem redirect", async (path) => {
+  it.each(["/en", "/es", "/pt"])("%s segue sem redirect", async (path) => {
     const response = await proxy(request(path));
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
+  });
+
+  it.each(["/en/nada", "/pt/a/b", "/pt/waitlist"])(
+    "%s não existe: vai para a 404 do idioma, sem redirect",
+    async (path) => {
+      const response = await proxy(request(path));
+      expect(response.headers.get("location")).toBeNull();
+      expect(rewrittenTo(response)).toBe(`/${path.split("/")[1]}/missing`);
+    },
+  );
+
+  it("endereço sem prefixo que não existe: a 404 no idioma da pessoa", async () => {
+    const response = await proxy(request("/nada-aqui", { "accept-language": "es" }));
+    expect(rewrittenTo(response)).toBe("/es/missing");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it("/pt/signup grava o cookie de idioma e vai para /signup (308)", async () => {

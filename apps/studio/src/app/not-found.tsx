@@ -1,18 +1,25 @@
-import DefaultNotFound from "next/dist/client/components/builtin/not-found";
 import { DesktopFlag } from "@/components/app/desktop-flag";
+import { NotFoundFallback } from "@/components/not-found-fallback";
+import { ThemeProvider } from "@/components/theme-provider";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import en from "../../messages/en.json";
+import "./globals.css";
 
-// Sem isto, um endereço inexistente no aplicativo deixa a janela sem área de arrastar (e ela não tem barra de título).
-// Fica aqui porque esta página não passa pelo layout do site nem pelo `globals.css`.
-const STRIP_CSS = `[data-desktop] .drag-strip{position:fixed;top:0;left:0;right:0;height:max(48px,env(titlebar-area-height,48px));-webkit-app-region:drag}`;
-
-/** 404 de endereço que nenhuma rota atende: no navegador, igual à página padrão do Next. */
+/**
+ * Reserva para o que não tem idioma no endereço (arquivo ou `/api` inexistente): não passa pelo layout do site, então
+ * sai no idioma padrão. Endereços de tela caem na `[locale]/not-found`, no idioma do visitante.
+ */
 export default function NotFound() {
   return (
     <>
       <DesktopFlag />
-      <style>{STRIP_CSS}</style>
-      <div aria-hidden="true" className="drag-strip" />
-      <DefaultNotFound />
+      <div aria-hidden="true" className="drag-strip hidden desktop:block" />
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <NotFoundFallback
+          locale={DEFAULT_LOCALE}
+          messages={{ pageNotFound: en.pageNotFound, common: en.common }}
+        />
+      </ThemeProvider>
     </>
   );
 }

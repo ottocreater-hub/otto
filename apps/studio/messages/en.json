@@ -325,6 +325,11 @@
     "confirmLink": "Open link",
     "desktopAuthorize": "Sign in to the app"
   },
+  "pageNotFound": {
+    "title": "Page not found",
+    "description": "The address you opened doesn't exist.",
+    "home": "Go to the start"
+  },
   "common": {
     "close": "Close",
     "wordmark": {
