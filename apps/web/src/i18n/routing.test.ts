@@ -45,6 +45,7 @@ describe("classifyPath", () => {
     ["/dashboard", { type: "rewrite" }],
     ["/projects/new", { type: "rewrite" }],
     ["/reset-password", { type: "rewrite" }],
+    ["/confirm", { type: "rewrite" }],
     ["/nao-existe", { type: "rewrite" }],
   ])("%s", (pathname, expected) => {
     expect(classifyPath(pathname)).toEqual(expected);

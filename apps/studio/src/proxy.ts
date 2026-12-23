@@ -58,7 +58,8 @@ function markPrivate(response: NextResponse, countryHeader: string | null): Next
 export async function proxy(request: NextRequest) {
   // API do conector MCP: autentica só por `Authorization: Bearer`. Nada de sessão, cookie nem idioma aqui,
   // e nenhuma chamada ao Auth do Supabase antes da rota.
-  if (request.nextUrl.pathname.startsWith("/api/mcp/")) return NextResponse.next();
+  const apiPath = request.nextUrl.pathname;
+  if (apiPath === "/api/mcp" || apiPath.startsWith("/api/mcp/")) return NextResponse.next();
 
   const { response, isAuthenticated } = await updateSession(request);
   const { pathname, search } = request.nextUrl;

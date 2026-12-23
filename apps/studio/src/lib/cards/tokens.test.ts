@@ -3,10 +3,12 @@ import {
   TOKEN_PLACEHOLDER,
   claudeCodeCommand,
   claudeDesktopConfig,
+  MCP_REMOTE_PACKAGE,
   connectionStatus,
   isConnected,
   shellQuote,
   type ApiTokenRow,
+  createTokenErrorKey,
 } from "./tokens";
 
 const row = (over: Partial<ApiTokenRow>): ApiTokenRow => ({
@@ -62,24 +64,38 @@ describe("comandos de instalação", () => {
     expect(shellQuote("it's")).toBe(`'it'\\''s'`);
   });
 
-  it("comando do Claude Code usa o marcador, nunca um token real", () => {
-    const cmd = claudeCodeCommand({
-      node: "/n/node",
-      file: "/r/dino-mcp.mjs",
-      apiUrl: "http://localhost:3000",
-    });
-    expect(cmd).toContain(`DINO_TOKEN=${TOKEN_PLACEHOLDER}`);
-    expect(cmd).toContain("-- /n/node /r/dino-mcp.mjs");
+  it("Claude Code: uma linha, pelo endereço do site, com o marcador no lugar do token", () => {
+    expect(claudeCodeCommand("https://otto.example.test/api/mcp")).toBe(
+      `claude mcp add --scope user --transport http otto https://otto.example.test/api/mcp --header "Authorization: Bearer ${TOKEN_PLACEHOLDER}"`,
+    );
   });
 
-  it("config do Claude Desktop é JSON válido", () => {
-    const cfg = claudeDesktopConfig({
-      node: "/n/no de",
-      file: "/r/x.mjs",
-      apiUrl: "http://localhost:3000",
-    });
-    const parsed = JSON.parse(cfg.replace(TOKEN_PLACEHOLDER, "tok"));
-    expect(parsed.mcpServers.otto.command).toBe("/n/no de");
-    expect(parsed.mcpServers.otto.env.DINO_TOKEN).toBe("tok");
+  it("Claude Desktop: JSON válido, mcp-remote com versão fixa e token só em env", () => {
+    const url = "https://otto.example.test/api/mcp";
+    const parsed = JSON.parse(claudeDesktopConfig(url).replace(TOKEN_PLACEHOLDER, "tok"));
+    const { command, args, env } = parsed.mcpServers.otto;
+    expect(command).toBe("npx");
+    expect(MCP_REMOTE_PACKAGE).toMatch(/^mcp-remote@\d+\.\d+\.\d+$/);
+    expect(args).toEqual(
+      expect.arrayContaining([MCP_REMOTE_PACKAGE, url, "Authorization:${AUTH_HEADER}"]),
+    );
+    expect(args.join(" ")).not.toContain("tok");
+    expect(env).toEqual({ AUTH_HEADER: "Bearer tok" });
+  });
+});
+
+describe("createTokenErrorKey", () => {
+  it.each([
+    ["not_authenticated", 403],
+    ["permission denied for function create_api_token", 401],
+    ["JWT expired", 401],
+  ])("sessão encerrada (%s, %i) pede para entrar de novo", (message, status) => {
+    expect(createTokenErrorKey({ message }, status)).toBe("reloginError");
+  });
+
+  it("limite de tokens e outras falhas seguem com a mensagem própria", () => {
+    expect(createTokenErrorKey({ message: "token_limit_reached" }, 400)).toBe("limitError");
+    expect(createTokenErrorKey({ message: "Failed to fetch" }, 0)).toBe("createError");
+    expect(createTokenErrorKey(null, 200)).toBe("createError");
   });
 });

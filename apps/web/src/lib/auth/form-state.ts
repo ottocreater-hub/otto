@@ -13,6 +13,7 @@ export const FORM_CODES = [
   "invalid_credentials",
   "reset_email_failed",
   "reset_link_invalid",
+  "confirm_link_invalid",
   "same_password",
   "generic",
 ] as const;

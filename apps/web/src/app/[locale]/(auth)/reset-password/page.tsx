@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import type { Locale } from "@/i18n/locales";
 import { pageTitle, resolveLocale } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,11 +15,19 @@ export async function generateMetadata({
 }
 
 /** Só chega aqui quem abriu o link do e-mail (o /auth/callback criou a sessão de recuperação). */
-async function ResetPasswordGate() {
+async function ResetPasswordGate({ locale }: { locale: Locale }) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/forgot-password?error=link_expired");
-  return <ResetPasswordForm />;
+  const t = await getTranslations({ locale, namespace: "auth.reset" });
+  return (
+    <>
+      <p className="mb-5 text-sm font-medium break-all">
+        {t("account", { email: data.user.email ?? "" })}
+      </p>
+      <ResetPasswordForm />
+    </>
+  );
 }
 
 export default async function ResetPasswordPage({ params }: PageProps<"/[locale]/reset-password">) {
@@ -28,7 +37,7 @@ export default async function ResetPasswordPage({ params }: PageProps<"/[locale]
     <>
       <AuthHeading title={t("title")} description={t("description")} />
       <Suspense fallback={<div className="h-56" aria-hidden />}>
-        <ResetPasswordGate />
+        <ResetPasswordGate locale={locale} />
       </Suspense>
     </>
   );

@@ -1,23 +1,52 @@
 <!-- Confirmação de cadastro. O idioma vem de user_metadata.locale (gravado no cadastro); sem ele, inglês. -->
 {{ $locale := printf "%v" .Data.locale }}
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2933">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f3ff" style="background-color:#f5f3ff">
+  <tr>
+    <td align="center" style="padding:32px 16px">
+      <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:480px;background-color:#ffffff;border-radius:12px">
+        <tr>
+          <td align="left" style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1f2933">
+          <p style="margin:0 0 24px;font-size:26px;line-height:32px;font-weight:bold;color:#7c3aed">Otto</p>
 {{ if eq $locale "pt-BR" }}
-  <h2 style="margin:0 0 12px">Confirme seu e-mail</h2>
-  <p>Bem-vindo ao Otto. Confirme seu e-mail para concluir a criação da sua conta.</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;background:#1f2933;color:#ffffff;border-radius:8px;text-decoration:none">Confirmar e-mail</a></p>
-  <p style="font-size:13px;color:#52606d">Se o botão não funcionar, copie e cole este link no navegador:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#52606d">Se não foi você que criou esta conta, ignore este e-mail.</p>
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1f2933">Confirme seu e-mail</h1>
+          <p style="margin:0">Boas-vindas ao Otto. Confirme seu e-mail para concluir a criação da sua conta.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0">
+            <tr>
+              <td bgcolor="#7c3aed" style="background-color:#7c3aed;border-radius:8px;padding:12px 24px">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;color:#ffffff;font-weight:bold;text-decoration:none">Confirmar e-mail</a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Se o botão não funcionar, copie e cole este link no navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#6d28d9;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Se não foi você que criou esta conta, ignore este e-mail.</p>
 {{ else if eq $locale "es" }}
-  <h2 style="margin:0 0 12px">Confirma tu correo</h2>
-  <p>Te damos la bienvenida a Otto. Confirma tu correo para terminar de crear tu cuenta.</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;background:#1f2933;color:#ffffff;border-radius:8px;text-decoration:none">Confirmar correo</a></p>
-  <p style="font-size:13px;color:#52606d">Si el botón no funciona, copia y pega este enlace en tu navegador:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#52606d">Si no creaste esta cuenta, ignora este correo.</p>
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1f2933">Confirma tu correo</h1>
+          <p style="margin:0">Te damos la bienvenida a Otto. Confirma tu correo para terminar de crear tu cuenta.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0">
+            <tr>
+              <td bgcolor="#7c3aed" style="background-color:#7c3aed;border-radius:8px;padding:12px 24px">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;color:#ffffff;font-weight:bold;text-decoration:none">Confirmar correo</a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#6d28d9;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Si no creaste esta cuenta, ignora este correo.</p>
 {{ else }}
-  <h2 style="margin:0 0 12px">Confirm your email</h2>
-  <p>Welcome to Otto. Confirm your email to finish creating your account.</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;background:#1f2933;color:#ffffff;border-radius:8px;text-decoration:none">Confirm email</a></p>
-  <p style="font-size:13px;color:#52606d">If the button does not work, copy and paste this link into your browser:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#52606d">If you did not create this account, ignore this email.</p>
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1f2933">Confirm your email</h1>
+          <p style="margin:0">Welcome to Otto. Confirm your email to finish creating your account.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0">
+            <tr>
+              <td bgcolor="#7c3aed" style="background-color:#7c3aed;border-radius:8px;padding:12px 24px">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;color:#ffffff;font-weight:bold;text-decoration:none">Confirm email</a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">If the button does not work, copy and paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#6d28d9;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">If you did not create this account, ignore this email.</p>
 {{ end }}
-</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

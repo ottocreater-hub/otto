@@ -1,4 +1,4 @@
-import { MailCheck } from "lucide-react";
+import { MailDuotoneIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -16,14 +16,16 @@ export function CheckInbox({
   return (
     <div role="status" className="flex flex-col">
       <div className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-        <MailCheck aria-hidden="true" className="size-6" />
+        <MailDuotoneIcon aria-hidden="true" className="size-6" />
       </div>
-      <h1 className="mt-6 font-display text-[28px] leading-9 font-semibold tracking-[-0.03em]">
+      <h1 className="mt-6 text-[32px] leading-[38px] font-semibold tracking-[-0.022em] text-balance">
         {t("title")}
       </h1>
       <p className="mt-2 text-[15px] text-muted-foreground">{children}</p>
       <Button asChild variant="outline" size="xl" className="mt-8 w-full">
-        <Link href="/login">{t("backToLogin")}</Link>
+        <Link prefetch={false} href="/login">
+          {t("backToLogin")}
+        </Link>
       </Button>
       <Button type="button" variant="link" className="mt-3 self-center" onClick={onStartOver}>
         {t("startOver")}

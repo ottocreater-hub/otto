@@ -20,7 +20,7 @@ export default async function SignUpPage({ params }: PageProps<"/[locale]/signup
         <AuthFooter>
           {t.rich("footer", {
             link: (chunks) => (
-              <Link href="/login" className={authLinkClass}>
+              <Link prefetch={false} href="/login" className={authLinkClass}>
                 {chunks}
               </Link>
             ),

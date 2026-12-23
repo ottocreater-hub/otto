@@ -1,7 +1,11 @@
-# @dino/mcp: conector MCP local do Dino
+# Conector MCP local do Otto (`@dino/mcp`)
+
+> **Você provavelmente não precisa instalar nada.** O Otto aceita o Claude direto pelo endereço `<site>/api/mcp`, com o
+> token pessoal: a página **Conectar** mostra o passo a passo. Este conector local é a opção avançada, para **anexar imagens
+> do computador** aos cartões.
 
 Servidor MCP por **stdio** para o Claude (Claude Desktop e Claude Code). O criador pede "monta minha semana de vídeos" e
-os cartões aparecem no quadro e no calendário do Dino em poucos segundos.
+os cartões aparecem no quadro e no calendário do Otto em poucos segundos.
 
 ```
 Claude  <--stdio-->  dino-mcp (este pacote)  --HTTP + Authorization: Bearer-->  studio /api/mcp/*  -->  Supabase (RLS/hash)
@@ -23,7 +27,7 @@ isola os dados por usuário é a plataforma. Token revogado falha na chamada seg
 
 Campos do cartão: `title` (até 200), `platform` (`tiktok`, `youtube`, `instagram`, `x`, `linkedin`), `status` (`idea`, `script`,
 `recording`, `editing`, `published`), `scheduled_date` (`YYYY-MM-DD`, dia de calendário sem horário), `hook` (500),
-`script` (20000), `caption` (5000), `notes` (10000). `title` e `platform` são obrigatórios ao criar. Constantes e limites
+`script` (20000), `caption` (5000), `notes` (10000), `record_date` (`YYYY-MM-DD`, dia de gravar; `scheduled_date` é o dia de publicar). `title` e `platform` são obrigatórios ao criar. Constantes e limites
 vêm de `@dino/shared/creators`. Nenhuma ferramenta apaga cartões nem publica nas redes.
 
 ### Imagens: `add_card_image`
@@ -46,20 +50,21 @@ binário, `Content-Type` do tipo detectado, `X-Dino-File-Name` com o nome do arq
 
 ## Instalar
 
-1. Na raiz do repositório: `pnpm install && pnpm mcp:build`. Sai `apps/mcp/dist/dino-mcp.mjs`.
-2. Suba a plataforma (`http://localhost:3000`), entre na página **Conectar** e gere um token pessoal. Ele aparece uma única vez.
+1. Baixe o repositório e, na raiz dele: `pnpm install && pnpm mcp:build`. Sai `apps/mcp/dist/dino-mcp.mjs`.
+2. Entre na página **Conectar** do Otto e gere um token pessoal. Ele aparece uma única vez.
 3. Descubra o caminho **absoluto** do node: `command -v node` (por exemplo `/Users/voce/Library/pnpm/bin/node`). O Claude
    Desktop aberto pelo Finder não enxerga o PATH do terminal (nvm, pnpm), então "node" sozinho costuma falhar.
-4. Conecte ao Claude. Abaixo, `NODE` é esse caminho, `REPO` é o caminho absoluto do repositório e `TOKEN` o token.
+4. Conecte ao Claude. Abaixo, `NODE` é esse caminho, `REPO` é o caminho absoluto do repositório e `TOKEN` o token. `SITE` é o endereço do Otto (`https://useotto.vercel.app`, ou
+   `http://localhost:3000` se você roda a plataforma no seu computador).
 
 ### Claude Code
 
 Sintaxe conferida com `claude mcp add --help` (versão 2.1.322): `-e` define variáveis e o `--` separa o comando.
 
 ```bash
-claude mcp add dino \
+claude mcp add otto-local \
   -e DINO_TOKEN=TOKEN \
-  -e DINO_API_URL=http://localhost:3000 \
+  -e DINO_API_URL=SITE \
   -- NODE REPO/apps/mcp/dist/dino-mcp.mjs
 ```
 
@@ -74,12 +79,12 @@ Abra Settings > Developer > Edit Config (arquivo `claude_desktop_config.json`; n
 ```json
 {
   "mcpServers": {
-    "dino": {
+    "otto-local": {
       "command": "NODE",
       "args": ["REPO/apps/mcp/dist/dino-mcp.mjs"],
       "env": {
         "DINO_TOKEN": "TOKEN",
-        "DINO_API_URL": "http://localhost:3000"
+        "DINO_API_URL": "SITE"
       }
     }
   }
@@ -104,6 +109,16 @@ Teste: "Claude, monta minha semana de vídeos de TikTok e YouTube sobre receitas
 | `DINO_TIMEOUT_MS` | não         | `30000`                 | Tempo máximo por chamada (1000 a 60000)                                     |
 
 No `next dev`, a primeira chamada a cada rota compila a frio e pode levar mais de 20 s. Com `pnpm build` + `pnpm start` isso não ocorre; mesmo assim, antes de uma demo, faça uma chamada de cada rota para aquecê-las.
+
+## Conexão remota (`/api/mcp`)
+
+O studio expõe as mesmas ferramentas por MCP Streamable HTTP, sem estado e sem instalar nada, com as mesmas validações
+deste pacote (`src/remote.ts`). Só `add_card_image` fica de fora: o servidor não lê arquivos do computador de ninguém e não
+busca imagens por URL.
+
+```bash
+claude mcp add --transport http otto SITE/api/mcp --header "Authorization: Bearer TOKEN"
+```
 
 ## Segurança
 

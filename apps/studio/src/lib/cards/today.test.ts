@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildToday, isRecordLate, isRecordPending, overdueCount } from "./today";
+import { buildToday, isRecordLate, isRecordPending, nextDate, overdueCount } from "./today";
 import type { CardStatus, ContentCard } from "./model";
 
 const TODAY = "2026-12-18";
@@ -161,5 +161,38 @@ describe("isRecordPending / isRecordLate / overdueCount", () => {
   it("conta as tarefas atrasadas", () => {
     const list = [card({ record_date: "2026-12-10", scheduled_date: "2026-12-11" }), card({})];
     expect(overdueCount(list, TODAY)).toBe(2);
+  });
+});
+
+describe("nextDate: a data que o cartão do quadro mostra", () => {
+  it("antes de gravar mostra a gravação; depois, a publicação", () => {
+    const dates = { record_date: "2026-12-20", scheduled_date: "2026-12-22" };
+    expect(nextDate(card(dates), TODAY)).toEqual({
+      kind: "record",
+      date: "2026-12-20",
+      late: false,
+    });
+    expect(nextDate(card({ ...dates, status: "editing" }), TODAY)).toEqual({
+      kind: "publish",
+      date: "2026-12-22",
+      late: false,
+    });
+  });
+
+  it("marca o atraso, menos no publicado", () => {
+    expect(nextDate(card({ record_date: "2026-12-17" }), TODAY)?.late).toBe(true);
+    expect(nextDate(card({ scheduled_date: "2026-12-17" }), TODAY)?.late).toBe(true);
+    expect(nextDate(card({ scheduled_date: "2026-12-17", status: "published" }), TODAY)?.late).toBe(
+      false,
+    );
+  });
+
+  it("publicação vencida ganha de uma gravação marcada para depois", () => {
+    const c = card({ record_date: "2026-12-25", scheduled_date: "2026-12-10" });
+    expect(nextDate(c, TODAY)).toEqual({ kind: "publish", date: "2026-12-10", late: true });
+  });
+
+  it("sem data não mostra nada", () => {
+    expect(nextDate(card({}), TODAY)).toBeNull();
   });
 });

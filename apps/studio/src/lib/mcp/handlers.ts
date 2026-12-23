@@ -17,16 +17,25 @@ export type RpcResult = { data: unknown; error: RpcError | null };
 /** O que as rotas precisam do banco: uma chamada de RPC. Nos testes vira um fake. */
 export interface McpDeps {
   rpc(fn: string, args: Record<string, unknown>): PromiseLike<RpcResult>;
-  /** Data local do servidor (YYYY-MM-DD). Injetável nos testes. */
+  /** Hoje no fuso `TODAY_TIME_ZONE` (YYYY-MM-DD). Injetável nos testes. */
   today?: () => string;
 }
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Data de hoje no fuso do servidor (o Mac do usuário). Sem `toISOString`, que daria a data em UTC. */
+/** Fuso do `today` enviado ao Claude. Fixo por ora: o servidor de produção roda em UTC. */
+export const TODAY_TIME_ZONE = "America/Sao_Paulo";
+
+const todayFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TODAY_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Data de hoje (YYYY-MM-DD) em `TODAY_TIME_ZONE`, qualquer que seja o fuso do servidor. */
 export function localToday(now: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return todayFormat.format(now);
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

@@ -161,16 +161,13 @@
   },
   "auth": {
     "brand": {
-      "tagline": "Sua IA planeja. O Otto organiza.",
-      "point1": "Quadro e calendário",
-      "point2": "Funciona com o Claude",
-      "point3": "TikTok, YouTube, Instagram, X e LinkedIn"
+      "tagline": "Sua IA planeja. O Otto organiza."
     },
     "fields": {
       "email": "E-mail",
       "emailPlaceholder": "voce@example.com",
       "password": "Senha",
-      "passwordHint": "Pelo menos {min} caracteres.",
+      "passwordHint": "Pelo menos {min} caracteres, com letra e número.",
       "showPassword": "Mostrar senha",
       "hidePassword": "Ocultar senha"
     },
@@ -202,7 +199,9 @@
       "newPassword": "Nova senha",
       "confirmPassword": "Confirme a nova senha",
       "button": "Salvar nova senha",
-      "pending": "Salvando…"
+      "pending": "Salvando…",
+      "account": "Conta: {email}",
+      "reconnect": "Se você conectou o Claude, vai precisar conectar de novo: trocar a senha desliga os tokens antigos."
     },
     "checkInbox": {
       "title": "Confira sua caixa de entrada",
@@ -220,6 +219,19 @@
     "logout": {
       "button": "Sair",
       "pending": "Saindo…"
+    },
+    "confirmLink": {
+      "recoveryTitle": "Redefinir sua senha",
+      "recoveryDescription": "Clique em Continuar para escolher uma senha nova.",
+      "emailTitle": "Confirmar seu e-mail",
+      "emailDescription": "Clique em Continuar para confirmar sua conta e entrar.",
+      "brokenTitle": "Este link não funciona",
+      "brokenDescription": "Ele está incompleto. Abra de novo pelo e-mail ou peça um novo.",
+      "signedIn": "Você está em {email}. Ao continuar, você sai dessa conta e entra na conta do link.",
+      "button": "Continuar",
+      "pending": "Abrindo…",
+      "stay": "Ficar na minha conta",
+      "requestNew": "Pedir um novo link"
     }
   },
   "forms": {
@@ -232,7 +244,9 @@
       "password_too_long": "Use no máximo {max} caracteres.",
       "wrong_password": "Senha incorreta.",
       "passwords_mismatch": "As senhas não coincidem.",
-      "invalid": "Confira este campo e tente de novo."
+      "invalid": "Confira este campo e tente de novo.",
+      "password_needs_letter_and_number": "Inclua pelo menos uma letra (a-z) e um número.",
+      "password_too_common": "Essa senha é muito comum. Escolha outra."
     },
     "message": {
       "beta_closed": "O Otto está em beta fechado e, por enquanto, só aceita cadastros com convite.",
@@ -244,7 +258,8 @@
       "reset_email_failed": "Não conseguimos enviar o e-mail. Tente de novo daqui a pouco.",
       "reset_link_invalid": "Este link de redefinição é inválido ou expirou. Peça um novo.",
       "same_password": "Escolha uma senha que você ainda não usou.",
-      "generic": "Algo deu errado. Tente de novo."
+      "generic": "Algo deu errado. Tente de novo.",
+      "confirm_link_invalid": "Este link de confirmação é inválido ou expirou. Tente entrar com sua senha."
     }
   },
   "waitlist": {
@@ -283,7 +298,8 @@
     "calendar": "Calendário",
     "connect": "Conectar o Claude",
     "today": "Hoje",
-    "card": "Cartão"
+    "card": "Cartão",
+    "confirmLink": "Abrir link"
   },
   "common": {
     "close": "Fechar",
@@ -354,12 +370,13 @@
       "mobile": "Celular"
     },
     "mascot": {
-      "hero": "Otto, um polvo bebê, olhando por uma lupa",
-      "empty": "Otto sentado ao lado de uma caixa vazia",
-      "scanning": "Otto farejando com uma lupa",
-      "found-bug": "Otto apontando para um bug com uma lupa",
-      "couldnt-test": "Otto segurando um cabo desconectado",
-      "no-issues": "Otto fazendo joinha"
+      "hero": "Otto de capa e medalha, acenando",
+      "empty": "Otto triste ao lado de uma caixa vazia",
+      "scanning": "Otto olhando por uma lupa",
+      "found-bug": "Otto com uma lupa, ao lado de uma joaninha",
+      "couldnt-test": "Otto pensativo, com um ponto de interrogação",
+      "no-issues": "Otto sorrindo com um sinal de concluído",
+      "issues": "Otto preocupado, segurando uma lista"
     }
   },
   "errors": {
@@ -465,7 +482,8 @@
       "howItWorks": "Como funciona",
       "faq": "Dúvidas",
       "logIn": "Entrar",
-      "copyright": "© 2026 Otto."
+      "copyright": "© 2026 Otto.",
+      "iconCredit": "Ícones: <link>Solar</link>, de 480 Design (<license>CC BY 4.0</license>)."
     }
   },
   "faq": {
@@ -650,11 +668,9 @@
       "connect": "Conectar ao Claude",
       "connectShort": "Claude",
       "agenda": "Agenda",
-      "space": "Espaço",
-      "contents": "Conteúdos",
-      "menu": "Abrir menu",
       "sidebarLabel": "Barra lateral",
-      "today": "Hoje"
+      "today": "Hoje",
+      "search": "Buscar"
     },
     "stage": {
       "idea": "Ideia",
@@ -681,7 +697,7 @@
       "titlePlaceholder": "Título do conteúdo",
       "titleRequired": "Informe um título.",
       "network": "Rede",
-      "status": "Status",
+      "status": "Etapa",
       "date": "Publicar em",
       "clearDate": "Limpar",
       "hook": "Gancho",
@@ -771,15 +787,12 @@
       "all": "Todas"
     },
     "live": {
-      "on": "Ao vivo",
       "off": "Atualize para ver mudanças",
       "refresh": "Atualizar",
       "toastClaude": "{count, plural, one {O Claude criou # cartão} other {O Claude criou # cartões}}",
       "toastNew": "{count, plural, one {# cartão novo} other {# cartões novos}}"
     },
     "cal": {
-      "title": "Calendário",
-      "description": "Seus posts, dia a dia.",
       "today": "Hoje",
       "prev": "Anterior",
       "next": "Próximo",
@@ -795,8 +808,7 @@
       "emptyWeek": "Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Otto”.",
       "dayCount": "{count, plural, one {# cartão} other {# cartões}}",
       "recordChip": "Gravar: {title}",
-      "publishChip": "Publicar: {title}",
-      "legend": "Legenda"
+      "publishChip": "Publicar: {title}"
     },
     "connect": {
       "title": "Conectar ao Claude",
@@ -821,6 +833,7 @@
       "cancel": "Cancelar",
       "createError": "Não foi possível gerar o token. Tente de novo.",
       "limitError": "Você já tem 10 tokens ativos. Revogue um para gerar outro.",
+      "reloginError": "Entre de novo para continuar.",
       "tableLabel": "Seus tokens",
       "colName": "Nome",
       "colPrefix": "Começa com",
@@ -836,18 +849,16 @@
       "none": "Você ainda não tem tokens.",
       "loadError": "Não foi possível carregar seus tokens.",
       "safety": "O token dá acesso só aos seus cartões. Guardamos apenas uma versão cifrada dele. Se perder, revogue e gere outro.",
-      "step2": "Instale no Claude",
-      "step2Text": "Escolha o app que você usa. O comando abaixo já traz os caminhos certos deste computador.",
+      "step2": "Conecte no Claude",
+      "step2Text": "Escolha o app que você usa. O Claude fala direto com o Otto pela internet.",
       "tabCode": "Claude Code",
       "tabDesktop": "Claude Desktop",
-      "codeLead": "Rode este comando no seu terminal:",
-      "desktopLead": "Abra este arquivo (crie se não existir) e inclua o bloco abaixo. Depois feche e abra o Claude Desktop de novo.",
-      "desktopFile": "Arquivo de configuração",
+      "codeLead": "Cole esta linha no terminal e aperte Enter:",
       "placeholder": "SEU_TOKEN",
       "copyWithToken": "Copiar com meu token",
       "copyTemplate": "Copiar",
       "noTokenHint": "Gere um token no passo 1 para preencher o comando com ele.",
-      "localWarning": "O token fica gravado no arquivo de configuração do Claude neste computador. Não compartilhe esse arquivo.",
+      "localWarning": "Quem tem o token mexe nos seus cartões. Não mostre esta configuração a ninguém; se vazar, revogue o token.",
       "step3": "Teste",
       "tryLead": "Abra o Claude e peça:",
       "prompt1": "Monta minha semana de vídeos no Otto.",
@@ -856,21 +867,28 @@
       "copiedToast": "Copiado. Cole no Claude.",
       "openBoard": "Abrir o quadro",
       "waitingFirstUse": "Aguardando o primeiro uso",
-      "lastUsedAgo": "Último uso {when}"
+      "lastUsedAgo": "Último uso {when}",
+      "connectorLead": "Sem instalar nada, pelo próprio Claude (os nomes dos botões aparecem em inglês):",
+      "connectorStep1": "Abra claude.ai/customize/connectors e clique em “+ Add” e depois em “Add custom connector”.",
+      "connectorStep2": "Cole o endereço abaixo e clique em “Continue”.",
+      "connectorStep3": "Em “Sign-in method”, escolha “API key”. Em “Send as”, escolha “Authorization: Bearer”.",
+      "connectorStep4": "Cole seu token, clique em “Add” e depois em “Connect”.",
+      "connectorNote": "O conector fica na sua conta do Claude. No plano gratuito do Claude cabe um conector personalizado.",
+      "copyUrl": "Copiar endereço",
+      "copyToken": "Copiar token",
+      "fileTitle": "Pelo arquivo de configuração (precisa do Node.js 20.18 ou mais novo)",
+      "fileLead": "O Node.js é um programa gratuito (nodejs.org). Abra o arquivo abaixo (crie se não existir), inclua o bloco, feche o Claude Desktop por completo e abra de novo.",
+      "advancedTitle": "Para enviar imagens do computador (avançado)",
+      "advancedText": "A conexão acima não lê arquivos do seu computador. Você pode anexar a imagem na página do cartão ou instalar o conector local, que deixa o Claude anexar por você.",
+      "advancedLink": "Ver o guia do conector local"
     },
     "landing": {
       "chip": "Para criadores de conteúdo",
       "title1": "Sua IA planeja.",
       "title2": "O <dino>Otto</dino> organiza.",
-      "subtitle": "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário, prontos para gravar.",
+      "subtitle": "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário.",
       "start": "Começar",
-      "logIn": "Entrar",
       "networks": "Para TikTok, YouTube, Instagram, X e LinkedIn.",
-      "demoLabel": "Exemplo",
-      "demoUser": "Claude, monta minha semana de vídeos no Otto.",
-      "demoClaude": "Pronto. Criei 7 cartões no seu quadro, de segunda a domingo.",
-      "demoYou": "Você",
-      "demoAi": "Claude",
       "demo1": "3 erros que todo iniciante comete",
       "demo2": "Minha rotina de manhã em 60 s",
       "demo3": "Testei o app mais falado da semana",
@@ -878,41 +896,60 @@
       "demo5": "Thread: o que aprendi em 100 vídeos",
       "demo6": "Responder comentários da semana",
       "demo7": "Collab com outro criador",
-      "howEyebrow": "Como funciona",
       "howTitle": "Três passos. Nenhuma planilha.",
       "how1Title": "Conecte o Claude",
-      "how1Text": "Gere um token no Otto e cole um comando no Claude. Leva dois minutos.",
+      "how1Text": "Gere um token (uma senha só para isso) no Otto e cole no Claude. A página Conectar mostra cada passo.",
       "how2Title": "Peça como você já pede",
-      "how2Text": "“Monta minha semana”, “move o vídeo de quarta para sexta”. O Claude escreve direto no seu quadro.",
+      "how2Text": "“Monta minha semana”, “passa o vídeo de quarta para sexta”. O Claude escreve direto no seu quadro.",
       "how3Title": "Grave e publique",
       "how3Text": "Arraste cada cartão de ideia até publicado e veja tudo no calendário.",
-      "placeEyebrow": "Um lugar para tudo",
       "placeTitle": "Do gancho à legenda.",
       "place1Title": "Quadro",
       "place1Text": "Ideia, roteiro, gravação, edição e publicado. Arraste e pronto.",
       "place2Title": "Calendário",
       "place2Text": "Sua semana e seu mês de posts, por rede.",
       "place3Title": "Cartão completo",
-      "place3Text": "Gancho, roteiro, legenda e notas no mesmo lugar.",
-      "faqEyebrow": "Dúvidas",
+      "place3Text": "Gancho, roteiro, legenda, notas e até 10 imagens no mesmo lugar.",
       "faqTitle": "Perguntas respondidas.",
       "faq1q": "Que IA funciona com o Otto?",
-      "faq1a": "Por enquanto, o Claude (no Claude Desktop e no Claude Code), no seu computador.",
+      "faq1a": "Por enquanto, o Claude, no aplicativo e no Claude Code. A conexão é pela internet.",
       "faq2q": "O Otto publica nas minhas redes?",
       "faq2a": "Não. O Otto organiza o que você vai criar. A publicação continua com você.",
       "faq3q": "O Claude vê os cartões de outras pessoas?",
       "faq3a": "Não. O token dá acesso só aos seus cartões, e você pode revogá-lo quando quiser.",
       "faq4q": "Preciso saber programar?",
-      "faq4a": "Não. Você só precisa copiar e colar um comando. A página Conectar ao Claude mostra o passo a passo.",
+      "faq4a": "Não. Você gera um token e cola no Claude. A página Conectar ao Claude mostra o passo a passo.",
       "ctaTitle": "Sua próxima semana de vídeos, planejada em um pedido.",
       "footerTagline": "Rotina de criação, organizada pela sua IA.",
       "navHow": "Como funciona",
-      "navFaq": "Dúvidas"
+      "navFaq": "Dúvidas",
+      "seeHow": "Ver como funciona",
+      "previewLabel": "Prévia interativa do Otto",
+      "previewNote": "Exemplo. Nada é salvo.",
+      "previewReset": "Recomeçar",
+      "askLabel": "Peça ao Claude:",
+      "ask1": "Monta minha semana",
+      "ask2": "Passa o vídeo de quarta para sexta",
+      "ask3": "O que falta gravar?",
+      "reply1": "Pronto. Criei 7 cartões, de segunda a domingo.",
+      "reply2": "Feito. O vídeo de quarta agora está na sexta.",
+      "reply3": "{count, plural, =0 {Nada. Está tudo gravado.} one {Falta # vídeo. Destaquei no quadro.} other {Faltam # vídeos. Destaquei no quadro.}}",
+      "funTitle1": "Oito braços.",
+      "funTitle2": "Uma agenda só.",
+      "funText": "Você cuida das ideias. O Otto mostra em que etapa está cada uma. Toque em uma etapa.",
+      "funIdea": "Toda ideia começa com um ponto de interrogação.",
+      "funScript": "O roteiro em ordem, do gancho à última linha.",
+      "funRecording": "Hora de achar o melhor ângulo.",
+      "funEditing": "De olho naquele corte que escapou.",
+      "funPublished": "No ar. Pode vestir a capa.",
+      "place4Title": "Hoje",
+      "place4Text": "O que gravar, o que publicar e o que atrasou. Remarque ali mesmo.",
+      "place5Title": "Conectado ao Claude",
+      "place5Text": "Você gera o token e revoga quando quiser. Ele só alcança os seus cartões.",
+      "faq5q": "Posso guardar imagens nos cartões?",
+      "faq5a": "Sim, até 10 por cartão, com até 10 MB cada, em JPG, PNG, WebP ou GIF."
     },
     "contents": {
-      "title": "Conteúdos",
-      "description": "Tudo o que você vai criar, do gancho ao publicado.",
-      "views": "Visões",
       "filterNetwork": "Rede",
       "new": "Novo",
       "clear": "Limpar"
@@ -974,29 +1011,121 @@
     },
     "today": {
       "title": "Hoje",
-      "summary": "{record, plural, =0 {Nada para gravar} one {# para gravar} other {# para gravar}} · {publish, plural, =0 {nada para publicar} one {# para publicar} other {# para publicar}}",
-      "recordToday": "Gravar hoje",
-      "publishToday": "Publicar hoje",
       "overdue": "Atrasados",
       "upcoming": "Próximos dias",
       "tagRecord": "Gravar",
       "tagPublish": "Publicar",
-      "lateRecord": "Gravação atrasada {days, plural, one {# dia} other {# dias}}",
-      "latePublish": "Publicação atrasada {days, plural, one {# dia} other {# dias}}",
-      "markRecorded": "Gravado",
-      "markPublished": "Publicado",
       "markedRecorded": "{title} foi para Edição.",
       "markedPublished": "{title} foi para Publicado.",
       "undo": "Desfazer",
       "markError": "Não foi possível atualizar o cartão. Tente de novo.",
       "tomorrow": "Amanhã",
-      "emptyRecord": "Nada para gravar hoje.",
-      "emptyPublish": "Nada para publicar hoje.",
       "emptyUpcoming": "Nada marcado para os próximos 7 dias.",
       "allClearTitle": "Dia livre",
       "allClearText": "Nada para gravar nem publicar. Que tal pedir ao Claude para planejar a semana?",
       "overdueCount": "{count, plural, one {# atrasado} other {# atrasados}}",
-      "loadError": "Não foi possível carregar o seu dia."
+      "loadError": "Não foi possível carregar o seu dia.",
+      "forToday": "Para hoje",
+      "emptyToday": "Nada marcado para hoje.",
+      "daysLate": "{days, plural, one {# dia de atraso} other {# dias de atraso}}",
+      "markRecordedLabel": "Marcar “{title}” como gravado",
+      "markPublishedLabel": "Marcar “{title}” como publicado",
+      "showMore": "Ver mais {count}",
+      "showLess": "Ver menos",
+      "reschedule": "Remarcar",
+      "rescheduleLabel": "Remarcar “{title}”",
+      "toToday": "Hoje",
+      "pickDate": "Escolher data",
+      "rescheduled": "“{title}” foi para {date}.",
+      "bringAll": "Trazer todos para hoje",
+      "broughtAll": "{count, plural, one {# atrasado veio para hoje.} other {# atrasados vieram para hoje.}}",
+      "bringAllError": "{count, plural, one {# atrasado não pôde ser remarcado.} other {# atrasados não puderam ser remarcados.}} Tente de novo."
+    },
+    "onboarding": {
+      "welcome": {
+        "pageTitle": "Boas-vindas",
+        "step": "Passo {step} de {total}",
+        "platformsTitle": "Onde você posta?",
+        "platformsText": "Escolha quantas quiser. A primeira vira a rede padrão dos cartões novos.",
+        "next": "Continuar",
+        "back": "Voltar",
+        "skip": "Pular",
+        "startTitle": "Como você quer começar?",
+        "startText": "Dá para mudar tudo depois.",
+        "examplesTitle": "Com 3 cartões de exemplo",
+        "examplesText": "Um quadro já preenchido para você explorar e apagar quando quiser.",
+        "connectTitle": "Conectar o Claude",
+        "connectText": "Peça ao seu Claude para montar os cartões por você.",
+        "blankTitle": "Começar do zero",
+        "blankText": "Criar o seu primeiro cartão agora.",
+        "saving": "Preparando tudo…",
+        "error": "Não foi possível concluir agora. Tente de novo ou pule."
+      },
+      "example": {
+        "title1": "Exemplo: 3 erros de quem está começando",
+        "hook1": "Eu cometi o terceiro por um ano inteiro.",
+        "title2": "Exemplo: bastidores de um dia de gravação",
+        "hook2": "Ninguém mostra esta parte.",
+        "title3": "Exemplo: responder a pergunta que mais me fazem",
+        "hook3": "Você perguntou, eu respondo sem enrolar.",
+        "note": "Este é um cartão de exemplo do Otto. Edite ou apague quando quiser."
+      },
+      "checklist": {
+        "title": "Primeiros passos",
+        "progress": "{done} de {total} concluídos",
+        "dismiss": "Dispensar",
+        "card": "Criar um cartão",
+        "date": "Dar uma data a um cartão",
+        "claude": "Conectar o Claude",
+        "cardAction": "Criar",
+        "dateAction": "Escolher data",
+        "claudeAction": "Conectar",
+        "done": "concluído",
+        "todo": "a fazer"
+      }
+    },
+    "search": {
+      "title": "Buscar no Otto",
+      "placeholder": "Buscar um cartão ou uma ação",
+      "cards": "Cartões",
+      "goTo": "Ir para",
+      "actions": "Ações",
+      "create": "Criar cartão “{title}”",
+      "themeLight": "Usar o tema claro",
+      "themeDark": "Usar o tema escuro",
+      "empty": "Nada encontrado para “{query}”."
+    },
+    "download": {
+      "github": "Otto no GitHub",
+      "githubStars": "Otto no GitHub, {count, plural, one {# estrela} other {# estrelas}}",
+      "mac": "Baixar para Mac",
+      "windows": "Baixar para Windows",
+      "browser": "Usar no navegador",
+      "app": "Baixar o aplicativo",
+      "options": "Outras opções de download",
+      "macArm": "Mac (Apple silicon)",
+      "macIntel": "Mac (Intel)",
+      "winOption": "Windows",
+      "macHint": "Para Mac com chip Apple. Com Intel, escolha na setinha.",
+      "windowsHint": "Para Windows de 64 bits.",
+      "how": "Como instalar",
+      "title": "Leve o Otto para o seu computador",
+      "lead": "O mesmo Otto, numa janela só dele. Precisa de internet.",
+      "other": "O aplicativo é para Mac e Windows. No celular e no Linux, use o Otto no navegador.",
+      "macTitle": "Mac",
+      "windowsTitle": "Windows",
+      "macWhich": "Não sabe qual é o seu? No menu Apple, abra Sobre Este Mac: “Chip Apple” é Apple silicon; “Processador Intel” é Intel.",
+      "macStep1": "Abra o arquivo baixado (.dmg).",
+      "macStep2": "Arraste o Otto para a pasta Aplicativos.",
+      "macStep3": "Abra o Otto.",
+      "macWarningTitle": "O Mac vai avisar antes de abrir",
+      "macWarning": "O aplicativo ainda não tem a assinatura da Apple, por isso o Mac diz que não conseguiu conferir o Otto. Se você baixou daqui, clique em OK (não em Mover para o Lixo). Depois abra Ajustes do Sistema, entre em Privacidade e Segurança e clique em Abrir Mesmo Assim.",
+      "appleLink": "Ver as instruções da Apple",
+      "winStep1": "Abra o arquivo baixado (.exe).",
+      "winStep2": "Siga o instalador.",
+      "winStep3": "Abra o Otto pelo menu Iniciar.",
+      "winWarningTitle": "O Windows pode avisar antes de instalar",
+      "winWarning": "O instalador ainda não tem assinatura digital, por isso o Windows pode mostrar “O Windows protegeu o computador”. Se você baixou daqui, clique em Mais informações e depois em Executar assim mesmo."
     }
   }
 }

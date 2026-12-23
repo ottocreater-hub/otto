@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Copy, Ellipsis, Trash2 } from "lucide-react";
+import { ArrowLeftIcon, CopyIcon, MoreIcon, TrashIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -29,7 +29,7 @@ function isPlace(value: string | null): value is Place {
   return PLACES.some((p) => p === value);
 }
 
-/** Vidro só depois de rolar 8 px; no topo a barra é transparente. */
+/** O fio sob a barra só aparece depois de rolar 8 px. */
 function useScrolled(): boolean {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -58,7 +58,7 @@ function TopBar({
     <>
       <Button asChild variant="ghost" size="sm" className="-ml-2">
         <Link href={backHref}>
-          <ArrowLeft aria-hidden="true" data-icon="inline-start" />
+          <ArrowLeftIcon aria-hidden="true" data-icon="inline-start" />
           {place ? t("cardPage.backTo", { place: t(`nav.${place}`) }) : t("cardPage.back")}
         </Link>
       </Button>
@@ -66,7 +66,7 @@ function TopBar({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label={t("cardPage.actions")}>
-            <Ellipsis aria-hidden="true" />
+            <MoreIcon aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
@@ -77,12 +77,12 @@ function TopBar({
                 .then(() => toast(t("cardPage.linkCopied")));
             }}
           >
-            <Copy aria-hidden="true" />
+            <CopyIcon aria-hidden="true" />
             {t("cardPage.copyLink")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            <Trash2 aria-hidden="true" />
+            <TrashIcon aria-hidden="true" />
             {t("card.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -99,7 +99,7 @@ export function CardPageView({ id }: { id: string }) {
   const app = useTranslations("app.notFound");
   const router = useRouter();
   const search = useSearchParams();
-  const { cards, state, refresh } = useCards();
+  const { cards, state, refresh, deletedHere } = useCards();
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -110,7 +110,7 @@ export function CardPageView({ id }: { id: string }) {
 
   if (state === "error" && !card) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-6 py-10 lg:px-10">
+      <main className="mx-auto w-full max-w-[720px] px-5 py-10 md:px-7">
         <Alert variant="destructive" className="max-w-xl">
           <AlertDescription className="flex flex-wrap items-center gap-3">
             {t("cardPage.loadError")}
@@ -126,13 +126,16 @@ export function CardPageView({ id }: { id: string }) {
   if (state === "loading") {
     return (
       <main className="flex-1" aria-busy="true">
-        <div className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10 lg:px-10 lg:py-14">
+        <div className="mx-auto w-full max-w-[720px] space-y-6 px-5 py-10 md:px-7">
           <Skeleton className="h-12 w-2/3" />
           <Skeleton className="h-64 w-full" />
         </div>
       </main>
     );
   }
+
+  // Apagado aqui mesmo: fica em branco até sair, em vez de piscar "não existe mais".
+  if (!card && deletedHere.has(id)) return <main className="flex-1" aria-busy="true" />;
 
   if (!card) {
     return (
@@ -158,7 +161,7 @@ export function CardPageView({ id }: { id: string }) {
         saveState={saveState}
         onDelete={() => setConfirmDelete(true)}
       />
-      <div className="mx-auto w-full max-w-6xl px-6 py-6 lg:px-10 lg:py-10">
+      <div className="mx-auto w-full max-w-[720px] px-5 py-6 md:px-7 md:py-10">
         <CardEditor
           key={card.id}
           card={card}

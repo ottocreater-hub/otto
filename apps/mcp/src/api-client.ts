@@ -8,9 +8,9 @@ import {
   type CardImage,
   type CardPatch,
   type NewCard,
-} from "./cards.js";
-import type { Config } from "./config.js";
-import type { ImageFile } from "./image-file.js";
+} from "./cards";
+import type { Config } from "./config";
+import type { ImageFile } from "./image-file";
 
 /**
  * Cliente da API do conector no studio (`/api/mcp/*`). O token vai só no cabeçalho `Authorization: Bearer` e nunca

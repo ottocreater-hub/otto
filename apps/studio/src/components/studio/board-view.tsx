@@ -16,14 +16,14 @@ import {
   type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, Plus } from "lucide-react";
+import { CopyIcon, PlusIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BoardCardBody } from "@/components/studio/board-card";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
-import { StageBadge } from "@/components/studio/chips";
+import { ScreenHeader } from "@/components/studio/screen-header";
 import { usePlatformFilter } from "@/components/studio/toolbar";
 import { EmptyState } from "@/components/empty-state";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -83,7 +83,7 @@ function DraggableCard({
       }}
       style={{ transform: CSS.Translate.toString(transform) }}
       className={cn(
-        "cursor-grab touch-manipulation rounded-md bg-card p-3 text-left ring-1 ring-border/70 transition-colors duration-100 outline-none select-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing",
+        "cursor-grab touch-manipulation rounded-lg bg-card p-3 text-left transition-colors duration-150 outline-none select-none hover:bg-card/60 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid active:cursor-grabbing",
         isDragging && "opacity-40",
         fresh &&
           "animate-in ring-2 ring-primary/60 duration-300 fade-in zoom-in-95 motion-reduce:animate-none",
@@ -99,7 +99,7 @@ function Column({
   cards,
   today,
   freshIds,
-  filtered,
+  dragging,
   highlighted,
   onOpen,
   onAdd,
@@ -109,7 +109,7 @@ function Column({
   cards: ContentCard[];
   today: string;
   freshIds: ReadonlySet<string>;
-  filtered: boolean;
+  dragging: boolean;
   highlighted: boolean;
   onOpen: (id: string) => void;
   onAdd: (status: CardStatus) => void;
@@ -122,39 +122,33 @@ function Column({
     <section
       id={`col-${status}`}
       aria-label={t("board.columnLabel", { status: label, count: cards.length })}
-      className="flex w-[85vw] shrink-0 snap-center flex-col md:w-72 md:snap-align-none xl:w-auto xl:min-w-0 xl:flex-1 xl:basis-0"
+      className={cn(
+        "group flex w-[85vw] shrink-0 snap-center flex-col rounded-xl bg-muted p-2 transition-colors duration-150 md:min-h-[35rem] md:w-72 md:snap-align-none xl:w-auto xl:min-w-0 xl:flex-1 xl:basis-0",
+        (isOver || highlighted) && "bg-accent",
+        highlighted && "ring-2 ring-primary/40",
+      )}
     >
-      <header
-        className={cn(
-          "flex items-center justify-between rounded-t-lg border border-t-4 bg-muted/40 px-3 py-2",
-          STAGE_STYLE[status].column,
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <StageBadge status={status} />
-          <span className="text-xs text-muted-foreground tabular-nums">{cards.length}</span>
-        </div>
+      <header className="mb-2 flex h-7 items-center gap-2 pl-1.5">
+        <span aria-hidden="true" className={cn("size-2 rounded-full", STAGE_STYLE[status].dot)} />
+        <h2 className="truncate text-sm font-semibold">{label}</h2>
+        <span className="text-sm text-muted-foreground tabular-nums">{cards.length}</span>
         <Button
           variant="ghost"
           size="icon-sm"
+          className="ml-auto text-muted-foreground transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
           aria-label={t("board.addIn", { status: label })}
           onClick={() => onAdd(status)}
         >
-          <Plus aria-hidden="true" />
+          <PlusIcon aria-hidden="true" />
         </Button>
       </header>
-      <div
-        ref={setNodeRef}
-        className={cn(
-          "flex min-h-40 flex-1 flex-col gap-2 rounded-b-lg border border-t-0 bg-muted/20 p-2 transition-colors",
-          (isOver || highlighted) && "bg-accent/40",
-          highlighted && "ring-2 ring-primary/40",
-        )}
-      >
+      <div ref={setNodeRef} className="flex min-h-40 flex-1 flex-col gap-2">
         {cards.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
-            {filtered ? t("board.noMatch") : t("board.dropHere")}
-          </div>
+          dragging ? (
+            <p className="p-4 text-center text-[13px] leading-[18px] text-muted-foreground">
+              {t("board.dropHere")}
+            </p>
+          ) : null
         ) : (
           cards.map((card) => (
             <DraggableCard
@@ -173,6 +167,16 @@ function Column({
 }
 
 export function BoardView() {
+  const t = useTranslations("studio.nav");
+  return (
+    <>
+      <ScreenHeader title={t("board")} />
+      <Board />
+    </>
+  );
+}
+
+function Board() {
   const t = useTranslations("studio");
   const { cards, state, freshIds, refresh, move } = useCards();
   const { open } = useCardUrl();
@@ -258,7 +262,7 @@ export function BoardView() {
     return (
       <div className="flex gap-4 overflow-hidden" aria-busy="true">
         {STATUSES.map((s) => (
-          <Skeleton key={s} className="h-96 w-72 shrink-0 rounded-lg" />
+          <Skeleton key={s} className="h-96 w-72 shrink-0 rounded-xl" />
         ))}
       </div>
     );
@@ -291,11 +295,11 @@ export function BoardView() {
                   void navigator.clipboard?.writeText(prompt).then(() => toast(t("board.copied")));
                 }}
               >
-                <Copy aria-hidden="true" data-icon="inline-start" />
+                <CopyIcon aria-hidden="true" data-icon="inline-start" />
                 {t("board.copyPrompt")}
               </Button>
               <Button onClick={() => open("new")}>
-                <Plus aria-hidden="true" data-icon="inline-start" />
+                <PlusIcon aria-hidden="true" data-icon="inline-start" />
                 {t("card.new")}
               </Button>
             </div>
@@ -326,7 +330,7 @@ export function BoardView() {
           screenReaderInstructions: { draggable: t("board.dragHint") },
         }}
       >
-        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:snap-none md:px-0 xl:gap-3">
+        <div className="relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 md:mx-0 md:snap-none md:px-0">
           {STATUSES.map((status) => (
             <Column
               key={status}
@@ -334,7 +338,7 @@ export function BoardView() {
               cards={columns[status]}
               today={today}
               freshIds={freshIds}
-              filtered={filtered}
+              dragging={activeId !== null}
               highlighted={kbTarget === status}
               onOpen={(id) => open(id)}
               onAdd={(s) => open("new", { status: s })}
@@ -349,7 +353,7 @@ export function BoardView() {
         </p>
         <DragOverlay>
           {active ? (
-            <div className="rounded-md bg-card p-3 text-left shadow-lg ring-1 ring-border">
+            <div className="rounded-lg bg-card p-3 text-left shadow-float">
               <BoardCardBody card={active} today={today} />
             </div>
           ) : null}

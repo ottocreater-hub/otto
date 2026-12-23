@@ -4,9 +4,9 @@ import { homedir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
 import { IMAGE_LIMITS, type ImageMimeType } from "@dino/shared/creators";
 import { cleanImageName } from "./cards.js";
+import { ImageFileError } from "./image-error.js";
 
-/** Recusa antes de qualquer envio. A mensagem nunca mostra o conteúdo do arquivo nem o caminho. */
-export class ImageFileError extends Error {}
+export { ImageFileError };
 
 export type ImageFile = {
   bytes: Buffer;

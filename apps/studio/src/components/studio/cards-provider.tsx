@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
+import { addDeleted, dropDeleted, keepDeleted, type DeletedHere } from "@/lib/cards/deletions";
 import { getCardsClient } from "@/lib/cards/client";
 import {
   CARD_COLUMNS,
@@ -40,6 +41,9 @@ type CardsContextValue = {
   update: (id: string, patch: Partial<CardFields>) => Promise<boolean>;
   move: (id: string, status: CardStatus) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
+  /** Apagados nesta aba cuja URL ainda não fechou. */
+  deletedHere: DeletedHere;
+  forgetDeleted: (current: string | null) => void;
 };
 
 const CardsContext = createContext<CardsContextValue | null>(null);
@@ -221,11 +225,22 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const [deletedHere, setDeletedHere] = useState<DeletedHere>(() => new Set());
+  const forgetDeleted = useCallback(
+    (current: string | null) => setDeletedHere((prev) => keepDeleted(prev, current)),
+    [],
+  );
+
   const remove: CardsContextValue["remove"] = useCallback(async (id) => {
     mutating.current += 1;
+    // Marca antes de pedir: uma leitura em andamento pode tirar o cartão da lista antes da resposta.
+    setDeletedHere((prev) => addDeleted(prev, id));
     try {
       const { error } = await getCardsClient().from("content_cards").delete().eq("id", id);
-      if (error) return false;
+      if (error) {
+        setDeletedHere((prev) => dropDeleted(prev, id));
+        return false;
+      }
       knownIds.current?.delete(id);
       setCards((prev) => prev.filter((c) => c.id !== id));
       return true;
@@ -236,8 +251,32 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ cards, state, live, freshIds, refresh, create, update, move, remove }),
-    [cards, state, live, freshIds, refresh, create, update, move, remove],
+    () => ({
+      cards,
+      state,
+      live,
+      freshIds,
+      refresh,
+      create,
+      update,
+      move,
+      remove,
+      deletedHere,
+      forgetDeleted,
+    }),
+    [
+      cards,
+      state,
+      live,
+      freshIds,
+      refresh,
+      create,
+      update,
+      move,
+      remove,
+      deletedHere,
+      forgetDeleted,
+    ],
   );
   return <CardsContext.Provider value={value}>{children}</CardsContext.Provider>;
 }

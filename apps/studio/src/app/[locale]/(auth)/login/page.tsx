@@ -43,7 +43,7 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
       <AuthFooter>
         {t.rich("footer", {
           link: (chunks) => (
-            <Link href="/signup" className={authLinkClass}>
+            <Link prefetch={false} href="/signup" className={authLinkClass}>
               {chunks}
             </Link>
           ),

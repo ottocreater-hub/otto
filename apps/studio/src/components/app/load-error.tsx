@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff } from "lucide-react";
+import { CloudOffIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export function LoadError({
   return (
     <main className="mx-auto w-full max-w-[1120px] px-5 py-8 md:px-8 md:py-12">
       <Alert>
-        <CloudOff aria-hidden="true" />
+        <CloudOffIcon aria-hidden="true" />
         <AlertTitle>{t(`${kind}.title`)}</AlertTitle>
         <AlertDescription>
           <p>{t(`${kind}.description`)}</p>

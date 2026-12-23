@@ -2,6 +2,8 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LanguageMenu } from "@/components/app/language-menu";
+import { GithubLink } from "@/components/marketing/github-link";
+import { HeaderShell } from "@/components/marketing/header-shell";
 import { MobileMenu } from "@/components/marketing/mobile-menu";
 import { NAV_LINKS } from "@/components/marketing/nav-links";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ function NavActions({ signedIn }: { signedIn: boolean }) {
   return (
     <>
       <div className="hidden items-center gap-1 md:flex">
-        <LanguageMenu variant="nav" dark />
+        <LanguageMenu variant="nav" />
         {signedIn ? (
           <Button asChild size="lg" className="rounded-full px-4">
             <Link prefetch={false} href={accountHref(locale, "/board")}>
@@ -41,7 +43,7 @@ function NavActions({ signedIn }: { signedIn: boolean }) {
                 {t("logIn")}
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="rounded-full px-4">
+            <Button asChild size="lg" className="rounded-full px-4">
               <Link prefetch={false} href={accountHref(locale, "/signup")}>
                 {t("signUp")}
               </Link>
@@ -51,7 +53,7 @@ function NavActions({ signedIn }: { signedIn: boolean }) {
       </div>
       <div className="flex items-center gap-1 md:hidden">
         {signedIn ? null : (
-          <Button asChild variant="ghost" size="sm" className="rounded-full">
+          <Button asChild variant="ghost" size="lg" className="rounded-full max-[399px]:px-2">
             <Link prefetch={false} href={accountHref(locale, "/login")}>
               {t("logIn")}
             </Link>
@@ -67,22 +69,25 @@ async function SessionActions() {
   return <NavActions signedIn={await hasSession()} />;
 }
 
-/** Nav em pílula, fixa no topo. */
+/** Cabeçalho na largura toda: logo, seções, idioma e conta. */
 export function MarketingNav() {
   const t = useTranslations("marketing.nav");
   const locale = useLocale();
   return (
-    <header className="fixed inset-x-0 top-4 z-50 px-5">
-      <div className="mx-auto flex h-14 max-w-[960px] items-center justify-between rounded-full border bg-background/70 pr-2 pl-5 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55 max-md:max-w-none">
-        <Wordmark size="sm" />
+    <HeaderShell>
+      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-5">
+        <div className="flex items-center gap-1 md:gap-2">
+          <Wordmark className="min-h-11" />
+          <GithubLink />
+        </div>
         <nav aria-label={t("mainLabel")} className="hidden gap-1 md:flex">
           {NAV_LINKS.map((link) => (
             <Button
               key={link.hash}
               asChild
               variant="ghost"
-              size="sm"
-              className="rounded-full text-muted-foreground hover:text-foreground"
+              size="lg"
+              className="rounded-full text-muted-foreground hover:text-foreground md:max-lg:px-2"
             >
               <Link href={landingHref(locale, link.hash)}>{t(link.labelKey)}</Link>
             </Button>
@@ -92,6 +97,6 @@ export function MarketingNav() {
           <SessionActions />
         </Suspense>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

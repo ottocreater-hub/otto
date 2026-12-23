@@ -363,10 +363,15 @@ describe("runScan", () => {
   });
 
   it("cancelamento durante a navegação: contexto fechado e status cancelled", async () => {
-    const t = setup({ script: { goto: () => new Promise(() => undefined) } });
-    setTimeout(() => {
-      t.store.cancelRequested = true;
-    }, 30);
+    // Dispara durante a navegação (não por tempo fixo): estável em máquina lenta de CI.
+    const t = setup({
+      script: {
+        goto: () => {
+          t.store.cancelRequested = true;
+          return new Promise(() => undefined);
+        },
+      },
+    });
     await runScan(t.scan, t.deps, t.shutdown.signal);
     expect(t.store.finalPatch).toMatchObject({ status: "cancelled", errorCode: null });
     expect(t.fake.closed).toEqual({ context: 1, browser: 1 });
@@ -374,18 +379,28 @@ describe("runScan", () => {
   });
 
   it("lease perdido: para, fecha o browser e NÃO finaliza (outro worker é o dono)", async () => {
-    const t = setup({ script: { goto: () => new Promise(() => undefined) } });
-    setTimeout(() => {
-      t.store.leaseAlive = false;
-    }, 30);
+    const t = setup({
+      script: {
+        goto: () => {
+          t.store.leaseAlive = false;
+          return new Promise(() => undefined);
+        },
+      },
+    });
     await runScan(t.scan, t.deps, t.shutdown.signal);
     expect(t.store.finalizeCalls).toBe(0);
     expect(t.fake.closed.context).toBe(1);
   });
 
   it("desligamento (SIGTERM): não finaliza; o lease vence e outro worker retoma", async () => {
-    const t = setup({ script: { goto: () => new Promise(() => undefined) } });
-    setTimeout(() => t.shutdown.abort("shutdown"), 30);
+    const t = setup({
+      script: {
+        goto: () => {
+          setTimeout(() => t.shutdown.abort("shutdown"), 0);
+          return new Promise(() => undefined);
+        },
+      },
+    });
     await runScan(t.scan, t.deps, t.shutdown.signal);
     expect(t.store.finalizeCalls).toBe(0);
     expect(t.fake.closed.context).toBe(1);

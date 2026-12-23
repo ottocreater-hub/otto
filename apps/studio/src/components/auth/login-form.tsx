@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState } from "react";
+import { authLinkClass } from "@/components/auth/auth-heading";
 import { FormMessage } from "@/components/auth/form-message";
 import { PasswordInput } from "@/components/auth/password-input";
 import { useFieldErrorText } from "@/components/auth/use-field-error";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { login } from "@/lib/auth/actions";
 import { initialFormState } from "@/lib/auth/form-state";
+import { cn } from "@/lib/utils";
 
 export function LoginForm({ next }: { next?: string }) {
   const t = useTranslations("auth.login");
@@ -47,9 +49,10 @@ export function LoginForm({ next }: { next?: string }) {
             <FieldLabel htmlFor="password">{tAuth("password")}</FieldLabel>
             <Link
               // Os segmentos de prefetch das rotas reescritas pelo proxy dão 404; a navegação normal funciona.
+              // Vale para todo link entre as telas de conta.
               prefetch={false}
               href="/forgot-password"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:underline"
+              className={cn(authLinkClass, "text-sm")}
             >
               {t("forgot")}
             </Link>

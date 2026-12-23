@@ -42,6 +42,23 @@ export function isRecordLate(card: ContentCard, today: string): boolean {
   return isRecordPending(card) && (card.record_date as string) < today;
 }
 
+/**
+ * A próxima ação datada do cartão: a gravação pendente, se não vier depois da publicação; senão a
+ * publicação. `late` diz se o dia já passou e a ação continua pendente.
+ */
+export function nextDate(
+  card: ContentCard,
+  today: string,
+): { kind: "record" | "publish"; date: string; late: boolean } | null {
+  const record = isRecordPending(card) ? card.record_date : null;
+  const publish = card.scheduled_date;
+  if (record && (!publish || record <= publish)) {
+    return { kind: "record", date: record, late: record < today };
+  }
+  if (!publish) return null;
+  return { kind: "publish", date: publish, late: publish < today && card.status !== "published" };
+}
+
 function item(card: ContentCard, tag: TodayTag, date: string, today: string): TodayItem {
   return { card, tag, date, daysLate: Math.max(0, diffDays(date, today)) };
 }

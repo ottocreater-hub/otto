@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { FinalCta, Faq, Hero, HowItWorks, Places } from "@/components/marketing/landing";
+import { Arms, FinalCta, Faq, Features, Hero, HowItWorks } from "@/components/marketing/landing";
+import { DownloadSection } from "@/components/marketing/downloads";
 import { resolveLocale } from "@/i18n/server";
 import { localizedMetadata } from "@/i18n/seo";
 
@@ -20,8 +21,10 @@ export default async function LandingPage({ params }: PageProps<"/[locale]">) {
   return (
     <main className="flex-1">
       <Hero />
+      <Arms />
       <HowItWorks />
-      <Places />
+      <Features />
+      <DownloadSection />
       <Faq />
       <FinalCta />
     </main>

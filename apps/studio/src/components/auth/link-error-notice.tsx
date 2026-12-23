@@ -1,4 +1,4 @@
-import { Link2Off } from "lucide-react";
+import { UnlinkIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -17,7 +17,7 @@ function LinkExpiredAlert() {
   const t = useTranslations("auth.linkExpired");
   return (
     <Alert variant="destructive" className="mb-6">
-      <Link2Off aria-hidden="true" />
+      <UnlinkIcon aria-hidden="true" />
       <AlertDescription>{t("message")}</AlertDescription>
     </Alert>
   );

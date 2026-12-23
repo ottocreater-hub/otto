@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useState, type ComponentProps } from "react";
 import {
@@ -15,7 +15,7 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
   const t = useTranslations("auth.fields");
   const [visible, setVisible] = useState(false);
   return (
-    <InputGroup className="h-10 rounded-md">
+    <InputGroup className="h-11 rounded-md">
       <InputGroupInput {...props} type={visible ? "text" : "password"} />
       <InputGroupAddon align="inline-end">
         <InputGroupButton
@@ -25,7 +25,7 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          {visible ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

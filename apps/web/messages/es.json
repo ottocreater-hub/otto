@@ -170,7 +170,7 @@
       "email": "Correo electrónico",
       "emailPlaceholder": "tu@example.com",
       "password": "Contraseña",
-      "passwordHint": "Al menos {min} caracteres.",
+      "passwordHint": "Al menos {min} caracteres, con letra y número.",
       "showPassword": "Mostrar contraseña",
       "hidePassword": "Ocultar contraseña"
     },
@@ -202,7 +202,8 @@
       "newPassword": "Contraseña nueva",
       "confirmPassword": "Confirma la contraseña nueva",
       "button": "Guardar contraseña nueva",
-      "pending": "Guardando…"
+      "pending": "Guardando…",
+      "account": "Cuenta: {email}"
     },
     "checkInbox": {
       "title": "Revisa tu bandeja de entrada",
@@ -220,6 +221,19 @@
     "logout": {
       "button": "Cerrar sesión",
       "pending": "Cerrando sesión…"
+    },
+    "confirmLink": {
+      "recoveryTitle": "Restablecer tu contraseña",
+      "recoveryDescription": "Haz clic en Continuar para elegir una contraseña nueva.",
+      "emailTitle": "Confirmar tu correo",
+      "emailDescription": "Haz clic en Continuar para confirmar tu cuenta y entrar.",
+      "brokenTitle": "Este enlace no funciona",
+      "brokenDescription": "Está incompleto. Ábrelo de nuevo desde el correo o solicita uno nuevo.",
+      "signedIn": "Estás en {email}. Si continúas, sales de esa cuenta y entras en la cuenta del enlace.",
+      "button": "Continuar",
+      "pending": "Abriendo…",
+      "stay": "Quedarme en mi cuenta",
+      "requestNew": "Solicitar un enlace nuevo"
     }
   },
   "forms": {
@@ -232,7 +246,9 @@
       "password_too_long": "Usa como máximo {max} caracteres.",
       "wrong_password": "Contraseña incorrecta.",
       "passwords_mismatch": "Las contraseñas no coinciden.",
-      "invalid": "Revisa este campo e inténtalo de nuevo."
+      "invalid": "Revisa este campo e inténtalo de nuevo.",
+      "password_needs_letter_and_number": "Incluye al menos una letra (a-z) y un número.",
+      "password_too_common": "Esa contraseña es demasiado común. Elige otra."
     },
     "message": {
       "beta_closed": "Dino está en beta privada y, por ahora, solo acepta registros con invitación.",
@@ -244,7 +260,8 @@
       "reset_email_failed": "No pudimos enviar el correo. Inténtalo de nuevo en un momento.",
       "reset_link_invalid": "Este enlace para restablecer la contraseña no es válido o caducó. Solicita uno nuevo.",
       "same_password": "Elige una contraseña que no hayas usado antes.",
-      "generic": "Algo salió mal. Inténtalo de nuevo."
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "confirm_link_invalid": "Este enlace de confirmación no es válido o caducó. Intenta entrar con tu contraseña."
     }
   },
   "waitlist": {
@@ -278,7 +295,8 @@
     "dashboard": "Panel",
     "newProject": "Nuevo proyecto",
     "project": "Proyecto",
-    "scan": "Análisis"
+    "scan": "Análisis",
+    "confirmLink": "Abrir enlace"
   },
   "common": {
     "close": "Cerrar",

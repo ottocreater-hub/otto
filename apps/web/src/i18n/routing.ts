@@ -5,7 +5,7 @@ import { localeFromSegment, type Locale } from "@/i18n/locales";
 const PUBLIC_PREFIXED_REST: readonly string[] = ["", "/waitlist"];
 
 /** Rotas sem prefixo cujo idioma vem do cookie (além das protegidas e das só para visitantes). */
-const EXTRA_COOKIE_ROUTES = ["/reset-password"] as const;
+const EXTRA_COOKIE_ROUTES = ["/reset-password", "/confirm"] as const;
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);

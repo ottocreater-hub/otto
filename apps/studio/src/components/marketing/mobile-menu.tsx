@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { MenuIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { NAV_LINKS } from "@/components/marketing/nav-links";
@@ -18,7 +18,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-/** Menu da nav no mobile. O Sheet vai para o body, por isso leva a classe `dark` própria. */
+/** Menu da nav no mobile. */
 export function MobileMenu({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("marketing.nav");
   const locale = useLocale();
@@ -26,10 +26,10 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t("openMenu")} className="rounded-full">
-          <Menu aria-hidden="true" />
+          <MenuIcon aria-hidden="true" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="top" className="dark rounded-b-3xl">
+      <SheetContent side="top" className="rounded-b-[20px]">
         <SheetHeader className="sr-only">
           <SheetTitle>{t("menuTitle")}</SheetTitle>
           <SheetDescription>{t("menuDescription")}</SheetDescription>
@@ -57,7 +57,7 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
                 </Link>
               </Button>
             ) : (
-              <Button asChild variant="outline" size="cta" className="w-full">
+              <Button asChild variant="secondary" size="cta" className="w-full">
                 <Link prefetch={false} href={accountHref(locale, "/signup")}>
                   {t("signUp")}
                 </Link>

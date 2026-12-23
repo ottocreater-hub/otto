@@ -12,7 +12,7 @@ import {
 
 describe("SignUpSchema", () => {
   it("normaliza o e-mail (trim + minúsculas)", () => {
-    const parsed = SignUpSchema.parse({ email: "  Ana@Example.COM ", password: "12345678" });
+    const parsed = SignUpSchema.parse({ email: "  Ana@Example.COM ", password: "cafe-forte-1" });
     expect(parsed.email).toBe("ana@example.com");
   });
 
@@ -26,10 +26,31 @@ describe("SignUpSchema", () => {
     const long = "a".repeat(PASSWORD_MAX_LENGTH + 1);
     expect(SignUpSchema.safeParse({ email: "a@b.co", password: short }).success).toBe(false);
     expect(SignUpSchema.safeParse({ email: "a@b.co", password: long }).success).toBe(false);
-    expect(
-      SignUpSchema.safeParse({ email: "a@b.co", password: "a".repeat(PASSWORD_MIN_LENGTH) })
-        .success,
-    ).toBe(true);
+    const exact = "a".repeat(PASSWORD_MIN_LENGTH - 1) + "1";
+    expect(SignUpSchema.safeParse({ email: "a@b.co", password: exact }).success).toBe(true);
+  });
+
+  it.each([
+    ["12345678", "password_too_short"],
+    ["abcde1234", "password_too_short"],
+    ["1234567890", "password_needs_letter_and_number"],
+    ["abcdefghij", "password_needs_letter_and_number"],
+    ["ççççççççç1", "password_needs_letter_and_number"],
+    ["password123", "password_too_common"],
+    ["Senha12345", "password_too_common"],
+  ])("senha nova %j é recusada com %s, no cadastro e na troca", (password, code) => {
+    for (const result of [
+      SignUpSchema.safeParse({ email: "a@b.co", password }),
+      ResetPasswordSchema.safeParse({ password, confirmPassword: password }),
+    ]) {
+      expect(result.error?.issues[0]?.message).toBe(code);
+    }
+  });
+
+  it("o login aceita as senhas antigas que a regra nova recusa", () => {
+    for (const password of ["12345678", "password123", "abcdefgh"]) {
+      expect(LoginSchema.safeParse({ email: "a@b.co", password }).success).toBe(true);
+    }
   });
 
   it("recusa campos ausentes", () => {
@@ -68,10 +89,13 @@ describe("ForgotPasswordSchema", () => {
 
 describe("ResetPasswordSchema", () => {
   it("exige senhas iguais", () => {
-    const ok = ResetPasswordSchema.safeParse({ password: "12345678", confirmPassword: "12345678" });
+    const ok = ResetPasswordSchema.safeParse({
+      password: "cafe-forte-1",
+      confirmPassword: "cafe-forte-1",
+    });
     const diff = ResetPasswordSchema.safeParse({
-      password: "12345678",
-      confirmPassword: "12345679",
+      password: "cafe-forte-1",
+      confirmPassword: "cafe-forte-2",
     });
     expect(ok.success).toBe(true);
     expect(diff.success).toBe(false);

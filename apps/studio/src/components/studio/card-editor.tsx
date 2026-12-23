@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Trash2, X } from "lucide-react";
+import { SparklesIcon, CloseIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useCallback,
@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { CardImages, DropOverlay, useCardImageDrop } from "@/components/studio/card-images";
 import { useCards } from "@/components/studio/cards-provider";
 import { useImagesData } from "@/components/studio/images-provider";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,7 +39,7 @@ import {
 } from "@/components/ui/select";
 import { ScriptEditor } from "@/components/studio/script-editor";
 import { Textarea } from "@/components/ui/textarea";
-import { isDateString } from "@/lib/cards/calendar";
+import { isDateString, todayLocal } from "@/lib/cards/calendar";
 import {
   CAPTION_HINT,
   isPlatform,
@@ -51,7 +52,8 @@ import {
   type ContentCard,
   type Platform,
 } from "@/lib/cards/model";
-import { formatRelative } from "@/lib/ui/format";
+import { formatFieldDate } from "@/lib/ui/format";
+import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
 export const LAST_PLATFORM_KEY = "dino.lastPlatform";
@@ -78,9 +80,18 @@ function sameFields(a: CardFields, b: CardFields): boolean {
   return (Object.keys(a) as (keyof CardFields)[]).every((k) => a[k] === b[k]);
 }
 
-/** Valor de uma propriedade: parece texto até o mouse passar (estilo Notion). */
+/** Valor de uma propriedade: parece texto até o mouse passar ou o foco chegar (estilo Notion). */
 const VALUE_BOX =
-  "h-9 w-full rounded-md border-transparent bg-transparent px-2 shadow-none hover:bg-muted/60 dark:bg-transparent dark:hover:bg-muted/60";
+  "h-9.5 w-full rounded-md border-transparent bg-transparent px-2 text-sm shadow-none hover:bg-secondary focus-visible:bg-secondary max-md:h-11 dark:bg-transparent dark:hover:bg-secondary";
+/** Nas listas, a seta só aparece com o mouse ou o foco. */
+const SELECT_VALUE_BOX = cn(
+  VALUE_BOX,
+  "data-[size=default]:h-9.5 max-md:data-[size=default]:h-11 [&>svg]:opacity-0 hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100",
+);
+const FORM_SELECT = "data-[size=default]:h-11";
+/** Texto do cartão: escrito direto na superfície; o fundo só aparece com o mouse ou o foco. */
+const SURFACE =
+  "-mx-2 min-h-0 w-[calc(100%+1rem)] resize-none rounded-md border-0 bg-transparent px-2 py-1 shadow-none transition-colors [field-sizing:content] hover:bg-secondary/60 focus-visible:bg-secondary/60 focus-visible:ring-0 dark:bg-transparent dark:hover:bg-secondary/60 dark:focus-visible:bg-secondary/60";
 
 export function PlatformSelect({
   value,
@@ -94,12 +105,16 @@ export function PlatformSelect({
   const t = useTranslations("studio");
   return (
     <Select value={value} onValueChange={(v) => isPlatform(v) && onChange(v)}>
-      <SelectTrigger className={cn("w-full", quiet && VALUE_BOX)} aria-label={t("card.network")}>
+      <SelectTrigger
+        className={cn("w-full", quiet ? SELECT_VALUE_BOX : FORM_SELECT)}
+        aria-label={t("card.network")}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {PLATFORMS.map((p) => (
           <SelectItem key={p} value={p}>
+            <PlatformIcon platform={p} />
             {t(`platform.${p}`)}
           </SelectItem>
         ))}
@@ -120,12 +135,16 @@ export function StatusSelect({
   const t = useTranslations("studio");
   return (
     <Select value={value} onValueChange={(v) => isStatus(v) && onChange(v)}>
-      <SelectTrigger className={cn("w-full", quiet && VALUE_BOX)} aria-label={t("card.status")}>
+      <SelectTrigger
+        className={cn("w-full", quiet ? SELECT_VALUE_BOX : FORM_SELECT)}
+        aria-label={t("card.status")}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {STATUSES.map((s) => (
           <SelectItem key={s} value={s}>
+            <span aria-hidden="true" className={cn("size-2 rounded-full", STAGE_STYLE[s].dot)} />
             {t(`stage.${s}`)}
           </SelectItem>
         ))}
@@ -146,37 +165,71 @@ export function DateField({
   quiet?: boolean;
 }) {
   const t = useTranslations("studio.card");
-  return (
-    <div className="flex items-center gap-2">
-      <Input
-        type="date"
-        aria-label={label}
-        className={cn(quiet && VALUE_BOX)}
-        value={value ?? ""}
-        onChange={(e) => {
-          const v = e.target.value;
-          if (v === "") onChange(null);
-          else if (isDateString(v)) onChange(v);
-        }}
-      />
-      {value ? (
-        quiet ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="shrink-0"
-            aria-label={t("clearDate")}
-            title={t("clearDate")}
-            onClick={() => onChange(null)}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        ) : (
+  const tCal = useTranslations("studio.cal");
+  const locale = useLocale();
+  const input = (
+    <Input
+      type="date"
+      aria-label={label}
+      // Parado, o campo mostra a data escrita ("Hoje, 22 dez"); com o foco, o campo nativo.
+      className={cn(
+        quiet && VALUE_BOX,
+        quiet &&
+          "peer not-focus:text-transparent not-focus:[&::-webkit-calendar-picker-indicator]:opacity-0",
+      )}
+      value={value ?? ""}
+      onClick={(e) => {
+        if (!quiet) return;
+        try {
+          e.currentTarget.showPicker();
+        } catch {
+          /* navegador sem seletor: a pessoa digita a data */
+        }
+      }}
+      onChange={(e) => {
+        const v = e.target.value;
+        if (v === "") onChange(null);
+        else if (isDateString(v)) onChange(v);
+      }}
+    />
+  );
+  if (!quiet)
+    return (
+      <div className="flex items-center gap-2">
+        {input}
+        {value ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
             {t("clearDate")}
           </Button>
-        )
+        ) : null}
+      </div>
+    );
+  return (
+    <div className="group/date flex items-center gap-1">
+      <div className="relative min-w-0 flex-1">
+        {input}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-2 flex items-center truncate text-sm peer-focus:hidden",
+            !value && "text-muted-foreground",
+          )}
+        >
+          {value ? formatFieldDate(value, todayLocal(), locale) : tCal("noDate")}
+        </span>
+      </div>
+      {value ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="shrink-0 opacity-0 group-focus-within/date:opacity-100 group-hover/date:opacity-100 pointer-coarse:opacity-100"
+          aria-label={t("clearDate")}
+          title={t("clearDate")}
+          onClick={() => onChange(null)}
+        >
+          <CloseIcon aria-hidden="true" />
+        </Button>
       ) : null}
     </div>
   );
@@ -204,11 +257,36 @@ export function Field({
   );
 }
 
+/** Bloco de texto do cartão: título pequeno e o conteúdo direto na superfície. */
+function Block({
+  id,
+  label,
+  extra,
+  children,
+}: {
+  id: string;
+  label: string;
+  extra?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={id} className="text-[15px] font-semibold">
+          {label}
+        </Label>
+        {extra}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** Linha de propriedade: nome à esquerda, valor à direita. */
 function PropRow({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-2">
-      <Label htmlFor={id} className="w-24 text-sm font-normal text-muted-foreground">
+    <div className="grid min-h-9.5 grid-cols-[8rem_minmax(0,1fr)] items-center">
+      <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
         {label}
       </Label>
       {children}
@@ -220,14 +298,12 @@ type TextKey = "hook" | "script" | "caption" | "notes";
 const TEXT_FIELDS: readonly {
   key: TextKey;
   ph: "hookPh" | "scriptPh" | "captionPh" | "notesPh";
-  rows: number;
-  pageRows: number;
   max: number;
 }[] = [
-  { key: "hook", ph: "hookPh", rows: 2, pageRows: 3, max: LIMITS.hook },
-  { key: "script", ph: "scriptPh", rows: 8, pageRows: 10, max: LIMITS.script },
-  { key: "caption", ph: "captionPh", rows: 3, pageRows: 3, max: LIMITS.caption },
-  { key: "notes", ph: "notesPh", rows: 2, pageRows: 3, max: LIMITS.notes },
+  { key: "hook", ph: "hookPh", max: LIMITS.hook },
+  { key: "script", ph: "scriptPh", max: LIMITS.script },
+  { key: "caption", ph: "captionPh", max: LIMITS.caption },
+  { key: "notes", ph: "notesPh", max: LIMITS.notes },
 ];
 
 /**
@@ -346,7 +422,6 @@ export function CardEditor({
     setExternal(null);
   }
 
-  const page = layout === "page";
   const over = draft.caption.length > CAPTION_HINT[draft.platform];
   const recordAfterPublish =
     draft.record_date !== null &&
@@ -355,7 +430,7 @@ export function CardEditor({
 
   const externalAlert = external ? (
     <Alert>
-      <Sparkles aria-hidden="true" />
+      <SparklesIcon aria-hidden="true" />
       <AlertDescription className="flex flex-wrap items-center gap-3">
         {t("claudeUpdated")}
         <Button size="sm" variant="outline" onClick={adoptExternal}>
@@ -373,8 +448,8 @@ export function CardEditor({
       placeholder={t("titlePlaceholder")}
       aria-label={t("titleLabel")}
       className={cn(
-        "min-h-0 shrink-0 resize-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 py-1 font-display font-semibold tracking-tight shadow-none transition-colors [field-sizing:content] focus-visible:border-primary focus-visible:ring-0 dark:bg-transparent",
-        page ? "text-4xl leading-tight md:text-4xl lg:text-5xl" : "text-2xl leading-8 md:text-2xl",
+        SURFACE,
+        "shrink-0 text-[26px] leading-8 font-semibold tracking-[-0.02em] md:text-[26px]",
       )}
       value={draft.title}
       onChange={(e) => change("title", e.target.value.replace(/\n/g, " "), false)}
@@ -387,9 +462,8 @@ export function CardEditor({
       }}
     />
   );
-
   const properties = (
-    <div className={cn("grid gap-1", page && "rounded-xl p-4 ring-1 ring-border/70")}>
+    <div className="-mt-3 grid">
       <PropRow id="card-status" label={t("status")}>
         <StatusSelect quiet value={draft.status} onChange={(v) => change("status", v, true)} />
       </PropRow>
@@ -417,20 +491,20 @@ export function CardEditor({
         />
       </PropRow>
       {recordAfterPublish ? (
-        <p role="note" className="pl-[7.5rem] text-xs text-amber-700 dark:text-amber-400">
+        <p role="note" className="pl-[8.5rem] text-xs text-warning">
           {t("recordAfterPublish")}
         </p>
       ) : null}
     </div>
   );
 
-  const texts = TEXT_FIELDS.map(({ key, ph, rows, pageRows, max }) => (
-    <Field
+  const texts = TEXT_FIELDS.map(({ key, ph, max }) => (
+    <Block
       key={key}
       id={`card-${key}`}
       label={t(key)}
       extra={
-        key === "caption" ? (
+        key === "caption" && draft.caption.length > 0 ? (
           <span
             className={cn(
               "text-xs tabular-nums text-muted-foreground",
@@ -449,21 +523,16 @@ export function CardEditor({
           value={draft.script}
           max={max}
           placeholder={t(ph)}
-          page={page}
           onChange={(md) => change("script", md, false)}
           onBlur={() => void flush()}
         />
       ) : (
         <Textarea
           id={`card-${key}`}
-          rows={page ? pageRows : rows}
+          rows={1}
           maxLength={max}
           placeholder={t(ph)}
-          className={cn(
-            "min-h-16 whitespace-pre-wrap [field-sizing:content]",
-            page &&
-              "max-w-[68ch] border-transparent px-3 text-base leading-7 hover:border-input dark:bg-transparent",
-          )}
+          className={cn(SURFACE, "text-base leading-6 whitespace-pre-wrap md:text-[15px]")}
           value={draft[key]}
           onChange={(e) => change(key, e.target.value, false)}
           onBlur={() => void flush()}
@@ -475,7 +544,7 @@ export function CardEditor({
           {t("overLimit", { network: tp(draft.platform) })}
         </p>
       ) : null}
-    </Field>
+    </Block>
   ));
 
   const deleteDialog = (
@@ -508,71 +577,31 @@ export function CardEditor({
     </AlertDialog>
   );
 
-  if (page) {
-    return (
-      <div
-        className="relative flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8"
-        {...imageDrop.bind}
-      >
-        {imageDrop.dragging ? <DropOverlay /> : null}
-        <div className="grid gap-4 lg:col-start-1 lg:row-start-1">
-          {externalAlert}
-          {title}
-          <p className="px-0.5 text-xs text-muted-foreground">
-            {card.source === "mcp" ? (
-              <Sparkles aria-hidden="true" className="mr-1 inline size-3.5 text-primary" />
-            ) : null}
-            {card.source === "mcp" ? t("byClaude") : t("byYou")} ·{" "}
-            {tcp("createdAt", {
-              date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-                new Date(card.created_at),
-              ),
-            })}
-          </p>
-        </div>
-        <aside
-          aria-label={t("properties")}
-          className="grid content-start gap-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
-        >
-          {properties}
-          <CardImages cardId={card.id} columns={2} />
-        </aside>
-        <div className="grid gap-6 lg:col-start-1 lg:row-start-2">{texts}</div>
-        {deleteDialog}
-      </div>
-    );
-  }
-
   return (
     <div
-      className="relative flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6"
+      className={cn(
+        "relative flex flex-col gap-7",
+        layout === "panel" && "min-h-0 flex-1 overflow-y-auto px-7 pt-1 pb-6",
+      )}
       {...imageDrop.bind}
     >
       {imageDrop.dragging ? <DropOverlay /> : null}
       {externalAlert}
       {title}
       {properties}
-      <CardImages cardId={card.id} />
       {texts}
-
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          {card.source === "mcp" ? (
-            <Sparkles aria-hidden="true" className="size-3.5 text-primary" />
-          ) : null}
-          {card.source === "mcp" ? t("byClaude") : t("byYou")} ·{" "}
-          {formatRelative(card.created_at, locale)}
-        </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-destructive"
-          onClick={() => setConfirmDelete(true)}
-        >
-          <Trash2 aria-hidden="true" data-icon="inline-start" />
-          {t("delete")}
-        </Button>
-      </div>
+      <CardImages cardId={card.id} />
+      <p className="text-xs text-muted-foreground">
+        {card.source === "mcp" ? (
+          <SparklesIcon aria-hidden="true" className="mr-1 inline size-3.5 text-primary" />
+        ) : null}
+        {card.source === "mcp" ? t("byClaude") : t("byYou")} ·{" "}
+        {tcp("createdAt", {
+          date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
+            new Date(card.created_at),
+          ),
+        })}
+      </p>
       {deleteDialog}
     </div>
   );

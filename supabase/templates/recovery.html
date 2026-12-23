@@ -1,23 +1,52 @@
 <!-- Redefinição de senha. O idioma vem de user_metadata.locale (gravado no cadastro); sem ele, inglês. -->
 {{ $locale := printf "%v" .Data.locale }}
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2933">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f3ff" style="background-color:#f5f3ff">
+  <tr>
+    <td align="center" style="padding:32px 16px">
+      <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:480px;background-color:#ffffff;border-radius:12px">
+        <tr>
+          <td align="left" style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1f2933">
+          <p style="margin:0 0 24px;font-size:26px;line-height:32px;font-weight:bold;color:#7c3aed">Otto</p>
 {{ if eq $locale "pt-BR" }}
-  <h2 style="margin:0 0 12px">Redefina sua senha</h2>
-  <p>Recebemos um pedido para redefinir a senha da sua conta do Otto.</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;background:#1f2933;color:#ffffff;border-radius:8px;text-decoration:none">Redefinir senha</a></p>
-  <p style="font-size:13px;color:#52606d">Se o botão não funcionar, copie e cole este link no navegador:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#52606d">Se não foi você que pediu, ignore este e-mail: sua senha continua a mesma.</p>
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1f2933">Redefina sua senha</h1>
+          <p style="margin:0">Recebemos um pedido para redefinir a senha da sua conta do Otto.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0">
+            <tr>
+              <td bgcolor="#7c3aed" style="background-color:#7c3aed;border-radius:8px;padding:12px 24px">
+                <a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;color:#ffffff;font-weight:bold;text-decoration:none">Redefinir senha</a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Se o botão não funcionar, copie e cole este link no navegador:<br><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery" style="color:#6d28d9;word-break:break-all">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery</a></p>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Se não foi você que pediu, ignore este e-mail: sua senha continua a mesma.</p>
 {{ else if eq $locale "es" }}
-  <h2 style="margin:0 0 12px">Restablece tu contraseña</h2>
-  <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta de Otto.</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;background:#1f2933;color:#ffffff;border-radius:8px;text-decoration:none">Restablecer contraseña</a></p>
-  <p style="font-size:13px;color:#52606d">Si el botón no funciona, copia y pega este enlace en tu navegador:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#52606d">Si no lo pediste tú, ignora este correo: tu contraseña no cambia.</p>
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1f2933">Restablece tu contraseña</h1>
+          <p style="margin:0">Recibimos una solicitud para restablecer la contraseña de tu cuenta de Otto.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0">
+            <tr>
+              <td bgcolor="#7c3aed" style="background-color:#7c3aed;border-radius:8px;padding:12px 24px">
+                <a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;color:#ffffff;font-weight:bold;text-decoration:none">Restablecer contraseña</a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery" style="color:#6d28d9;word-break:break-all">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery</a></p>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">Si no lo pediste tú, ignora este correo: tu contraseña no cambia.</p>
 {{ else }}
-  <h2 style="margin:0 0 12px">Reset your password</h2>
-  <p>We received a request to reset the password of your Otto account.</p>
-  <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;background:#1f2933;color:#ffffff;border-radius:8px;text-decoration:none">Reset password</a></p>
-  <p style="font-size:13px;color:#52606d">If the button does not work, copy and paste this link into your browser:<br>{{ .ConfirmationURL }}</p>
-  <p style="font-size:13px;color:#52606d">If you did not ask for this, ignore this email: your password stays the same.</p>
+          <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1f2933">Reset your password</h1>
+          <p style="margin:0">We received a request to reset the password of your Otto account.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0">
+            <tr>
+              <td bgcolor="#7c3aed" style="background-color:#7c3aed;border-radius:8px;padding:12px 24px">
+                <a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;color:#ffffff;font-weight:bold;text-decoration:none">Reset password</a>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">If the button does not work, copy and paste this link into your browser:<br><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery" style="color:#6d28d9;word-break:break-all">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=recovery</a></p>
+          <p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#52606d">If you did not ask for this, ignore this email: your password stays the same.</p>
 {{ end }}
-</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

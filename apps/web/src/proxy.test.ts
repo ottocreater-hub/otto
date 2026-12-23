@@ -209,7 +209,7 @@ async function follow(path: string, headers: Record<string, string> = {}) {
 }
 
 describe("proxy: sem loop de redirects (guarda do 308 /login -> /login)", () => {
-  it.each(["/login", "/signup", "/forgot-password", "/reset-password"])(
+  it.each(["/login", "/signup", "/forgot-password", "/reset-password", "/confirm"])(
     "%s sem sessão termina em rewrite, sem nenhum redirect",
     async (path) => {
       const variants: Record<string, string>[] = [

@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 export function AuthHeading({ title, description }: { title: string; description: ReactNode }) {
   return (
     <header className="mb-8 flex flex-col gap-2">
-      <h1 className="font-display text-[28px] leading-9 font-semibold tracking-[-0.03em]">
+      <h1 className="text-[32px] leading-[38px] font-semibold tracking-[-0.022em] text-balance">
         {title}
       </h1>
-      <p className="text-[15px] text-muted-foreground">{description}</p>
+      <p className="text-[15px] leading-[22px] text-muted-foreground">{description}</p>
     </header>
   );
 }
@@ -17,4 +17,4 @@ export function AuthFooter({ children }: { children: ReactNode }) {
 }
 
 export const authLinkClass =
-  "font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline";
+  "rounded-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid";
