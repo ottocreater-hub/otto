@@ -58,6 +58,127 @@ describe("roteiro em Markdown", () => {
   });
 });
 
+/** O texto que a pessoa vê no editor. */
+function visibleText(markdown: string): string {
+  type Node = { type?: string; text?: string; content?: Node[] };
+  const read = (node: Node): string =>
+    node.text ?? (node.content ?? []).map(read).join(node.type === "doc" ? "\n" : "");
+  return read(parseScript(markdown) as Node);
+}
+
+/** O que o campo guarda depois de cada uma de cinco gravações seguidas. */
+function saves(markdown: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < 5; i += 1) out.push(normalizeScript(out.at(-1) ?? markdown));
+  return out;
+}
+
+/** Endereços dos links que o editor monta. */
+function hrefs(markdown: string): unknown[] {
+  return [...JSON.stringify(parseScript(markdown)).matchAll(/"href":"([^"]*)"/g)].map((m) => m[1]);
+}
+
+describe("o que o editor não sabe mostrar", () => {
+  // [o que é, roteiro, trechos que têm de continuar na tela]
+  const cases: [string, string, string[]][] = [
+    [
+      "tabela",
+      "| Cena | Fala |\n|---|---|\n| sala | oi gente |\n| rua | tchau |",
+      ["| Cena | Fala |", "|---|---|", "| sala | oi gente |", "| rua | tchau |"],
+    ],
+    [
+      "tabela colada no texto",
+      "Antes\n| a | b |\n|---|---|\n| 1 | 2 |\nDepois",
+      ["Antes", "| 1 | 2 |", "Depois"],
+    ],
+    ["tabela em citação", "> | a | b |\n> |---|---|\n> | 1 | 2 |", ["| a | b |", "| 1 | 2 |"]],
+    ["<img>", 'Antes <img src="a.png" alt="capa"> depois', ['<img src="a.png" alt="capa">']],
+    [
+      "<video>",
+      '<video controls>\n  <source src="a.mp4">\n</video>\n\nDepois',
+      ["<video controls>", '<source src="a.mp4">', "</video>", "Depois"],
+    ],
+    ["comentário", "<!-- cortar -->\n\nFala", ["<!-- cortar -->", "Fala"]],
+    ["comentário de várias linhas", "<!--\nnão falar\n-->\nFala", ["<!--", "não falar", "-->"]],
+    [
+      "imagem",
+      '![capa](https://example.test/a_b.png "Título")',
+      ["!capa"], // o endereço vai no link
+    ],
+    ["imagem sem legenda", "Veja ![](https://example.test/a.png) aqui", ["aqui"]],
+    ["imagem dentro de link", "[![selo](b.png)](https://example.test)", ["![selo](b.png)"]],
+    [
+      "duas imagens num link",
+      "[![um](1.png) ![dois](2.png)](c.png)",
+      ["![um](1.png) ![dois](2.png)"],
+    ],
+    ["endereço com espaço", "![capa](<https://example.test/a b.png>)", ["!capa"]],
+    ["link sem texto", "[](https://example.test/a)", ["https://example.test/a"]],
+    [
+      "link de referência",
+      'Veja [o site][s].\n\n[s]: https://example.test/pagina "Nome"',
+      ["[o site][s]", "[s]: ", "https://example.test/pagina", '"Nome"'],
+    ],
+  ];
+
+  it.each(cases)("não apaga: %s", (_name, markdown, kept) => {
+    const rounds = saves(markdown);
+    for (const piece of kept) {
+      expect(visibleText(markdown)).toContain(piece);
+      expect(visibleText(rounds.at(-1)!)).toContain(piece);
+    }
+    // Salvar de novo não muda mais nada: barras e escapes não se acumulam.
+    expect(rounds).toEqual(Array(5).fill(rounds[0]));
+    expect(hrefs(rounds[0]!)).toEqual(hrefs(markdown));
+  });
+
+  it("guarda o endereço de toda imagem em Markdown", () => {
+    const md = [
+      "![capa](https://example.test/1.png)",
+      "![](https://example.test/2.png)",
+      "[![](3.png)](https://example.test/4)",
+      "![x](data:image/png;base64,QUJD)",
+    ].join("\n\n");
+    const saved = saves(md).at(-1)!;
+    for (const address of ["1.png", "2.png", "3.png", "example.test/4", "base64,QUJD"]) {
+      expect(saved).toContain(address);
+    }
+  });
+
+  it("deixa o Markdown comum igual, gravação após gravação", () => {
+    const md = [
+      "# Título com [link](https://example.test)",
+      "",
+      "**Fala:** olá, *pessoal* e ~~tchau~~",
+      "",
+      "- a",
+      "- **b**",
+      "  - c",
+      "",
+      "1. um",
+      "2. dois",
+      "",
+      "- [ ] gravar",
+      "- [x] roteirizar",
+      "",
+      "> citação com [link](https://example.test/a_(b))",
+      "",
+      "```",
+      "<img> | a | b | ![c](d)",
+      "```",
+    ].join("\n");
+    expect(saves(md)).toEqual(Array(5).fill(md));
+  });
+
+  it("<img onerror> e link javascript: não viram imagem nem elemento", () => {
+    const md = "<img src=x onerror=alert(1)>\n\n<a href=javascript:alert(2)>a</a>";
+    const doc = JSON.stringify(parseScript(md));
+    expect(doc).not.toMatch(/"type":"image"|"href"/);
+    expect(visibleText(md)).toContain("<img src=x onerror=alert(1)>");
+    expect(visibleText(md)).toContain("<a href=javascript:alert(2)>a</a>");
+  });
+});
+
 describe("endereço do link", () => {
   it("aceita endereços comuns e completa o https", () => {
     expect(normalizeLinkUrl("https://example.test/a?b=1")).toBe("https://example.test/a?b=1");
