@@ -196,7 +196,9 @@ export function CardSheet() {
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const onCardPage = pathname.startsWith("/cards/");
+  // Na página de um cartão, o painel não repete o mesmo; outro cartão (o aviso de texto sem salvar) abre por cima.
+  const onCardPage =
+    pathname.startsWith("/cards/") && (!current || pathname === `/cards/${current}`);
 
   const isNew = current === "new";
   const card = useMemo(

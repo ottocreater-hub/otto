@@ -26,6 +26,14 @@ export function focusBackTarget(cardId: string | null): HTMLElement | null {
 }
 
 /**
+ * Muda só o endereço, sem pedir a tela ao servidor (o Next acompanha pelo History API). Com `router.replace`, fechar a
+ * ficha sem internet recarregava a página, e o texto ainda não salvo ia junto.
+ */
+export function showUrl(href: string, { replace = false }: { replace?: boolean } = {}) {
+  window.history[replace ? "replaceState" : "pushState"](null, "", href);
+}
+
+/**
  * O cartão aberto vive na URL (`?card=<id>` ou `?card=new`), junto com `status`, `date` e `title` do cartão novo.
  * Abrir e fechar preservam o resto da URL (filtro de rede, visão do calendário).
  */
@@ -38,12 +46,15 @@ export function useCardUrl() {
     (
       card: string,
       extra?: { status?: string; date?: string; title?: string },
-      /** `replace`: troca a entrada atual do histórico, para "voltar" não passar por ela. */
-      { replace = false }: { replace?: boolean } = {},
+      /**
+       * `replace`: troca a entrada atual do histórico, para "voltar" não passar por ela.
+       * `here`: abre por cima desta tela, sem pedir nada ao servidor (serve sem internet).
+       */
+      { replace = false, here = false }: { replace?: boolean; here?: boolean } = {},
     ) => {
       // Trocar de cartão com o painel já aberto não muda para onde o foco volta.
       if (!params.get("card")) opener = document.activeElement;
-      const onSheetRoute = SHEET_ROUTES.includes(pathname);
+      const onSheetRoute = here || SHEET_ROUTES.includes(pathname);
       const next = new URLSearchParams(onSheetRoute ? params.toString() : "");
       next.set("card", card);
       next.delete("status");
@@ -54,8 +65,8 @@ export function useCardUrl() {
         if (extra?.date) next.set("date", extra.date);
         if (extra?.title) next.set("title", extra.title);
       }
-      const href = `${onSheetRoute ? pathname : "/board"}?${next.toString()}`;
-      router[replace ? "replace" : "push"](href, { scroll: false });
+      if (onSheetRoute) showUrl(`${pathname}?${next.toString()}`, { replace });
+      else router[replace ? "replace" : "push"](`/board?${next.toString()}`, { scroll: false });
     },
     [params, pathname, router],
   );
@@ -67,8 +78,8 @@ export function useCardUrl() {
     next.delete("date");
     next.delete("title");
     const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [params, pathname, router]);
+    showUrl(query ? `${pathname}?${query}` : pathname, { replace: true });
+  }, [params, pathname]);
 
   return { open, close, current: params.get("card") };
 }

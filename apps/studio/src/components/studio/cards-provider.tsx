@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
+import { cardSaves } from "@/lib/cards/card-saves";
 import { addDeleted, dropDeleted, type DeletedHere } from "@/lib/cards/deletions";
 import { getCardsClient } from "@/lib/cards/client";
 import {
@@ -20,6 +21,7 @@ import {
   type CardStatus,
   type ContentCard,
 } from "@/lib/cards/model";
+import type { CardSave } from "@/lib/cards/save-queue";
 
 /** Intervalo da checagem de mudanças (aba visível). Realtime está desligado no stack local. */
 const POLL_MS = 4000;
@@ -38,7 +40,21 @@ type CardsContextValue = {
   create: (
     fields: Partial<CardFields> & Pick<CardFields, "title" | "platform">,
   ) => Promise<ContentCard | null>;
+  /** Ação pontual: `false` se não gravou (o valor volta ao que era). */
   update: (id: string, patch: Partial<CardFields>) => Promise<boolean>;
+  /** Texto da ficha: se não gravar, fica na fila e é tentado de novo. `onSaved` chega quando salvar. */
+  save: (
+    id: string,
+    patch: Partial<CardFields>,
+    onSaved?: (row: ContentCard) => void,
+  ) => Promise<boolean>;
+  /** Tenta já o que falta salvar do cartão. `true` quando não sobra nada. */
+  flushSaves: (id: string) => Promise<boolean>;
+  /** Estado da fila por cartão. */
+  saves: ReadonlyMap<string, CardSave>;
+  /** Campo parado porque mudou por fora: fica a versão de fora (devolve) ou a da pessoa (grava). */
+  takeTheirs: (id: string) => Partial<CardFields>;
+  keepMine: (id: string) => void;
   move: (id: string, status: CardStatus) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
   /** Apagados nesta aba: o endereço deles fecha em silêncio. */
@@ -62,7 +78,8 @@ function signatureOf(rows: { id: string; updated_at: string }[]): Signature {
 
 export function CardsProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("studio");
-  const [cards, setCards] = useState<ContentCard[]>([]);
+  const [rows, setCards] = useState<ContentCard[]>([]);
+  const [saves, setSaves] = useState(() => cardSaves.snapshot());
   const [state, setState] = useState<LoadState>("loading");
   const [live, setLive] = useState(true);
   const [freshIds, setFreshIds] = useState<ReadonlySet<string>>(new Set());
@@ -96,14 +113,21 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loadAll = useCallback(async (): Promise<boolean> => {
+    const epoch = cardSaves.epoch();
     const { data, error } = await getCardsClient()
       .from("content_cards")
       .select(CARD_COLUMNS)
       .order("created_at", { ascending: true })
       .limit(2000);
     if (error || !data) return false;
+    // Uma gravação começou ou terminou durante a leitura: ela está velha. A próxima checagem relê.
+    if (epoch !== cardSaves.epoch()) {
+      signature.current = "";
+      return true;
+    }
     const rows = data as unknown as ContentCard[];
     signature.current = signatureOf(rows);
+    cardSaves.observe(rows);
     applyRows(rows);
     return true;
   }, [applyRows]);
@@ -111,7 +135,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   /** Checagem leve (id + updated_at); só relê tudo se algo mudou. */
   const check = useCallback(
     async (force: boolean) => {
-      if (inFlight.current || mutating.current > 0) return;
+      if (inFlight.current || mutating.current > 0 || cardSaves.busy()) return;
       inFlight.current = true;
       try {
         if (!force) {
@@ -160,9 +184,37 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     };
   }, [check]);
 
-  const replaceCard = useCallback((row: ContentCard) => {
-    setCards((prev) => prev.map((c) => (c.id === row.id ? row : c)));
+  // A fila grava mesmo sem esta tela; enquanto ela existe, acompanha.
+  useEffect(() => {
+    const unsubscribe = cardSaves.subscribe((event) => {
+      // Na mesma passada de desenho: a linha gravada entra quando o valor sai da fila.
+      if (event.type === "row") {
+        signature.current = "";
+        setCards((prev) => prev.map((c) => (c.id === event.row.id ? event.row : c)));
+      } else if (event.type === "gone") {
+        knownIds.current?.delete(event.id);
+        setCards((prev) => prev.filter((c) => c.id !== event.id));
+      }
+      setSaves(cardSaves.snapshot());
+    });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o que mudou antes da assinatura
+    setSaves(cardSaves.snapshot());
+    void (async () => {
+      const { data } = await getCardsClient().auth.getSession();
+      if (data.session) cardSaves.bind(data.session.user.id);
+    })();
+    return unsubscribe;
   }, []);
+
+  // O que ainda não salvou vale por cima do servidor: reabrir o cartão mostra o texto da pessoa.
+  const cards = useMemo(
+    () =>
+      rows.map((card) => {
+        const unsaved = saves.get(card.id)?.unsaved;
+        return unsaved && Object.keys(unsaved).length > 0 ? { ...card, ...unsaved } : card;
+      }),
+    [rows, saves],
+  );
 
   const create: CardsContextValue["create"] = useCallback(async (fields) => {
     mutating.current += 1;
@@ -175,6 +227,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       if (error || !data) return null;
       const row = data as unknown as ContentCard;
       knownIds.current?.add(row.id);
+      cardSaves.observe([row]);
       setCards((prev) => [...prev, row]);
       return row;
     } finally {
@@ -184,36 +237,19 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const update: CardsContextValue["update"] = useCallback(
-    async (id, patch) => {
-      mutating.current += 1;
-      let before: ContentCard | undefined;
-      setCards((prev) =>
-        prev.map((c) => {
-          if (c.id !== id) return c;
-          before = c;
-          return { ...c, ...patch };
-        }),
-      );
-      try {
-        const { data, error } = await getCardsClient()
-          .from("content_cards")
-          .update(patch)
-          .eq("id", id)
-          .select(CARD_COLUMNS)
-          .single();
-        if (error || !data) {
-          if (before) replaceCard(before);
-          return false;
-        }
-        replaceCard(data as unknown as ContentCard);
-        return true;
-      } finally {
-        mutating.current -= 1;
-        signature.current = "";
-      }
-    },
-    [replaceCard],
+    (id, patch) => cardSaves.push(id, patch, { retry: false }),
+    [],
   );
+  const save: CardsContextValue["save"] = useCallback(
+    (id, patch, onSaved) => cardSaves.push(id, patch, { retry: true, onSaved }),
+    [],
+  );
+  const flushSaves: CardsContextValue["flushSaves"] = useCallback((id) => cardSaves.flush(id), []);
+  const takeTheirs: CardsContextValue["takeTheirs"] = useCallback(
+    (id) => cardSaves.takeTheirs(id),
+    [],
+  );
+  const keepMine: CardsContextValue["keepMine"] = useCallback((id) => cardSaves.keepMine(id), []);
 
   const move: CardsContextValue["move"] = useCallback(
     async (id, status) => {
@@ -230,13 +266,16 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     mutating.current += 1;
     // Marca antes de pedir: uma leitura em andamento pode tirar o cartão da lista antes da resposta.
     setDeletedHere((prev) => addDeleted(prev, id));
+    cardSaves.hold(id);
     try {
       const { error } = await getCardsClient().from("content_cards").delete().eq("id", id);
       if (error) {
         setDeletedHere((prev) => dropDeleted(prev, id));
+        cardSaves.release(id);
         return false;
       }
       knownIds.current?.delete(id);
+      cardSaves.drop(id);
       setCards((prev) => prev.filter((c) => c.id !== id));
       return true;
     } finally {
@@ -254,11 +293,32 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       refresh,
       create,
       update,
+      save,
+      flushSaves,
+      saves,
+      takeTheirs,
+      keepMine,
       move,
       remove,
       deletedHere,
     }),
-    [cards, state, live, freshIds, refresh, create, update, move, remove, deletedHere],
+    [
+      cards,
+      state,
+      live,
+      freshIds,
+      refresh,
+      create,
+      update,
+      save,
+      flushSaves,
+      saves,
+      takeTheirs,
+      keepMine,
+      move,
+      remove,
+      deletedHere,
+    ],
   );
   return <CardsContext.Provider value={value}>{children}</CardsContext.Provider>;
 }

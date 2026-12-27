@@ -1,6 +1,6 @@
 "use client";
 
-import { SparklesIcon, CloseIcon } from "@/components/icons";
+import { SparklesIcon, CloseIcon, InfoIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useCallback,
@@ -17,7 +17,6 @@ import { usePublishedToast } from "@/components/studio/published-toast";
 import { useCards } from "@/components/studio/cards-provider";
 import { useImagesData } from "@/components/studio/images-provider";
 import { PlatformIcon } from "@/components/studio/platform-icon";
-import { requeue } from "@/components/studio/requeue";
 import { focusScript, RecordButton, useRecorder } from "@/components/studio/recorder/record-button";
 import {
   AlertDialog,
@@ -43,6 +42,7 @@ import {
 import { ScriptEditor } from "@/components/studio/script-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { isDateString, todayLocal } from "@/lib/cards/calendar";
+import { canHoldLeave } from "@/lib/desktop/leave";
 import {
   CAPTION_HINT,
   isPlatform,
@@ -63,10 +63,9 @@ import { cn } from "@/lib/utils";
 export const LAST_PLATFORM_KEY = "dino.lastPlatform";
 const SAVE_DELAY_MS = 800;
 /** Tenta salvar de novo sozinho depois de uma falha (internet que caiu). */
-const RETRY_MS = 5000;
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
-export type CardEditorHandle = { flush: () => Promise<void> };
+export type CardEditorHandle = { flush: () => Promise<boolean> };
 
 function pick(card: ContentCard): CardFields {
   return {
@@ -84,6 +83,12 @@ function pick(card: ContentCard): CardFields {
 
 function sameFields(a: CardFields, b: CardFields): boolean {
   return (Object.keys(a) as (keyof CardFields)[]).every((k) => a[k] === b[k]);
+}
+
+/** Só os campos de `a` que diferem de `b`. */
+function changedFields(a: CardFields, b: CardFields): Partial<CardFields> {
+  const keys = (Object.keys(a) as (keyof CardFields)[]).filter((k) => a[k] !== b[k]);
+  return Object.fromEntries(keys.map((k) => [k, a[k]])) as Partial<CardFields>;
 }
 
 /** Valor de uma propriedade: parece texto até o mouse passar ou o foco chegar (estilo Notion). */
@@ -339,7 +344,7 @@ export function CardEditor({
   const tp = useTranslations("studio.platform");
   const tcp = useTranslations("studio.cardPage");
   const locale = useLocale();
-  const { update, remove } = useCards();
+  const { save, flushSaves, saves, takeTheirs, keepMine, remove } = useCards();
   const celebrate = usePublishedToast();
   /** O "Desfazer" do aviso pode ser tocado depois que o editor fechou. */
   const mounted = useRef(false);
@@ -354,7 +359,8 @@ export function CardEditor({
   const imageCount = imagesOf(card.id).length;
   const { start: startRecorder, recorder } = useRecorder();
   const [draft, setDraft] = useState<CardFields>(() => pick(card));
-  const [external, setExternal] = useState<CardFields | null>(null);
+  /** Campos que mudaram por fora enquanto a pessoa digitava. */
+  const [external, setExternal] = useState<Partial<CardFields> | null>(null);
   const [innerDelete, setInnerDelete] = useState(false);
   const confirmDelete = deleteOpen ?? innerDelete;
   const setConfirmDelete = onDeleteOpenChange ?? setInnerDelete;
@@ -370,52 +376,36 @@ export function CardEditor({
     onSaveStateRef.current = onSaveState;
   }, [draft, onSaveState]);
 
-  const setSaveState = useCallback((state: SaveState) => {
-    onSaveStateRef.current?.(state);
-  }, []);
-
-  const flush = useCallback(async () => {
+  /** Manda o que foi digitado para a fila de gravação. `true` quando não sobra nada por salvar. */
+  const flush = useCallback(async (): Promise<boolean> => {
     if (timer.current !== null) {
       window.clearTimeout(timer.current);
       timer.current = null;
     }
     const patch = pending.current;
-    if (Object.keys(patch).length === 0) return;
     pending.current = {};
     if (typeof patch.title === "string" && patch.title.trim() === "") {
       // título vazio não é válido: volta ao último salvo
       delete patch.title;
       setDraft((d) => ({ ...d, title: baseline.current.title }));
-      if (Object.keys(patch).length === 0) return;
     }
-    const saved = baseline.current;
-    const before = saved.status;
-    baseline.current = { ...saved, ...patch };
-    setSaveState("saving");
-    const ok = await update(card.id, patch);
-    setSaveState(ok ? "saved" : "error");
-    if (!ok) {
-      // Não salvou: volta para a fila só o que ainda está na tela. Sem isto a próxima releitura dos cartões
-      // tomaria o texto do servidor por mais novo e apagaria o que a pessoa escreveu.
-      const { again, base } = requeue(patch, pending.current, draftRef.current, saved);
-      pending.current = { ...again, ...pending.current };
-      baseline.current = { ...baseline.current, ...base };
-      if (mounted.current && timer.current === null && Object.keys(pending.current).length > 0)
-        timer.current = window.setTimeout(() => void flushRef.current(), RETRY_MS);
-    }
-    if (!ok || patch.status !== "published" || before === "published") return;
-    celebrate(draftRef.current.title, () => {
-      // Com o editor aberto, desfaz por ele: o campo acompanha sem o aviso de mudança de fora.
-      if (mounted.current) {
-        setDraft((d) => ({ ...d, status: before }));
-        baseline.current = { ...baseline.current, status: before };
-        setSaveState("saving");
-        void update(card.id, { status: before }).then((undone) =>
-          setSaveState(undone ? "saved" : "error"),
-        );
-      } else void update(card.id, { status: before });
+    if (Object.keys(patch).length === 0) return flushSaves(card.id);
+    const before = baseline.current.status;
+    baseline.current = { ...baseline.current, ...patch };
+    const publishing = patch.status === "published" && before !== "published";
+    // O aviso de "publicado" espera gravar de verdade, mesmo que só na segunda tentativa.
+    return save(card.id, patch, (row) => {
+      if (!publishing || row.status !== "published") return;
+      celebrate(draftRef.current.title, () => {
+        // Com o editor aberto, o campo acompanha sem o aviso de mudança de fora.
+        if (mounted.current) {
+          setDraft((d) => ({ ...d, status: before }));
+          baseline.current = { ...baseline.current, status: before };
+        }
+        void save(card.id, { status: before });
+      });
     });
-  }, [card.id, update, setSaveState, celebrate]);
+  }, [card.id, save, flushSaves, celebrate]);
 
   useEffect(() => {
     flushRef.current = flush;
@@ -425,6 +415,26 @@ export function CardEditor({
 
   // Ao fechar ou trocar de cartão, envia o que ficou pendente.
   useEffect(() => () => void flush(), [flush]);
+
+  // Recarregar ou sair logo depois de digitar: grava já e, onde a pergunta aparece, pede confirmação.
+  useEffect(() => {
+    const onLeave = (event: BeforeUnloadEvent) => {
+      if (Object.keys(pending.current).length === 0) return;
+      if (canHoldLeave(navigator.userAgent)) event.preventDefault();
+      void flushRef.current();
+    };
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, []);
+
+  const queued = saves.get(card.id);
+  const status: SaveState = queued?.status ?? "idle";
+  /** "Salvo" de antes de abrir não é notícia; falha e gravação em andamento são. */
+  const oldNews = useRef(status === "saved");
+  useEffect(() => {
+    if (status !== "saved") oldNews.current = false;
+    onSaveStateRef.current?.(oldNews.current ? "idle" : status);
+  }, [status]);
 
   function change<K extends keyof CardFields>(key: K, value: CardFields[K], immediate: boolean) {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -444,6 +454,7 @@ export function CardEditor({
   }
 
   // Mudança vinda de fora (o Claude): se a pessoa não digitou nada, adota; senão avisa.
+  // `card` já vem com o que está na fila por cima, então uma gravação que falha não parece mudança de fora.
   useEffect(() => {
     const server = pick(card);
     if (sameFields(server, baseline.current)) return;
@@ -454,18 +465,44 @@ export function CardEditor({
       setDraft(server);
       setExternal(null);
     } else {
-      setExternal(server);
+      const changed = changedFields(server, baseline.current);
+      setExternal((prev) => ({ ...prev, ...changed }));
     }
   }, [card]);
 
   function adoptExternal() {
-    if (!external) return;
-    pending.current = {};
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    baseline.current = external;
-    setDraft(external);
+    const theirs: Partial<CardFields> = { ...external };
+    for (const key of Object.keys(theirs) as (keyof CardFields)[]) delete pending.current[key];
+    baseline.current = { ...baseline.current, ...theirs };
+    setDraft((d) => ({ ...d, ...theirs }));
+    setExternal(null);
+    // Se o texto da pessoa já tinha ido para o banco, a versão escolhida precisa voltar para lá.
+    const write = changedFields({ ...pick(card), ...theirs }, pick(card));
+    if (Object.keys(write).length > 0) void save(card.id, write);
+  }
+
+  /** Campos parados: mudaram por fora antes de o texto da pessoa salvar. Nada é gravado até ela escolher. */
+  const conflicts = Object.keys(queued?.theirs ?? {}) as (keyof CardFields)[];
+
+  function adoptTheirs() {
+    const theirs = takeTheirs(card.id);
+    for (const key of Object.keys(theirs) as (keyof CardFields)[]) delete pending.current[key];
+    baseline.current = { ...baseline.current, ...theirs };
+    setDraft((d) => ({ ...d, ...theirs }));
     setExternal(null);
   }
+
+  const fieldNames: Record<keyof CardFields, string> = {
+    title: t("titleLabel"),
+    status: t("status"),
+    platform: t("network"),
+    record_date: t("recordDate"),
+    scheduled_date: t("date"),
+    hook: t("hook"),
+    script: t("script"),
+    caption: t("caption"),
+    notes: t("notes"),
+  };
 
   /** Lê o que está na tela, mesmo ainda não salvo. */
   function openRecorder(from: HTMLElement) {
@@ -488,17 +525,36 @@ export function CardEditor({
     draft.scheduled_date !== null &&
     draft.record_date > draft.scheduled_date;
 
-  const externalAlert = external ? (
-    <Alert>
-      <SparklesIcon aria-hidden="true" />
-      <AlertDescription className="flex flex-wrap items-center gap-3">
-        {t("claudeUpdated")}
-        <Button size="sm" variant="outline" onClick={adoptExternal}>
-          {t("showNew")}
-        </Button>
-      </AlertDescription>
-    </Alert>
-  ) : null;
+  const conflictAlert =
+    conflicts.length > 0 ? (
+      <Alert>
+        <InfoIcon aria-hidden="true" />
+        <AlertDescription className="flex flex-wrap items-center gap-3">
+          {t("conflict", {
+            fields: new Intl.ListFormat(locale).format(conflicts.map((k) => fieldNames[k])),
+          })}
+          <Button size="sm" variant="outline" onClick={adoptTheirs}>
+            {t("useNew")}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => keepMine(card.id)}>
+            {t("keepMine")}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    ) : null;
+
+  const externalAlert =
+    external && !conflictAlert ? (
+      <Alert>
+        <SparklesIcon aria-hidden="true" />
+        <AlertDescription className="flex flex-wrap items-center gap-3">
+          {t("claudeUpdated")}
+          <Button size="sm" variant="outline" onClick={adoptExternal}>
+            {t("showNew")}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    ) : null;
 
   const title = (
     <Textarea
@@ -631,9 +687,10 @@ export function CardEditor({
           <AlertDialogAction
             variant="destructive"
             onClick={async () => {
-              pending.current = {};
+              // O que está na fila só é jogado fora se o cartão for mesmo apagado.
               const ok = await remove(card.id);
               if (ok) {
+                pending.current = {};
                 removeForCard(card.id);
                 toast(t("deleted"));
                 onClosed();
@@ -656,6 +713,7 @@ export function CardEditor({
       {...imageDrop.bind}
     >
       {imageDrop.dragging ? <DropOverlay /> : null}
+      {conflictAlert}
       {externalAlert}
       {title}
       {properties}

@@ -38,7 +38,13 @@
       "dark": "Oscuro",
       "language": "Idioma",
       "logOut": "Cerrar sesión",
-      "loggingOut": "Cerrando sesión…"
+      "loggingOut": "Cerrando sesión…",
+      "unsaved": {
+        "title": "¿Cerrar sesión sin guardar?",
+        "body": "Hay cambios que todavía no se guardaron. Si cierras sesión ahora, se perderán.",
+        "stay": "Seguir aquí",
+        "leave": "Cerrar sesión de todos modos"
+      }
     }
   },
   "dashboard": {
@@ -215,10 +221,6 @@
     },
     "linkExpired": {
       "message": "Este enlace caducó, o se solicitó uno más nuevo en este navegador. Solicita un enlace nuevo."
-    },
-    "logout": {
-      "button": "Cerrar sesión",
-      "pending": "Cerrando sesión…"
     },
     "confirmLink": {
       "recoveryTitle": "Restablecer tu contraseña",
@@ -747,6 +749,9 @@
       "viaClaude": "Creada por Claude",
       "claudeUpdated": "Claude actualizó esta tarjeta.",
       "showNew": "Ver versión nueva",
+      "conflict": "Cambió en otro lugar antes de que se guardara lo tuyo: {fields}. ¿Qué versión quieres?",
+      "useNew": "Usar la nueva",
+      "keepMine": "Conservar la mía",
       "delete": "Eliminar tarjeta",
       "deleteTitle": "¿Eliminar esta tarjeta?",
       "deleteText": "Esto no se puede deshacer.",
@@ -1193,6 +1198,13 @@
       "emptyText": "Esta tarjeta aún no tiene texto para leer. Escribe el guion o pídeselo a Claude, y aparece aquí en letra grande.",
       "hookOnly": "Por ahora solo está escrito el gancho.",
       "emptyCta": "Escribir el guion"
+    },
+    "unsaved": {
+      "failed": "“{title}” todavía no se guardó",
+      "failedBody": "Deja Otto abierto: sigue intentando.",
+      "conflict": "“{title}” cambió en otro lugar",
+      "conflictBody": "Abre la tarjeta y elige con qué versión te quedas.",
+      "open": "Abrir tarjeta"
     }
   }
 }

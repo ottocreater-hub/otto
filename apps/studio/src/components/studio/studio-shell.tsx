@@ -11,6 +11,7 @@ import { DesktopCommands } from "@/components/studio/desktop-commands";
 import { ImagesProvider } from "@/components/studio/images-provider";
 import { NewCardFab } from "@/components/studio/new-card-button";
 import { SearchProvider } from "@/components/studio/search";
+import { UnsavedNotice } from "@/components/studio/unsaved-notice";
 
 /**
  * Estrutura do app e dados comuns: lista de cartões (com checagem periódica), barra lateral, cabeçalho do celular,
@@ -34,6 +35,10 @@ export function StudioShell({ email, children }: { email: string; children: Reac
           </Suspense>
           <NewCardFab />
           <BottomNav />
+          {/* Cartão fechado com texto sem salvar: avisa e leva de volta a ele. */}
+          <Suspense fallback={null}>
+            <UnsavedNotice />
+          </Suspense>
           {/* Confirma a troca de senha e limpa o "?updated=1" do endereço. */}
           <Suspense fallback={null}>
             <PasswordUpdatedToast />

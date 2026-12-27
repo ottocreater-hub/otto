@@ -23,7 +23,13 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { placeSlashMenu, SLASH_GAP } from "@/lib/cards/slash-menu";
-import { looksLikeMarkdown, normalizeLinkUrl, scriptExtensions } from "@/lib/cards/script-markdown";
+import {
+  changedByPerson,
+  compactLinks,
+  looksLikeMarkdown,
+  normalizeLinkUrl,
+  scriptExtensions,
+} from "@/lib/cards/script-markdown";
 import { cn } from "@/lib/utils";
 
 type BlockId = "h1" | "h2" | "h3" | "bullet" | "numbered" | "task" | "quote" | "divider";
@@ -185,8 +191,9 @@ export function ScriptEditor({
           return true;
         },
       },
-      onUpdate: ({ editor: ed }) => {
-        const md = ed.getMarkdown();
+      onUpdate: ({ editor: ed, transaction }) => {
+        if (!changedByPerson(transaction)) return;
+        const md = compactLinks(ed.getMarkdown());
         if (md.length > max) {
           // passou do limite: desfaz o que acabou de entrar
           setLimitHit(true);

@@ -2,8 +2,9 @@
 
 import { FilterIcon, RefreshIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import { showUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,6 @@ import { cn } from "@/lib/utils";
 /** Filtro de rede guardado na URL (`?platform=tiktok,youtube`). Vale para quadro e calendário. */
 export function usePlatformFilter() {
   const params = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const selected = parsePlatforms(params.get("platform"));
   const set = useCallback(
@@ -31,9 +31,9 @@ export function usePlatformFilter() {
       if (next.length === 0) q.delete("platform");
       else q.set("platform", next.join(","));
       const s = q.toString();
-      router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
+      showUrl(s ? `${pathname}?${s}` : pathname, { replace: true });
     },
-    [params, pathname, router],
+    [params, pathname],
   );
   return { selected, set };
 }

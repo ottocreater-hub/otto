@@ -4,6 +4,7 @@ import {
   normalizeLinkUrl,
   normalizeScript,
   parseScript,
+  compactLinks,
 } from "@/lib/cards/script-markdown";
 
 describe("roteiro em Markdown", () => {
@@ -207,5 +208,26 @@ describe("texto colado", () => {
     expect(looksLikeMarkdown("- [ ] fazer")).toBe(true);
     expect(looksLikeMarkdown("isto é **forte**")).toBe(true);
     expect(looksLikeMarkdown("uma frase qualquer, sem marcas.\nOutra linha.")).toBe(false);
+  });
+});
+
+describe("endereço solto", () => {
+  const url = "https://example.com/a?b=1";
+
+  it("continua curto depois de editar", () => {
+    for (const text of [url, `veja ${url} hoje`, `- ${url}\n- fim`, `Fonte: ${url}.`]) {
+      expect(compactLinks(normalizeScript(text))).toBe(text);
+    }
+  });
+
+  it("não mexe em link com rótulo, imagem escrita ou código", () => {
+    for (const text of [
+      `[aqui](${url})`,
+      `![${url}](${url})`,
+      `\`\`\`\n[${url}](${url})\n\`\`\``,
+      `\`[${url}](${url})\``,
+    ]) {
+      expect(compactLinks(text)).toBe(text);
+    }
   });
 });

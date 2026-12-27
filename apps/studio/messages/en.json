@@ -38,7 +38,13 @@
       "dark": "Dark",
       "language": "Language",
       "logOut": "Log out",
-      "loggingOut": "Logging out…"
+      "loggingOut": "Logging out…",
+      "unsaved": {
+        "title": "Log out without saving?",
+        "body": "Some changes haven’t been saved yet. If you log out now, they will be lost.",
+        "stay": "Stay here",
+        "leave": "Log out anyway"
+      }
     }
   },
   "dashboard": {
@@ -215,10 +221,6 @@
     },
     "linkExpired": {
       "message": "This link has expired, or a newer one was requested in this browser. Please request a new link."
-    },
-    "logout": {
-      "button": "Log out",
-      "pending": "Logging out…"
     },
     "confirmLink": {
       "recoveryTitle": "Reset your password",
@@ -747,6 +749,9 @@
       "viaClaude": "Created by Claude",
       "claudeUpdated": "Claude updated this card.",
       "showNew": "Show new version",
+      "conflict": "Changed somewhere else before yours was saved: {fields}. Which version do you want?",
+      "useNew": "Use the new one",
+      "keepMine": "Keep mine",
       "delete": "Delete card",
       "deleteTitle": "Delete this card?",
       "deleteText": "This can't be undone.",
@@ -1193,6 +1198,13 @@
       "emptyText": "This card has no text to read yet. Write the script or ask Claude, and it shows up here in large type.",
       "hookOnly": "Only the hook is written so far.",
       "emptyCta": "Write the script"
+    },
+    "unsaved": {
+      "failed": "“{title}” isn’t saved yet",
+      "failedBody": "Keep Otto open: it keeps trying.",
+      "conflict": "“{title}” changed somewhere else",
+      "conflictBody": "Open the card and choose which version to keep.",
+      "open": "Open card"
     }
   }
 }

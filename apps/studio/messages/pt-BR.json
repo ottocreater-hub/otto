@@ -38,7 +38,13 @@
       "dark": "Escuro",
       "language": "Idioma",
       "logOut": "Sair",
-      "loggingOut": "Saindo…"
+      "loggingOut": "Saindo…",
+      "unsaved": {
+        "title": "Sair sem salvar?",
+        "body": "Há mudanças que ainda não foram salvas. Se você sair agora, elas serão perdidas.",
+        "stay": "Continuar aqui",
+        "leave": "Sair mesmo assim"
+      }
     }
   },
   "dashboard": {
@@ -215,10 +221,6 @@
     },
     "linkExpired": {
       "message": "Este link expirou, ou um mais novo foi pedido neste navegador. Peça um novo link."
-    },
-    "logout": {
-      "button": "Sair",
-      "pending": "Saindo…"
     },
     "confirmLink": {
       "recoveryTitle": "Redefinir sua senha",
@@ -747,6 +749,9 @@
       "viaClaude": "Criado pelo Claude",
       "claudeUpdated": "O Claude atualizou este cartão.",
       "showNew": "Ver versão nova",
+      "conflict": "Mudou em outro lugar antes de o seu ser salvo: {fields}. Qual versão você quer?",
+      "useNew": "Usar a nova",
+      "keepMine": "Manter a minha",
       "delete": "Excluir cartão",
       "deleteTitle": "Excluir este cartão?",
       "deleteText": "Isso não pode ser desfeito.",
@@ -1193,6 +1198,13 @@
       "emptyText": "Este cartão ainda não tem texto para ler. Escreva o roteiro ou peça ao Claude, e ele aparece aqui em letra grande.",
       "hookOnly": "Por enquanto só o gancho está escrito.",
       "emptyCta": "Escrever o roteiro"
+    },
+    "unsaved": {
+      "failed": "“{title}” ainda não foi salvo",
+      "failedBody": "Deixe o Otto aberto: ele continua tentando.",
+      "conflict": "“{title}” mudou em outro lugar",
+      "conflictBody": "Abra o cartão e escolha qual versão fica.",
+      "open": "Abrir cartão"
     }
   }
 }
