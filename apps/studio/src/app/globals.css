@@ -356,12 +356,12 @@
 .script-editor .script-prose {
   min-height: 5.5rem;
   outline: none;
-  /* 16 px no celular, para o iPhone não dar zoom; 15 px nas telas maiores. */
+  /* 16 px no toque, para o iPhone não dar zoom (também deitado); 15 px nas telas maiores com mouse. */
   font-size: 1rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-@media (width >= 48rem) {
+@media (width >= 48rem) and (pointer: fine) {
   .script-editor .script-prose {
     font-size: 0.9375rem;
   }

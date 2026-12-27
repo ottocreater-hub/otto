@@ -281,7 +281,7 @@ function SearchBody({ onClose, onLeave }: { onClose: () => void; onLeave: () => 
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-[15px]"
+          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:pointer-fine:text-[15px]"
         />
         {/* No celular a busca ocupa a tela toda: sem Esc nem fundo para tocar. */}
         <Button
