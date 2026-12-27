@@ -43,6 +43,7 @@ export function classifyRpcError(error: RpcError): McpErrorCode | null {
       if (message === "rate_limited") return "rate_limited";
       if (message === "card_limit_reached") return "card_limit_reached";
       if (message === "image_limit_reached") return "image_limit_reached";
+      if (message === "storage_quota_reached") return "storage_quota_reached";
       return null;
     default:
       return null;

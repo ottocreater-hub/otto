@@ -194,6 +194,7 @@ export const MCP_ERROR_CODES = [
   "unsupported_type",
   "too_large",
   "image_limit_reached",
+  "storage_quota_reached",
   "length_required",
 ] as const;
 export type McpErrorCode = (typeof MCP_ERROR_CODES)[number];

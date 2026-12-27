@@ -198,6 +198,11 @@ async function toApiError(res: Response, scope: "card" | "image" = "card"): Prom
       return new ApiError("The image is larger than the 10 MB limit.", "invalid");
     case "image_limit_reached":
       return new ApiError("This card already has the maximum of 10 images.", "invalid");
+    case "storage_quota_reached":
+      return new ApiError(
+        "The account's 500 MB of image space is full. Delete some images in Otto first.",
+        "invalid",
+      );
     case "card_limit_reached":
       return new ApiError("This account reached the limit of 2000 cards.", "invalid");
   }

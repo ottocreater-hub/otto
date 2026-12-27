@@ -604,6 +604,7 @@ describe("add_card_image", () => {
     const cases: [number, string, RegExp][] = [
       [429, "rate_limited", /60/],
       [409, "image_limit_reached", /maximum of 10/],
+      [409, "storage_quota_reached", /500 MB/],
       [400, "invalid_image", /not a valid/],
       [413, "too_large", /10 MB/],
     ];

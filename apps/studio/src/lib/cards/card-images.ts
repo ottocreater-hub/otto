@@ -20,6 +20,8 @@ export {
 
 export const IMAGE_MAX_BYTES = IMAGE_LIMITS.maxBytes;
 export const IMAGE_MAX_PER_CARD = IMAGE_LIMITS.perCard;
+/** Espaço total por pessoa, como aparece no texto `errQuota`. */
+export const IMAGE_QUOTA_LABEL = `${IMAGE_LIMITS.userQuotaBytes / 1024 / 1024} MB`;
 /** `accept` do seletor de arquivos. Sem HEIC: a galeria do iPhone converte para JPEG sozinha. */
 export const IMAGE_ACCEPT = IMAGE_MIME_TYPES.join(",");
 
@@ -36,7 +38,8 @@ export type CardImage = {
 };
 
 /** Chaves de erro (textos em `studio.images.*`). */
-export type ImageErrorKey = "errType" | "errSize" | "errCount" | "errFull" | "errNetwork";
+export type ImageErrorKey =
+  "errType" | "errSize" | "errCount" | "errFull" | "errQuota" | "errNetwork";
 
 export type ImageIssue = {
   id: string;
@@ -108,6 +111,9 @@ export function failureFromStorage(
   statusCode: string | number | undefined,
   message: string,
 ): UploadFailure {
+  // Recusas do banco (20261227000010): tentar de novo não adianta.
+  if (message === "image_limit_reached") return { key: "errFull", retryable: false };
+  if (message === "storage_quota_reached") return { key: "errQuota", retryable: false };
   const status = Number(statusCode);
   if (status === 413 || /exceeded|too large|maximum/i.test(message)) {
     return { key: "errSize", retryable: false };

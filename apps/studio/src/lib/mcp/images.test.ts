@@ -277,6 +277,7 @@ describe("handleAddCardImage", () => {
       [{ code: "P0002", message: "card_not_found" }, 404, "card_not_found"],
       [{ code: "P0001", message: "rate_limited" }, 429, "rate_limited"],
       [{ code: "P0001", message: "image_limit_reached" }, 409, "image_limit_reached"],
+      [{ code: "P0001", message: "storage_quota_reached" }, 409, "storage_quota_reached"],
       [{ code: "22023", message: "invalid_image" }, 400, "invalid_image"],
       [{ code: "28000", message: "invalid_token" }, 401, "invalid_token"],
     ];

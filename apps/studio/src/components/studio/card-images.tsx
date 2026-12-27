@@ -30,7 +30,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { IMAGE_ACCEPT, IMAGE_MAX_PER_CARD, type CardImage } from "@/lib/cards/card-images";
+import {
+  IMAGE_ACCEPT,
+  IMAGE_MAX_PER_CARD,
+  IMAGE_QUOTA_LABEL,
+  type CardImage,
+} from "@/lib/cards/card-images";
 import { cn } from "@/lib/utils";
 
 function isFileDrag(e: DragEvent) {
@@ -363,7 +368,11 @@ export function CardImages({ cardId }: { cardId: string }) {
           <ul role="list" className="min-w-0 flex-1 space-y-1">
             {problems.map((p) => (
               <li key={p.id}>
-                {t(p.key, { name: p.name ?? "", count: p.count ?? 0, max: IMAGE_MAX_PER_CARD })}
+                {t(p.key, {
+                  name: p.name ?? "",
+                  count: p.count ?? 0,
+                  max: p.key === "errQuota" ? IMAGE_QUOTA_LABEL : IMAGE_MAX_PER_CARD,
+                })}
               </li>
             ))}
           </ul>
