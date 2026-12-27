@@ -17,6 +17,7 @@ const STATUS: Record<McpErrorCode, number> = {
   unsupported_type: 400,
   too_large: 413,
   image_limit_reached: 409,
+  storage_quota_reached: 409,
   length_required: 411,
 };
 
@@ -38,6 +39,8 @@ const MESSAGE: Record<McpErrorCode, string> = {
   unsupported_type: "Only jpg, png, webp and gif images are accepted.",
   too_large: "The image is larger than 10 MB.",
   image_limit_reached: "This card already has 10 images. Remove one in Otto first.",
+  storage_quota_reached:
+    "The account's 500 MB of image space is full. Delete some images in Otto first.",
   length_required: "The request needs a Content-Length header.",
 };
 

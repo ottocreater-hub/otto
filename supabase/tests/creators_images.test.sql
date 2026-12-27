@@ -1,7 +1,7 @@
 -- Imagens nos cartões (Júlia): card_images, fila de limpeza, bucket `card-images`, RPCs e `images` no MCP.
 -- Não supõe banco vazio: usa usuários próprios (@example.test) e conta só as linhas deles. Rodar: pnpm db:test
 begin;
-select plan(117);
+select plan(118);
 
 create temp table _u (k text primary key, id uuid not null);
 insert into _u select k, gen_random_uuid() from unnest(array['a','b','q','rate','lim','conf']) as k;
@@ -327,7 +327,13 @@ select throws_ok($$select pg_temp.reserve('q_over', 'q', 'image/jpeg', 101)$$, '
 select lives_ok($$select pg_temp.reserve('q_ok', 'q', 'image/jpeg', 100)$$, 'exatamente 500 MB é aceito');
 select throws_ok($$select pg_temp.reserve('q_pend', 'q', 'image/jpeg', 1)$$, 'P0001', 'storage_quota_reached', 'reserva pendente (ainda sem arquivo) conta pelo tamanho declarado');
 select is((public.card_images_usage() ->> 'used_bytes')::bigint, 524287900::bigint, 'usage não conta reserva sem arquivo');
-select lives_ok($$select pg_temp.upload('q_ok', 500, 'image/jpeg', 'image/webp', 100)$$, 'sobe um arquivo maior que o declarado (600 bytes reais)');
+select throws_ok($$select pg_temp.upload('q_ok', 500, 'image/jpeg', 'image/webp', 100)$$, '42501', 'storage_quota_reached', 'arquivo maior que o declarado (600 bytes reais) é barrado já na gravação');
+select lives_ok($$select pg_temp.upload('q_ok', 1, 'image/jpeg', 'image/webp', 1)$$, 'dentro do espaço, a gravação passa');
+-- o confirm continua conferindo os bytes reais: aqui o arquivo "cresce" sem passar por um INSERT
+reset role;
+update storage.objects set metadata = metadata || '{"size":500}' where bucket_id = 'card-images' and name = pg_temp.sp('q_ok');
+set local role authenticated;
+select pg_temp.as_user('q');
 select throws_ok($$select public.confirm_card_image(pg_temp.rid('q_ok'))$$, 'P0001', 'storage_quota_reached', 'confirmar com os bytes reais acima do teto é recusado');
 reset role;
 
