@@ -95,7 +95,7 @@ export function AppSidebar({ email }: { email: string }) {
               data-nav={href}
               className={cn(
                 ITEM,
-                active && "bg-sidebar-accent font-medium",
+                active && "bg-accent font-semibold text-accent-foreground hover:bg-accent",
                 href === "/connect" && "mt-auto",
               )}
             >

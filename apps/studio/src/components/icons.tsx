@@ -78,6 +78,9 @@ export { CloseCircleIcon as ErrorIcon } from "@solar-icons/react/linear/close-ci
 export { ClockCircleIcon as ClockIcon } from "@solar-icons/react/linear/clock-circle";
 export { AlarmIcon as OverdueIcon } from "@solar-icons/react/linear/alarm";
 export { UnlinkIcon } from "@solar-icons/react/linear/unlink";
+// Cheios: o botão de tocar do modo gravação.
+export { PlayIcon } from "@solar-icons/react/bold/play";
+export { PauseIcon } from "@solar-icons/react/bold/pause";
 export { CloudOffIcon } from "@solar-icons/react/linear/cloud-off";
 
 // Editor do roteiro

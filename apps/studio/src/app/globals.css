@@ -369,6 +369,7 @@
 .script-editor .script-prose > * + * {
   margin-top: 0.4rem;
 }
+/* Os títulos do roteiro ficam abaixo do nome da seção "Roteiro", para não parecerem seções do cartão. */
 .script-editor .script-prose h1,
 .script-editor .script-prose h2,
 .script-editor .script-prose h3 {
@@ -376,17 +377,24 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.3;
-  margin-top: 1.2em;
+  margin-bottom: 4px;
   text-wrap: balance;
 }
 .script-editor .script-prose h1 {
-  font-size: 1.375rem;
+  font-size: 1.0625rem;
+  margin-top: 20px;
 }
 .script-editor .script-prose h2 {
-  font-size: 1.1875rem;
+  font-size: 0.9375rem;
+  margin-top: 18px;
 }
 .script-editor .script-prose h3 {
-  font-size: 1.0625rem;
+  font-size: 0.875rem;
+  margin-top: 14px;
+  color: var(--muted-foreground);
+}
+.script-editor .script-prose :is(h1, h2, h3) + :not(h1, h2, h3) {
+  margin-top: 0;
 }
 .script-editor .script-prose > :first-child {
   margin-top: 0;
@@ -497,6 +505,10 @@
   height: var(--strip);
   pointer-events: none;
   -webkit-app-region: drag;
+}
+/* Com a ficha aberta o resto da página não recebe clique, mas o aviso com "Desfazer" precisa receber. */
+[data-sonner-toast][data-visible="true"] {
+  pointer-events: auto;
 }
 /* O Electron ignora z-index na área de arrastar: tudo que é clicável precisa sair dela. */
 [data-desktop]

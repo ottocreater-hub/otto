@@ -13,9 +13,11 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { CardImages, DropOverlay, useCardImageDrop } from "@/components/studio/card-images";
+import { usePublishedToast } from "@/components/studio/published-toast";
 import { useCards } from "@/components/studio/cards-provider";
 import { useImagesData } from "@/components/studio/images-provider";
 import { PlatformIcon } from "@/components/studio/platform-icon";
+import { focusScript, RecordButton, useRecorder } from "@/components/studio/recorder/record-button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -271,7 +273,7 @@ function Block({
 }) {
   return (
     <div className="grid gap-1.5">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Label htmlFor={id} className="text-[15px] font-semibold">
           {label}
         </Label>
@@ -333,9 +335,19 @@ export function CardEditor({
   const tcp = useTranslations("studio.cardPage");
   const locale = useLocale();
   const { update, remove } = useCards();
+  const celebrate = usePublishedToast();
+  /** O "Desfazer" do aviso pode ser tocado depois que o editor fechou. */
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const imageDrop = useCardImageDrop(card.id);
   const { imagesOf, removeForCard } = useImagesData();
   const imageCount = imagesOf(card.id).length;
+  const { start: startRecorder, recorder } = useRecorder();
   const [draft, setDraft] = useState<CardFields>(() => pick(card));
   const [external, setExternal] = useState<CardFields | null>(null);
   const [innerDelete, setInnerDelete] = useState(false);
@@ -370,11 +382,24 @@ export function CardEditor({
       setDraft((d) => ({ ...d, title: baseline.current.title }));
       if (Object.keys(patch).length === 0) return;
     }
+    const before = baseline.current.status;
     baseline.current = { ...baseline.current, ...patch };
     setSaveState("saving");
     const ok = await update(card.id, patch);
     setSaveState(ok ? "saved" : "error");
-  }, [card.id, update, setSaveState]);
+    if (!ok || patch.status !== "published" || before === "published") return;
+    celebrate(draftRef.current.title, () => {
+      // Com o editor aberto, desfaz por ele: o campo acompanha sem o aviso de mudança de fora.
+      if (mounted.current) {
+        setDraft((d) => ({ ...d, status: before }));
+        baseline.current = { ...baseline.current, status: before };
+        setSaveState("saving");
+        void update(card.id, { status: before }).then((undone) =>
+          setSaveState(undone ? "saved" : "error"),
+        );
+      } else void update(card.id, { status: before });
+    });
+  }, [card.id, update, setSaveState, celebrate]);
 
   useImperativeHandle(ref, () => ({ flush }), [flush]);
 
@@ -420,6 +445,21 @@ export function CardEditor({
     baseline.current = external;
     setDraft(external);
     setExternal(null);
+  }
+
+  /** Lê o que está na tela, mesmo ainda não salvo. */
+  function openRecorder(from: HTMLElement) {
+    void flush();
+    void startRecorder(
+      {
+        cardId: card.id,
+        title: draft.title.trim() || t("noTitle"),
+        hook: draft.hook,
+        script: draft.script,
+      },
+      from,
+      () => focusScript(),
+    );
   }
 
   const over = draft.caption.length > CAPTION_HINT[draft.platform];
@@ -504,7 +544,12 @@ export function CardEditor({
       id={`card-${key}`}
       label={t(key)}
       extra={
-        key === "caption" && draft.caption.length > 0 ? (
+        key === "script" ? (
+          <RecordButton
+            highlight={draft.status === "recording"}
+            onClick={(e) => openRecorder(e.currentTarget)}
+          />
+        ) : key === "caption" && draft.caption.length > 0 ? (
           <span
             className={cn(
               "text-xs tabular-nums text-muted-foreground",
@@ -606,6 +651,7 @@ export function CardEditor({
         })}
       </p>
       {deleteDialog}
+      {recorder}
     </div>
   );
 }

@@ -323,7 +323,7 @@ function SearchBody({ onClose, onLeave }: { onClose: () => void; onLeave: () => 
                     id={optionId(item.id)}
                     role="option"
                     aria-selected={optionId(item.id) === activeId}
-                    className="flex h-10 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-sm aria-selected:bg-secondary max-sm:h-11"
+                    className="flex h-10 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground max-sm:h-11"
                     // O foco fica no campo: as setas e o Enter continuam valendo.
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseMove={() => setActive(items.findIndex((i) => i.id === item.id))}

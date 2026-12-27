@@ -10,6 +10,7 @@ import {
   Heading3Icon,
   ItalicIcon,
   LinkIcon,
+  UnlinkIcon,
   BulletListIcon,
   ChecklistIcon,
   NumberedListIcon,
@@ -356,6 +357,9 @@ function useEscapeGuard(active: boolean, onEscape: () => void) {
   }, [active]);
 }
 
+/** Nome do menu de seleção, para pedir que ele se reposicione. */
+const SELECTION_BAR = "selectionBar";
+
 /** Barrinha que aparece sobre o texto selecionado: negrito, itálico e link. */
 function SelectionBar({ editor }: { editor: Editor }) {
   const t = useTranslations("studio.card.editor");
@@ -400,6 +404,15 @@ function SelectionBar({ editor }: { editor: Editor }) {
     }
   }
 
+  // A barra muda de largura ao virar a barra do link: reposicionar, para não passar da tela.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (editor.isDestroyed) return;
+      editor.view.dispatch(editor.state.tr.setMeta(SELECTION_BAR, "updatePosition"));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editor, linking]);
+
   useEscapeGuard(linking, () => {
     setLinking(false);
     editor.commands.focus();
@@ -408,14 +421,20 @@ function SelectionBar({ editor }: { editor: Editor }) {
   return (
     <BubbleMenu
       editor={editor}
-      options={{ placement: "top", offset: 8 }}
+      pluginKey={SELECTION_BAR}
+      options={{ placement: "top", offset: 8, shift: { padding: 16 } }}
       shouldShow={({ editor: ed, state: s, from, to }) =>
         ed.isEditable && !s.selection.empty && from !== to && !ed.isActive("codeBlock")
       }
-      className="z-30 flex items-center gap-0.5 rounded-xl bg-popover p-1 text-popover-foreground shadow-float"
+      // No celular a barra do link ocupa a largura da tela, para "Aplicar" caber inteiro. O "!" vence a largura
+      // que o menu põe no próprio elemento.
+      className={cn(
+        "z-30 flex items-center gap-0.5 rounded-xl bg-popover p-1 text-popover-foreground shadow-float",
+        linking && "max-md:!w-[calc(100vw-2rem)]",
+      )}
     >
       {linking ? (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 max-md:w-full">
           <Input
             autoFocus
             value={url}
@@ -428,14 +447,22 @@ function SelectionBar({ editor }: { editor: Editor }) {
             aria-label={t("linkUrl")}
             aria-invalid={invalid}
             title={invalid ? t("linkInvalid") : undefined}
-            className="h-8 w-52 max-md:h-11"
+            className="h-8 w-52 max-md:h-11 max-md:min-w-0 max-md:flex-1"
           />
           <Button type="button" size="sm" onClick={applyLink}>
             {t("linkApply")}
           </Button>
           {state.link ? (
-            <Button type="button" size="sm" variant="ghost" onClick={removeLink}>
-              {t("linkRemove")}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              title={t("linkRemove")}
+              className="max-md:size-11 max-md:px-0"
+              onClick={removeLink}
+            >
+              <UnlinkIcon aria-hidden="true" className="md:hidden" />
+              <span className="max-md:sr-only">{t("linkRemove")}</span>
             </Button>
           ) : null}
         </div>

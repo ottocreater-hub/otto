@@ -10,6 +10,8 @@ import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { FRAME_BAR, FRAME_TITLE, ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
+import { usePublishedToast } from "@/components/studio/published-toast";
+import { focusScript, RecordButton, useRecorder } from "@/components/studio/recorder/record-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,9 +30,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { addDays, isDateString, todayLocal } from "@/lib/cards/calendar";
-import type { CardStatus } from "@/lib/cards/model";
+import type { CardStatus, ContentCard } from "@/lib/cards/model";
 import { reschedule } from "@/lib/cards/reschedule";
-import { buildToday, type TodayItem } from "@/lib/cards/today";
+import { buildToday, isRecordPending, type TodayItem } from "@/lib/cards/today";
 import { formatLongDate, formatShortDate } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +40,9 @@ import { cn } from "@/lib/utils";
 const OVERDUE_SHOWN = 3;
 /** No celular a área de toque tem pelo menos 44 px. */
 const LINK = "px-0 max-sm:min-h-11";
+
+/** Tempo do preenchimento do círculo ao publicar, com uma folga para ser visto. */
+const FILL_MS = 240;
 
 const itemKey = (item: TodayItem) => `${item.card.id}:${item.tag}`;
 
@@ -73,6 +78,29 @@ function useReschedule() {
   };
 }
 
+const OVERDUE_ROWS = 'section[aria-labelledby="today-overdue"] li';
+
+/**
+ * A linha remarcada sai da lista e levaria o foco junto. Ele vai para o "Remarcar" do próximo
+ * atrasado (ou do anterior) e, sem nenhum, para o título "Para hoje".
+ */
+function keepFocusNear(row: Element | null) {
+  const index = row ? [...document.querySelectorAll(OVERDUE_ROWS)].indexOf(row) : -1;
+  if (index < 0) return;
+  // Depois de a tela redesenhar e de o menu (ou o diálogo) devolver o foco dele.
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      const rows = document.querySelectorAll(OVERDUE_ROWS);
+      const near = rows[index] ?? rows[index - 1];
+      const target =
+        near?.querySelector<HTMLElement>("[data-reschedule]") ??
+        document.getElementById("today-now") ??
+        document.getElementById("today-clear");
+      target?.focus();
+    }),
+  );
+}
+
 function Reschedule({ item, today }: { item: TodayItem; today: string }) {
   const t = useTranslations("studio.today");
   const tCard = useTranslations("studio.card");
@@ -82,7 +110,10 @@ function Reschedule({ item, today }: { item: TodayItem; today: string }) {
   const [date, setDate] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
   const label = t("rescheduleLabel", { title: item.card.title || tCard("noTitle") });
-  const move = (to: string) => void run([item], to);
+  const move = (to: string) => {
+    keepFocusNear(trigger.current?.closest("li") ?? null);
+    void run([item], to);
+  };
 
   return (
     <>
@@ -90,6 +121,7 @@ function Reschedule({ item, today }: { item: TodayItem; today: string }) {
         <DropdownMenuTrigger asChild>
           <Button
             ref={trigger}
+            data-reschedule
             variant="outline"
             size="sm"
             aria-label={label}
@@ -156,11 +188,17 @@ function Reschedule({ item, today }: { item: TodayItem; today: string }) {
   );
 }
 
-function Row({ item, today }: { item: TodayItem; today: string }) {
+/** Abrir o modo gravação a partir de uma linha de "Para hoje". */
+type OnRecord = (item: TodayItem, from: HTMLElement) => void;
+
+function Row({ item, today, onRecord }: { item: TodayItem; today: string; onRecord?: OnRecord }) {
   const t = useTranslations("studio.today");
   const tCard = useTranslations("studio.card");
   const { open } = useCardUrl();
   const { update } = useCards();
+  const celebrate = usePublishedToast();
+  /** Publicando: o círculo se preenche antes de a linha sair da lista. */
+  const [filled, setFilled] = useState(false);
   const { card, tag, daysLate } = item;
   const title = card.title || tCard("noTitle");
 
@@ -177,21 +215,24 @@ function Row({ item, today }: { item: TodayItem; today: string }) {
   async function mark() {
     if (!target) return;
     const before = card.status;
+    const publishing = target === "published";
+    if (publishing) {
+      setFilled(true);
+      await new Promise((done) => window.setTimeout(done, FILL_MS));
+    }
     const ok = await update(card.id, { status: target });
     if (!ok) {
+      setFilled(false);
       toast.error(t("markError"));
       return;
     }
-    toast(t(tag === "record" ? "markedRecorded" : "markedPublished", { title }), {
-      action: {
-        label: t("undo"),
-        onClick: () => {
-          void update(card.id, { status: before }).then((undone) => {
-            if (!undone) toast.error(t("markError"));
-          });
-        },
-      },
-    });
+    const undo = () => {
+      void update(card.id, { status: before }).then((undone) => {
+        if (!undone) toast.error(t("markError"));
+      });
+    };
+    if (publishing) celebrate(card.title, undo);
+    else toast(t("markedRecorded", { title }), { action: { label: t("undo"), onClick: undo } });
   }
 
   return (
@@ -202,13 +243,26 @@ function Row({ item, today }: { item: TodayItem; today: string }) {
           <button
             type="button"
             aria-label={t(tag === "record" ? "markRecordedLabel" : "markPublishedLabel", { title })}
+            disabled={filled}
             onClick={() => void mark()}
             className="group/check flex size-11 items-center justify-center rounded-full focus-visible:-outline-offset-8 focus-visible:outline-2 focus-visible:outline-solid"
           >
-            <span className="flex size-[22px] items-center justify-center rounded-full border border-muted-foreground/80 transition-colors duration-150 group-hover/check:border-primary">
+            <span
+              className={cn(
+                "flex size-[22px] items-center justify-center rounded-full border transition-colors duration-180 ease-dino motion-reduce:transition-none",
+                filled
+                  ? "border-primary bg-primary"
+                  : "border-muted-foreground/80 group-hover/check:border-primary",
+              )}
+            >
               <CheckIcon
                 aria-hidden="true"
-                className="size-3 text-primary opacity-0 transition-opacity duration-150 group-hover/check:opacity-100"
+                className={cn(
+                  "size-3 transition-opacity duration-180 ease-dino motion-reduce:transition-none",
+                  filled
+                    ? "text-primary-foreground opacity-100"
+                    : "text-primary opacity-0 group-hover/check:opacity-100",
+                )}
               />
             </span>
           </button>
@@ -230,15 +284,28 @@ function Row({ item, today }: { item: TodayItem; today: string }) {
         </span>
       </button>
       {daysLate > 0 ? <Reschedule item={item} today={today} /> : null}
+      {onRecord && tag === "record" && target ? (
+        <RecordButton compact onClick={(e) => onRecord(item, e.currentTarget)} />
+      ) : null}
     </li>
   );
 }
 
-function RowList({ items, label, today }: { items: TodayItem[]; label: string; today: string }) {
+function RowList({
+  items,
+  label,
+  today,
+  onRecord,
+}: {
+  items: TodayItem[];
+  label: string;
+  today: string;
+  onRecord?: OnRecord;
+}) {
   return (
     <ul aria-label={label} className="divide-y">
       {items.map((item) => (
-        <Row key={itemKey(item)} item={item} today={today} />
+        <Row key={itemKey(item)} item={item} today={today} onRecord={onRecord} />
       ))}
     </ul>
   );
@@ -248,13 +315,59 @@ function SectionTitle({ id, title, count }: { id: string; title: string; count?:
   return (
     <h2
       id={id}
-      className="text-xl leading-[26px] font-semibold tracking-[-0.014em] desktop:sm:text-[17px] desktop:sm:leading-6"
+      // Recebe o foco quando a última linha atrasada é remarcada.
+      tabIndex={-1}
+      className="text-xl leading-[26px] font-semibold tracking-[-0.014em] outline-none desktop:sm:text-[17px] desktop:sm:leading-6"
     >
       {title}
       {count ? (
         <span className="ml-1.5 font-normal text-muted-foreground tabular-nums">{count}</span>
       ) : null}
     </h2>
+  );
+}
+
+/**
+ * O quanto do dia já saiu: publicar hoje e já publicado, gravar hoje e já depois de Gravação.
+ * Atrasados não entram.
+ */
+function countToday(cards: readonly ContentCard[], today: string) {
+  let done = 0;
+  let total = 0;
+  for (const card of cards) {
+    if (card.scheduled_date === today) {
+      total += 1;
+      if (card.status === "published") done += 1;
+    }
+    if (card.record_date === today) {
+      total += 1;
+      if (!isRecordPending(card)) done += 1;
+    }
+  }
+  return { done, total };
+}
+
+function DayProgress({ done, total }: { done: number; total: number }) {
+  const t = useTranslations("studio.today");
+  if (total === 0) return null;
+  const text = t("progress", { done, total });
+  return (
+    <div
+      role="progressbar"
+      aria-label={text}
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={done}
+      className="flex items-center gap-2.5 text-[13px] text-muted-foreground tabular-nums"
+    >
+      <span aria-hidden="true">{text}</span>
+      <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-border">
+        <span
+          className="block h-full rounded-full bg-primary transition-[width] duration-180 ease-dino motion-reduce:transition-none"
+          style={{ width: `${(done / total) * 100}%` }}
+        />
+      </span>
+    </div>
   );
 }
 
@@ -346,6 +459,21 @@ export function TodayView() {
   const { open } = useCardUrl();
   const today = useMemo(() => todayLocal(), []);
   const sections = useMemo(() => buildToday(cards, today), [cards, today]);
+  const { start, recorder } = useRecorder(sections.record.length > 0);
+  const onRecord: OnRecord = ({ card }, from) =>
+    void start(
+      {
+        cardId: card.id,
+        title: card.title || tCard("noTitle"),
+        hook: card.hook,
+        script: card.script,
+      },
+      from,
+      () => {
+        open(card.id);
+        focusScript();
+      },
+    );
 
   if (state === "loading") {
     return (
@@ -379,6 +507,7 @@ export function TodayView() {
   }
 
   const forToday = [...sections.record, ...sections.publish];
+  const progress = countToday(cards, today);
   const allClear =
     forToday.length === 0 && sections.overdue.length === 0 && sections.upcoming.length === 0;
   const tomorrow = addDays(today, 1);
@@ -392,9 +521,16 @@ export function TodayView() {
 
           {allClear ? (
             <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <DinoMascot pose="empty" decorative className="size-24" sizes="96px" />
-              <h2 className="text-xl font-semibold tracking-[-0.014em]">{t("allClearTitle")}</h2>
+              <DinoMascot pose="no-issues" decorative className="size-24" sizes="96px" />
+              <h2
+                id="today-clear"
+                tabIndex={-1}
+                className="text-xl font-semibold tracking-[-0.014em] outline-none"
+              >
+                {t("allClearTitle")}
+              </h2>
               <p className="max-w-[44ch] text-sm text-muted-foreground">{t("allClearText")}</p>
+              <DayProgress {...progress} />
               <Button size="lg" onClick={() => open("new")}>
                 <PlusIcon aria-hidden="true" data-icon="inline-start" />
                 {tCard("new")}
@@ -407,9 +543,17 @@ export function TodayView() {
               ) : null}
 
               <section aria-labelledby="today-now" className="space-y-2">
-                <SectionTitle id="today-now" title={t("forToday")} count={forToday.length} />
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <SectionTitle id="today-now" title={t("forToday")} count={forToday.length} />
+                  <DayProgress {...progress} />
+                </div>
                 {forToday.length > 0 ? (
-                  <RowList items={forToday} label={t("forToday")} today={today} />
+                  <RowList
+                    items={forToday}
+                    label={t("forToday")}
+                    today={today}
+                    onRecord={onRecord}
+                  />
                 ) : (
                   <p className="text-muted-foreground">{t("emptyToday")}</p>
                 )}
@@ -438,6 +582,7 @@ export function TodayView() {
           )}
         </div>
       </ScreenBody>
+      {recorder}
     </div>
   );
 }

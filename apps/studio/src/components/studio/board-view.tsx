@@ -19,8 +19,10 @@ import { CSS } from "@dnd-kit/utilities";
 import { CopyIcon, PlusIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
+import { StageQueue, useStageScroll } from "@/components/studio/stage-queue";
 import { toast } from "sonner";
 import { BoardCardBody } from "@/components/studio/board-card";
+import { usePublishedToast } from "@/components/studio/published-toast";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { ScreenBody } from "@/components/studio/frame";
@@ -128,7 +130,7 @@ function Column({
       id={`col-${status}`}
       aria-label={t("board.columnLabel", { status: label, count: cards.length })}
       className={cn(
-        "group flex w-[85vw] shrink-0 snap-center flex-col rounded-xl bg-muted p-2 transition-colors duration-150 md:min-h-[35rem] md:w-72 md:snap-align-none xl:w-auto xl:min-w-0 xl:flex-1 xl:basis-0",
+        "flex w-[85vw] shrink-0 snap-center flex-col rounded-xl bg-muted p-2 transition-colors duration-150 md:min-h-[35rem] md:w-72 md:snap-align-none xl:w-auto xl:min-w-0 xl:flex-1 xl:basis-0",
         "desktop:sm:min-h-0 desktop:sm:w-72 desktop:sm:snap-align-none desktop:xl:w-auto",
         (isOver || highlighted) && "bg-accent",
         highlighted && "ring-2 ring-primary/40",
@@ -138,15 +140,6 @@ function Column({
         <span aria-hidden="true" className={cn("size-2 rounded-full", STAGE_STYLE[status].dot)} />
         <h2 className="truncate text-sm font-semibold">{label}</h2>
         <span className="text-sm text-muted-foreground tabular-nums">{cards.length}</span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="ml-auto text-muted-foreground transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
-          aria-label={t("board.addIn", { status: label })}
-          onClick={() => onAdd(status)}
-        >
-          <PlusIcon aria-hidden="true" />
-        </Button>
       </header>
       <div
         ref={setNodeRef}
@@ -170,6 +163,16 @@ function Column({
             />
           ))
         )}
+        {/* Sempre à vista, inclusive na coluna vazia. Só os cartões se arrastam. */}
+        <button
+          type="button"
+          className="flex h-9 w-full shrink-0 items-center gap-2 rounded-[8px] px-2.5 text-left text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:h-11"
+          aria-label={t("board.addIn", { status: label })}
+          onClick={() => onAdd(status)}
+        >
+          <PlusIcon aria-hidden="true" className="size-4 shrink-0" />
+          {t("card.new")}
+        </button>
       </div>
     </section>
   );
@@ -191,6 +194,7 @@ function Board() {
   const t = useTranslations("studio");
   const { cards, state, freshIds, refresh, move } = useCards();
   const { open } = useCardUrl();
+  const celebrate = usePublishedToast();
   const { selected, set } = usePlatformFilter();
   const [activeId, setActiveId] = useState<string | null>(null);
   /** Destino escolhido com as setas durante um arrasto por teclado; `null` no arrasto com ponteiro. */
@@ -211,6 +215,9 @@ function Board() {
   const columns = useMemo(() => groupByStatus(visible), [visible]);
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const active = activeId ? byId.get(activeId) : undefined;
+
+  const ready = state !== "loading" && state !== "error" && cards.length > 0;
+  const stages = useStageScroll(ready, columns);
 
   const statusName = (id: unknown) => (isStatus(id) ? t(`stage.${id}`) : "");
   const announcements: Announcements = {
@@ -251,7 +258,11 @@ function Board() {
     // `kbRef` fica até o próximo arrasto para o aviso de leitor de tela de `onDragEnd` ler o mesmo destino.
     const target = kbRef.current ?? e.over?.id;
     if (!card || !isStatus(target) || target === card.status) return;
-    void move(card.id, target);
+    const before = card.status;
+    void move(card.id, target).then((ok) => {
+      // Falhou: `move` já avisou.
+      if (ok && target === "published") celebrate(card.title, () => void move(card.id, before));
+    });
   }
   function onDragCancel() {
     setActiveId(null);
@@ -345,7 +356,11 @@ function Board() {
           screenReaderInstructions: { draggable: t("board.dragHint") },
         }}
       >
-        <div className="relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 md:mx-0 md:snap-none md:px-0 desktop:sm:mx-0 desktop:sm:min-h-0 desktop:sm:flex-1 desktop:sm:snap-none desktop:sm:px-4 desktop:sm:pb-4">
+        <StageQueue columns={columns} chosen={stages.chosen} onChoose={stages.choose} />
+        <div
+          {...stages.columnsProps}
+          className="relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 md:mx-0 md:snap-none md:px-0 desktop:sm:mx-0 desktop:sm:min-h-0 desktop:sm:flex-1 desktop:sm:snap-none desktop:sm:px-4 desktop:sm:pb-4"
+        >
           {STATUSES.map((status) => (
             <Column
               key={status}

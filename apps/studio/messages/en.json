@@ -787,7 +787,11 @@
         "divider": "Divider",
         "taskItem": "Checklist item: {text}",
         "taskEmpty": "empty item"
-      }
+      },
+      "discardTitle": "Discard this card?",
+      "discardText": "What you wrote hasn't been saved yet.",
+      "discardCancel": "Keep writing",
+      "discardConfirm": "Discard"
     },
     "board": {
       "title": "Board",
@@ -835,7 +839,7 @@
       "add": "Add",
       "addOn": "Add card on {date}",
       "emptyWeek": "Nothing this week. Ask Claude: “plan my week of videos in Otto”.",
-      "dayCount": "{count, plural, one {# card} other {# cards}}",
+      "dayCount": "{date}, {count, plural, =0 {no cards} one {# card} other {# cards}}",
       "recordChip": "Record: {title}",
       "publishChip": "Publish: {title}"
     },
@@ -1046,7 +1050,7 @@
       "tagRecord": "Record",
       "tagPublish": "Publish",
       "markedRecorded": "{title} moved to Editing.",
-      "markedPublished": "{title} moved to Published.",
+      "publishedToast": "Published!",
       "undo": "Undo",
       "markError": "We couldn't update the card. Try again.",
       "tomorrow": "Tomorrow",
@@ -1056,6 +1060,7 @@
       "overdueCount": "{count, plural, one {# overdue} other {# overdue}}",
       "loadError": "We couldn't load your day.",
       "forToday": "For today",
+      "progress": "{done} of {total} done",
       "emptyToday": "Nothing planned for today.",
       "daysLate": "{days, plural, one {# day late} other {# days late}}",
       "markRecordedLabel": "Mark “{title}” as recorded",
@@ -1156,6 +1161,38 @@
       "winStep3": "Open Otto from the Start menu.",
       "winWarningTitle": "Windows may warn you before installing",
       "winWarning": "The installer has no digital signature yet, so Windows may show “Windows protected your PC”. If you downloaded it here, click More info and then Run anyway."
+    },
+    "recorder": {
+      "open": "Recording mode",
+      "openHint": "Opens the script full screen so you can read while you record",
+      "loadError": "Couldn't open recording mode.",
+      "close": "Exit recording mode",
+      "play": "Play",
+      "pause": "Pause",
+      "rolling": "The text is scrolling",
+      "paused": "Text paused",
+      "restart": "Back to the start",
+      "speed": "Speed",
+      "slower": "Slower",
+      "faster": "Faster",
+      "size": "Text size",
+      "smaller": "Smaller text",
+      "bigger": "Bigger text",
+      "left": "{time} left",
+      "up": "Move text up",
+      "down": "Move text down",
+      "keys": "Space plays and pauses · ← → speed · ↑ ↓ moves the text · Esc exits",
+      "reduced": "Your device asks for less motion, so the text won't scroll by itself. Use the buttons to move on.",
+      "wakeLock": "Your device may turn off the screen while you record.",
+      "endTitle": "End of script",
+      "endText": "Happy with it? Move the card to Editing. If not, just start over.",
+      "endTextLate": "Want to read it once more?",
+      "done": "I've recorded it",
+      "again": "Read again",
+      "emptyTitle": "The script is missing",
+      "emptyText": "This card has no text to read yet. Write the script or ask Claude, and it shows up here in large type.",
+      "hookOnly": "Only the hook is written so far.",
+      "emptyCta": "Write the script"
     }
   }
 }

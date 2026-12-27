@@ -9,18 +9,26 @@ import {
 } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CalendarMonthGrid } from "@/components/studio/calendar-month-grid";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { ScreenBody } from "@/components/studio/frame";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { ScreenHeader } from "@/components/studio/screen-header";
 import { usePlatformFilter } from "@/components/studio/toolbar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TOUCH_TABS_LIST,
+  TOUCH_TABS_TRIGGER,
+} from "@/components/ui/tabs";
 import {
   addDays,
   addMonths,
@@ -45,6 +53,16 @@ const CALENDAR_BODY = "desktop:sm:px-4 desktop:sm:py-3";
 
 type Entry = { card: ContentCard; kind: "record" | "publish" };
 
+/** Leva a lista do celular até o dia. No computador ela está escondida, e nada acontece. */
+function showDay(date: string, { picked = false } = {}) {
+  const day = document.getElementById(`day-${date}`);
+  if (!day || day.offsetParent === null) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Só quem tocou num dia leva o foco junto; ao abrir a tela, ele fica onde está.
+  if (picked) day.focus({ preventScroll: true });
+  day.scrollIntoView({ block: "start", behavior: picked && !still ? "smooth" : "auto" });
+}
+
 /**
  * Cartão pequeno do calendário: ponto da etapa e título. "Gravar" leva o ícone de vídeo antes do título,
  * para não confundir com a publicação.
@@ -53,10 +71,12 @@ function CalendarChip({
   entry,
   fresh,
   onOpen,
+  className,
 }: {
   entry: Entry;
   fresh: boolean;
   onOpen: () => void;
+  className?: string;
 }) {
   const t = useTranslations("studio.cal");
   const { card, kind } = entry;
@@ -74,6 +94,7 @@ function CalendarChip({
         "desktop:sm:max-lg:h-auto desktop:sm:max-lg:flex-wrap desktop:sm:max-lg:gap-1 desktop:sm:max-lg:px-1.5 desktop:sm:max-lg:py-1",
         fresh &&
           "animate-in ring-2 ring-primary/60 duration-300 fade-in zoom-in-95 motion-reduce:animate-none",
+        className,
       )}
     >
       <span
@@ -82,6 +103,56 @@ function CalendarChip({
       />
       {record ? <VideoIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}
       <span className="truncate desktop:sm:max-lg:line-clamp-2 desktop:sm:max-lg:basis-full desktop:sm:max-lg:break-words desktop:sm:max-lg:whitespace-normal">
+        {card.title}
+      </span>
+    </button>
+  );
+}
+
+/** Na semana há altura de sobra: o cartão mostra a rede e o título em até três linhas. */
+function WeekCard({
+  entry,
+  fresh,
+  onOpen,
+  className,
+}: {
+  entry: Entry;
+  fresh: boolean;
+  onOpen: () => void;
+  className?: string;
+}) {
+  const t = useTranslations("studio.cal");
+  const tToday = useTranslations("studio.today");
+  const { card, kind } = entry;
+  const record = kind === "record";
+  return (
+    <button
+      type="button"
+      data-card-opener={card.id}
+      onClick={onOpen}
+      title={card.title}
+      aria-label={t(record ? "recordChip" : "publishChip", { title: card.title })}
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-1.5 rounded-[8px] bg-secondary p-2 text-left text-foreground transition-colors duration-150 outline-none hover:bg-border focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
+        fresh &&
+          "animate-in ring-2 ring-primary/60 duration-300 fade-in zoom-in-95 motion-reduce:animate-none",
+        className,
+      )}
+    >
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          className={cn("size-1.75 shrink-0 rounded-full", STAGE_STYLE[card.status].dot)}
+        />
+        <PlatformIcon platform={card.platform} className="size-3.5 shrink-0" />
+        {record ? (
+          <span className="flex items-center gap-1 text-xs leading-4 text-muted-foreground">
+            <VideoIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            {tToday("tagRecord")}
+          </span>
+        ) : null}
+      </span>
+      <span className="line-clamp-3 text-[13px] leading-[18px] font-medium break-words">
         {card.title}
       </span>
     </button>
@@ -144,6 +215,35 @@ export function CalendarView() {
   const weeks = useMemo(() => monthGrid(anchor), [anchor]);
   const title = monthTitle(anchor, locale);
 
+  const [picked, setPicked] = useState<string | null>(null);
+  /** Dia de outro mês: só existe na lista depois que o mês dele abre. */
+  const pending = useRef<string | null>(null);
+  const ready = state !== "loading" && state !== "error";
+
+  // A semana abre em hoje; na segunda não há o que rolar.
+  useEffect(() => {
+    if (ready && view === "week" && days.includes(today) && days[0] !== today) showDay(today);
+  }, [ready, view, days, today]);
+
+  useEffect(() => {
+    if (!pending.current) return;
+    showDay(pending.current, { picked: true });
+    pending.current = null;
+  }, [anchor]);
+
+  function pickDay(d: string) {
+    if (entriesOn(d).length === 0) {
+      open("new", { date: d });
+      return;
+    }
+    setPicked(d);
+    if (isSameMonth(d, anchor)) showDay(d, { picked: true });
+    else {
+      pending.current = d;
+      go({ d });
+    }
+  }
+
   const header = (
     <ScreenHeader
       title={
@@ -166,17 +266,28 @@ export function CalendarView() {
           <Tabs value={view} onValueChange={(v) => go({ view: v === "month" ? "month" : "week" })}>
             <TabsList
               aria-label={t("cal.view")}
-              className="group-data-horizontal/tabs:h-9 max-md:group-data-horizontal/tabs:h-13 desktop:sm:group-data-horizontal/tabs:h-8!"
+              className={cn(
+                "group-data-horizontal/tabs:h-9 desktop:sm:group-data-horizontal/tabs:h-8!",
+                TOUCH_TABS_LIST,
+              )}
             >
-              <TabsTrigger value="week" className="px-3">
+              <TabsTrigger value="week" className={cn("px-3", TOUCH_TABS_TRIGGER)}>
                 {t("cal.week")}
               </TabsTrigger>
-              <TabsTrigger value="month" className="px-3">
+              <TabsTrigger value="month" className={cn("px-3", TOUCH_TABS_TRIGGER)}>
                 {t("cal.month")}
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <Button variant="secondary" onClick={() => go({ d: today })}>
+          <Button
+            variant="secondary"
+            className="max-md:h-11"
+            onClick={() => {
+              go({ d: today });
+              // Já na semana de hoje, o endereço não muda e o efeito não roda de novo.
+              if (view === "week" && days.includes(today)) showDay(today);
+            }}
+          >
             {t("cal.today")}
           </Button>
         </>
@@ -231,13 +342,14 @@ export function CalendarView() {
   );
   const onHover =
     "opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100";
-  const chips = (list: Entry[]) =>
+  const chips = (list: Entry[], className?: string) =>
     list.map((c) => (
       <CalendarChip
         key={`${c.kind}:${c.card.id}`}
         entry={c}
         fresh={freshIds.has(c.card.id)}
         onOpen={() => open(c.card.id)}
+        className={className}
       />
     ));
   // Celular: semana e mês viram uma lista; no mês, só os dias com cartões.
@@ -267,13 +379,40 @@ export function CalendarView() {
           </div>
         ) : null}
 
+        {view === "month" ? (
+          <CalendarMonthGrid
+            weeks={weeks}
+            anchor={anchor}
+            today={today}
+            picked={picked}
+            cardsOn={(d) => [...new Set(entriesOn(d).map((e) => e.card))]}
+            onPick={pickDay}
+          />
+        ) : null}
+
         <ul className="divide-y md:hidden desktop:sm:hidden">
           {listDays.map((d) => {
             const list = entriesOn(d);
+            // Na semana o dia de hoje é um bloco; no mês a grade já o marca.
+            const block = view === "week" && d === today;
             return (
-              <li key={d} className="py-3">
+              <li
+                key={d}
+                id={`day-${d}`}
+                tabIndex={-1}
+                className={cn(
+                  "scroll-mt-20 py-3 outline-none",
+                  block && "-mx-2 rounded-xl bg-accent/60 px-2",
+                )}
+              >
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <span className={cn("text-sm font-medium", d === today && "text-link")}>
+                  <span
+                    className={cn(
+                      "text-sm font-medium",
+                      d === today && "text-link",
+                      block && "font-semibold text-accent-foreground",
+                    )}
+                  >
                     {formatLongDate(d, locale)}
                   </span>
                   {addButton(d, "size-11")}
@@ -281,7 +420,7 @@ export function CalendarView() {
                 {list.length === 0 ? (
                   <p className="text-[13px] text-muted-foreground">{t("cal.nothing")}</p>
                 ) : (
-                  <div className="grid gap-1.5">{chips(list)}</div>
+                  <div className="grid gap-1.5">{chips(list, block ? "bg-card" : undefined)}</div>
                 )}
               </li>
             );
@@ -292,19 +431,47 @@ export function CalendarView() {
         </ul>
 
         <div className="hidden md:block desktop:sm:block">
-          <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] border-b pb-2 text-xs text-muted-foreground">
+          <div
+            className={cn(
+              "grid grid-cols-[repeat(7,minmax(0,1fr))] border-b text-xs text-muted-foreground",
+              view === "month" && "pb-2",
+            )}
+          >
             {(view === "week" ? days : weeks[0]!).map((d) => (
-              <span key={d} className="flex items-center gap-1.5 px-2">
+              <span
+                key={d}
+                className={cn(
+                  "flex items-center gap-1.5 px-2",
+                  view === "week" && "py-1.5",
+                  view === "week" &&
+                    d === today &&
+                    "rounded-t-xl bg-accent/60 font-semibold text-accent-foreground",
+                )}
+              >
                 {formatWeekday(d, locale).replace(/\.$/, "")}
                 {view === "week" ? <DayNumber date={d} today={today} /> : null}
               </span>
             ))}
           </div>
           {view === "week" ? (
-            <div className="grid min-h-[420px] grid-cols-[repeat(7,minmax(0,1fr))]">
+            <div className="grid min-h-[520px] grid-cols-[repeat(7,minmax(0,1fr))]">
               {days.map((d) => (
-                <div key={d} className="group flex min-w-0 flex-col gap-[3px] px-1 py-2">
-                  {chips(entriesOn(d))}
+                <div
+                  key={d}
+                  className={cn(
+                    "group flex min-w-0 flex-col gap-1.5 px-1 py-2",
+                    d === today && "rounded-b-xl bg-accent/60",
+                  )}
+                >
+                  {entriesOn(d).map((c) => (
+                    <WeekCard
+                      key={`${c.kind}:${c.card.id}`}
+                      entry={c}
+                      fresh={freshIds.has(c.card.id)}
+                      onOpen={() => open(c.card.id)}
+                      className={d === today ? "bg-card" : undefined}
+                    />
+                  ))}
                   {addButton(d, cn("self-center", onHover))}
                 </div>
               ))}
