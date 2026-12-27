@@ -56,6 +56,7 @@ import {
   type Platform,
 } from "@/lib/cards/model";
 import { formatFieldDate } from "@/lib/ui/format";
+import { fitTextarea } from "@/lib/ui/fit-textarea";
 import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
@@ -178,7 +179,8 @@ export function DateField({
       aria-label={label}
       // Parado, o campo mostra a data escrita ("Hoje, 22 dez"); com o foco, o campo nativo.
       className={cn(
-        quiet && VALUE_BOX,
+        // No toque, o campo nativo tem 16 px: menor que isso o iPhone dá zoom ao focar.
+        quiet && cn(VALUE_BOX, "pointer-coarse:text-base"),
         quiet &&
           "peer not-focus:text-transparent not-focus:[&::-webkit-calendar-picker-indicator]:opacity-0",
       )}
@@ -507,8 +509,9 @@ export function CardEditor({
       aria-label={t("titleLabel")}
       className={cn(
         SURFACE,
-        "shrink-0 text-[26px] leading-8 font-semibold tracking-[-0.02em] md:text-[26px]",
+        "shrink-0 text-[26px] leading-8 font-semibold tracking-[-0.02em] md:pointer-fine:text-[26px]",
       )}
+      ref={(node) => fitTextarea(node)}
       value={draft.title}
       onChange={(e) => change("title", e.target.value.replace(/\n/g, " "), false)}
       onBlur={() => void flush()}
@@ -597,8 +600,9 @@ export function CardEditor({
           placeholder={t(ph)}
           className={cn(
             SURFACE,
-            "text-base leading-6 whitespace-pre-wrap max-md:py-2.5 md:text-[15px]",
+            "text-base leading-6 whitespace-pre-wrap max-md:py-2.5 md:pointer-fine:text-[15px]",
           )}
+          ref={(node) => fitTextarea(node)}
           value={draft[key]}
           onChange={(e) => change(key, e.target.value, false)}
           onBlur={() => void flush()}

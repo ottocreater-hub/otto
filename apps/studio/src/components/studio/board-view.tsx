@@ -4,8 +4,6 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
   useDraggable,
   useDroppable,
   useSensor,
@@ -42,6 +40,7 @@ import {
   type CardStatus,
   type ContentCard,
 } from "@/lib/cards/model";
+import { isSlowTap, MOUSE_DRAG, TOUCH_DRAG } from "@/lib/ui/drag-sensors";
 import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
@@ -90,7 +89,7 @@ function DraggableCard({
       }}
       style={desktop ? undefined : { transform: CSS.Translate.toString(transform) }}
       className={cn(
-        "cursor-grab touch-manipulation rounded-lg bg-card p-3 text-left transition-colors duration-150 outline-none select-none hover:bg-card/60 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid active:cursor-grabbing",
+        "cursor-grab touch-manipulation [-webkit-touch-callout:none] rounded-lg bg-card p-3 text-left transition-colors duration-150 outline-none select-none hover:bg-card/60 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid active:cursor-grabbing",
         isDragging && "opacity-40",
         fresh &&
           "animate-in ring-2 ring-primary/60 duration-300 fade-in zoom-in-95 motion-reduce:animate-none",
@@ -203,8 +202,8 @@ function Board() {
   const today = useMemo(() => todayLocal(), []);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
+    useSensor(MOUSE_DRAG.sensor, MOUSE_DRAG.options),
+    useSensor(TOUCH_DRAG.sensor, TOUCH_DRAG.options),
     useSensor(KeyboardSensor, {
       keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space"] },
       coordinateGetter: noKeyboardMove,
@@ -255,6 +254,7 @@ function Board() {
     setActiveId(null);
     setKbTarget(null);
     const card = byId.get(String(e.active.id));
+    if (card && isSlowTap(e)) return open(card.id);
     // `kbRef` fica até o próximo arrasto para o aviso de leitor de tela de `onDragEnd` ler o mesmo destino.
     const target = kbRef.current ?? e.over?.id;
     if (!card || !isStatus(target) || target === card.status) return;
@@ -359,7 +359,12 @@ function Board() {
         <StageQueue columns={columns} chosen={stages.chosen} onChoose={stages.choose} />
         <div
           {...stages.columnsProps}
-          className="relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 md:mx-0 md:snap-none md:px-0 desktop:sm:mx-0 desktop:sm:min-h-0 desktop:sm:flex-1 desktop:sm:snap-none desktop:sm:px-4 desktop:sm:pb-4"
+          className={cn(
+            "relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 md:mx-0 md:snap-none md:px-0 desktop:sm:mx-0 desktop:sm:min-h-0 desktop:sm:flex-1 desktop:sm:snap-none desktop:sm:px-4 desktop:sm:pb-4",
+            // Arrastando, o encaixe das colunas brigaria com a rolagem automática: cada passinho
+            // pulava uma coluna inteira.
+            activeId !== null && "snap-none",
+          )}
         >
           {STATUSES.map((status) => (
             <Column

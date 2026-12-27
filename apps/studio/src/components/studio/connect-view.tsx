@@ -540,7 +540,7 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
                 data-no-draft=""
                 readOnly
                 value={sessionToken ?? ""}
-                className="font-mono text-xs"
+                className="font-mono text-xs pointer-coarse:text-base"
                 onFocus={(e) => e.currentTarget.select()}
               />
               <CopyButton text={sessionToken ?? ""} label={t("copy")} />
