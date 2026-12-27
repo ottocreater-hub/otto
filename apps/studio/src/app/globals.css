@@ -488,6 +488,17 @@
   outline-offset: 2px;
 }
 
+/* Aviso fixo (texto sem salvar): no celular, fica acima da barra de baixo e do botão "Novo". */
+@media (max-width: 767px) {
+  [data-sonner-toaster][data-y-position="bottom"]:has(.unsaved-toast) {
+    bottom: calc(8.75rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+/* Pergunta na tela (ex.: "Sair sem salvar?"): o aviso tampava os botões no celular. Volta quando ela fecha. */
+body:has([data-slot="alert-dialog-content"]) .unsaved-toast {
+  visibility: hidden;
+}
+
 /*
  * Aplicativo de computador. Sem área informada pelo app (janela com barra de título comum), valem os valores de
  * reserva: 0 à esquerda e à direita e uma faixa de 48 px.

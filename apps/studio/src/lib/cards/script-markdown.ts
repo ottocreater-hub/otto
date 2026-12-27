@@ -84,6 +84,14 @@ export function scriptExtensions(
   ];
 }
 
+/**
+ * O editor acrescenta sozinho uma linha vazia depois de lista, citação, título, divisor ou código, e avisa
+ * "mudou" mesmo quando a pessoa só clicou. Só vale gravar quando a própria ação mexeu no texto.
+ */
+export function changedByPerson(transaction: { docChanged: boolean }): boolean {
+  return transaction.docChanged;
+}
+
 let manager: MarkdownManager | null = null;
 function headlessManager(): MarkdownManager {
   manager ??= new MarkdownManager({
@@ -107,6 +115,17 @@ export function serializeScript(doc: ReturnType<typeof parseScript>): string {
 /** Ida e volta: o que o campo guardaria se a pessoa abrisse o roteiro e mexesse nele. */
 export function normalizeScript(markdown: string): string {
   return serializeScript(parseScript(markdown));
+}
+
+/**
+ * Endereço solto é gravado só como endereço, e não como [endereço](endereço). Só quando a leitura
+ * continua idêntica; na dúvida, fica a forma longa.
+ */
+export function compactLinks(markdown: string): string {
+  const short = markdown.replace(/(?<!!)\[(https?:\/\/[^\s[\]()]+)\]\(\1\)/g, "$1");
+  if (short === markdown) return markdown;
+  const read = (text: string) => JSON.stringify(parseScript(text));
+  return read(short) === read(markdown) ? short : markdown;
 }
 
 /**

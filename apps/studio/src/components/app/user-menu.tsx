@@ -11,8 +11,9 @@ import {
 } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import { useState } from "react";
 import { LanguageItems, usePickLocale } from "@/components/app/language-menu";
-import { useLogout } from "@/components/auth/logout-button";
+import { LogoutDialog, useLogout } from "@/components/auth/logout-button";
 import { DinoMark } from "@/components/brand/dino-mark";
 import {
   DropdownMenu,
@@ -30,10 +31,10 @@ import {
 import { cn } from "@/lib/utils";
 
 /** Tema, idioma e sair. */
-function UserMenuItems() {
+function UserMenuItems({ logout }: { logout: ReturnType<typeof useLogout> }) {
   const { theme = "light", setTheme } = useTheme();
   const t = useTranslations("app.userMenu");
-  const { run, isPending } = useLogout();
+  const { run, isPending } = logout;
   const language = usePickLocale();
   return (
     <>
@@ -86,28 +87,34 @@ function UserMenuItems() {
 /** Menu da conta (mascote, nome, seta), na barra lateral e no topo do celular. Idioma e tema só aqui. */
 export function AccountMenu({ email, className }: { email: string; className?: string }) {
   const t = useTranslations("app.userMenu");
+  const [open, setOpen] = useState(false);
+  // A pergunta de sair vive fora do menu, que fecha para ela aparecer.
+  const logout = useLogout({ onAsk: () => setOpen(false) });
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            "flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold transition-colors duration-150 hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-solid max-md:h-11",
-            className,
-          )}
-        >
-          <DinoMark className="size-6" />
-          <span className="flex-1">Otto</span>
-          <span className="sr-only">{t("account")}</span>
-          <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-60">
-        <DropdownMenuLabel className="truncate font-normal">{email}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <UserMenuItems />
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              "flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold transition-colors duration-150 hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-solid max-md:h-11",
+              className,
+            )}
+          >
+            <DinoMark className="size-6" />
+            <span className="flex-1">Otto</span>
+            <span className="sr-only">{t("account")}</span>
+            <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-60">
+          <DropdownMenuLabel className="truncate font-normal">{email}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <UserMenuItems logout={logout} />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <LogoutDialog {...logout} />
+    </>
   );
 }

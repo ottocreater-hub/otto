@@ -8,11 +8,11 @@ import {
   VideoIcon,
 } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CalendarMonthGrid } from "@/components/studio/calendar-month-grid";
-import { useCardUrl } from "@/components/studio/card-url";
+import { showUrl, useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
@@ -177,7 +177,6 @@ function DayNumber({ date, today, muted }: { date: string; today: string; muted?
 export function CalendarView() {
   const t = useTranslations("studio");
   const locale = useLocale();
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const { cards, state, freshIds, refresh } = useCards();
@@ -193,7 +192,7 @@ export function CalendarView() {
     const q = new URLSearchParams(params.toString());
     q.set("view", next.view ?? view);
     q.set("d", next.d ?? anchor);
-    router.replace(`${pathname}?${q.toString()}`, { scroll: false });
+    showUrl(`${pathname}?${q.toString()}`, { replace: true });
   }
   const step = (dir: -1 | 1) =>
     go({ d: view === "week" ? addDays(anchor, 7 * dir) : addMonths(anchor, dir) });

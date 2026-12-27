@@ -1,35 +1,75 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useTransition } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { logout } from "@/lib/auth/actions";
+import { forgetCardSaves, saveBeforeLogout } from "@/lib/cards/card-saves";
+
+async function leave() {
+  // Antes de encerrar: o que ainda não salvou não pode seguir para a próxima conta.
+  forgetCardSaves();
+  try {
+    await logout();
+  } finally {
+    // Navegação completa de propósito (decisão da Helena, plano 7.2): router.push manteria o cache do router.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
+  }
+}
 
 /**
  * Encerra a sessão no servidor e faz navegação COMPLETA para /login.
  * Não usar router.push: o router do cliente guarda shells com dados da sessão anterior.
+ *
+ * Com texto sem salvar, tenta gravar antes; se não der, `asking` fica `true` e a pessoa decide (`LogoutDialog`).
  */
-export function useLogout() {
+export function useLogout({ onAsk }: { onAsk?: () => void } = {}) {
   const [isPending, startTransition] = useTransition();
+  const [asking, setAsking] = useState(false);
   const run = () =>
     startTransition(async () => {
-      try {
-        await logout();
-      } finally {
-        // Navegação completa de propósito (decisão da Helena, plano 7.2): router.push manteria o cache do router.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/login");
-      }
+      if (await saveBeforeLogout()) return leave();
+      onAsk?.();
+      setAsking(true);
     });
-  return { run, isPending };
+  const stay = () => setAsking(false);
+  const discard = () => {
+    setAsking(false);
+    startTransition(leave);
+  };
+  return { run, isPending, asking, stay, discard };
 }
 
-export function LogoutButton() {
-  const t = useTranslations("auth.logout");
-  const { run, isPending } = useLogout();
+export function LogoutDialog({
+  asking,
+  stay,
+  discard,
+}: Pick<ReturnType<typeof useLogout>, "asking" | "stay" | "discard">) {
+  const t = useTranslations("app.userMenu.unsaved");
   return (
-    <Button variant="outline" size="sm" disabled={isPending} onClick={run}>
-      {isPending ? t("pending") : t("button")}
-    </Button>
+    <AlertDialog open={asking} onOpenChange={(open) => !open && stay()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("body")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("stay")}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={discard}>
+            {t("leave")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

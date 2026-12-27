@@ -202,7 +202,7 @@ export async function resetPassword(_prev: FormState, formData: FormData): Promi
   redirect((await pendingDesktop()) ?? PASSWORD_UPDATED_PATH);
 }
 
-/** Encerra a sessão no servidor. O cliente faz a navegação completa para /login (ver LogoutButton). */
+/** Encerra a sessão no servidor. O cliente faz a navegação completa para /login (ver useLogout). */
 export async function logout(): Promise<void> {
   const supabase = await createClient();
   // Só esta sessão: sair no navegador não derruba o aplicativo, e o contrário também. Trocar a senha encerra as outras.
