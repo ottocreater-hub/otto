@@ -94,7 +94,7 @@ export function HowItWorks() {
             <li key={step.n}>
               <span
                 aria-hidden="true"
-                className="text-sm font-semibold text-muted-foreground tabular-nums"
+                className="flex size-8 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-accent-foreground tabular-nums"
               >
                 {step.n}
               </span>
@@ -271,7 +271,7 @@ export function FinalCta() {
   return (
     <section className={SECTION}>
       <div className={CONTAINER}>
-        <div className="rounded-[20px] bg-muted px-6 py-14 text-center md:py-20">
+        <div className="rounded-[20px] bg-accent px-6 py-14 text-center md:py-20">
           <DinoMascot pose="hero" sizes="160px" className="mx-auto w-40" />
           <h2 className={cn(TITLE, "mx-auto mt-6 mb-8 max-w-[20ch]")}>{t("ctaTitle")}</h2>
           <StartButton />

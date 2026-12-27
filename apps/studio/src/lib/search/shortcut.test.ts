@@ -1,14 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
+import { listenDesktopCommands } from "@/lib/desktop/commands";
 import { hasDialog, listenSearchShortcut } from "@/lib/search/shortcut";
 
 /** Só o que `hasDialog` lê de um elemento. */
-const dialog = ({ state = "open", visible = true } = {}) => ({
+const dialog = ({ state = "open", visible = true, role = "dialog" } = {}) => ({
+  role,
   getClientRects: () => ({ length: visible ? 1 : 0 }),
   getAttribute: () => state,
 });
 
 const page = (...dialogs: ReturnType<typeof dialog>[]) =>
-  ({ querySelectorAll: () => dialogs }) as unknown as Document;
+  ({
+    querySelectorAll: (selector: string) =>
+      dialogs.filter((element) => selector.includes(`[role="${element.role}"]`)),
+  }) as unknown as Document;
 
 function press(root: Document, { open = false, repeat = false, key = "k", metaKey = true } = {}) {
   const target = new EventTarget();
@@ -41,6 +46,31 @@ describe("atalho da busca", () => {
     expect(show).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
     expect(prevented).toBe(true);
+  });
+
+  it.each(["alertdialog", "menu", "listbox"])(
+    "com %s aberto não abre; fechado, abre no primeiro toque",
+    (role) => {
+      const blocked = press(page(dialog({ role })));
+      expect(blocked.show).not.toHaveBeenCalled();
+      expect(blocked.prevented).toBe(true);
+      expect(press(page(dialog({ role, state: "closed" }))).show).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each(["menu", "listbox"])("o comando do app também não abre nada com %s aberto", (role) => {
+    const target = new EventTarget();
+    const search = vi.fn();
+    const root = page(dialog({ role }));
+    const stop = listenDesktopCommands(target, {
+      hasDialog: () => hasDialog(root),
+      search,
+      newCard: vi.fn(),
+      goTo: vi.fn(),
+    });
+    target.dispatchEvent(new Event("otto:search"));
+    stop();
+    expect(search).not.toHaveBeenCalled();
   });
 
   it("fecha a própria busca, que também é um diálogo", () => {

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { todayLocal } from "@/lib/cards/calendar";
 import { PLATFORMS, type Platform } from "@/lib/cards/model";
 import { finishOnboarding, type WelcomeState } from "@/lib/onboarding/actions";
+import { cn } from "@/lib/utils";
 
 const CHOICES = ["examples", "connect", "blank"] as const;
 const INITIAL: WelcomeState = { error: false };
@@ -73,7 +74,20 @@ export function WelcomeForm() {
 
       <div className="space-y-4">
         <DinoMascot pose="hero" className="size-[120px]" sizes="120px" priority />
-        <p className="text-sm font-medium text-muted-foreground">{t("step", { step, total: 2 })}</p>
+        <div className="space-y-2">
+          {/* Só desenho: o texto logo abaixo diz o passo, a cor nunca fala sozinha. */}
+          <div aria-hidden="true" className="flex w-[120px] gap-1.5">
+            {[1, 2].map((n) => (
+              <span
+                key={n}
+                className={cn("h-1.5 flex-1 rounded-full", n <= step ? "bg-primary" : "bg-border")}
+              />
+            ))}
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">
+            {t("step", { step, total: 2 })}
+          </p>
+        </div>
         <h1
           ref={heading}
           id="welcome-question"

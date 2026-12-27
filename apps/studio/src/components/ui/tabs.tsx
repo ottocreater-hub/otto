@@ -35,6 +35,14 @@ const tabsListVariants = cva(
   },
 );
 
+/*
+ * No celular a caixa das abas tem 44 px, a altura dos botões ao lado. A aba dentro dela tem 36 px
+ * e a área de toque vai até 44 (o `after` já é o traço da aba em linha, por isso o `before`).
+ */
+const TOUCH_TABS_LIST = "max-md:group-data-horizontal/tabs:h-11 max-md:p-1";
+const TOUCH_TABS_TRIGGER =
+  "max-md:h-full max-md:before:absolute max-md:before:inset-x-0 max-md:before:-inset-y-[5px]";
+
 function TabsList({
   className,
   variant = "default",
@@ -76,4 +84,12 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   );
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
+export {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  tabsListVariants,
+  TOUCH_TABS_LIST,
+  TOUCH_TABS_TRIGGER,
+};

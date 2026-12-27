@@ -96,6 +96,12 @@ export function FirstSteps() {
           {t("dismiss")}
         </Button>
       </div>
+      <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-border">
+        <span
+          className="block h-full rounded-full bg-primary transition-[width] duration-180 ease-dino motion-reduce:transition-none"
+          style={{ width: `${(done / steps.length) * 100}%` }}
+        />
+      </div>
       <ul className="mt-4 divide-y">
         {steps.map((step) => (
           <li key={step.id} className="flex min-h-14 flex-wrap items-center gap-3 py-2">

@@ -4,7 +4,7 @@ import { CloseIcon, CopyIcon, ExpandIcon, MoreIcon, TrashIcon } from "@/componen
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
 import { usePreferredPlatform } from "@/components/onboarding/onboarding-provider";
 import { CardImagesDisabled } from "@/components/studio/card-images";
@@ -27,6 +27,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -51,9 +52,12 @@ import { isDateString } from "@/lib/cards/calendar";
 import { isGoneHere, shouldWarnMissing } from "@/lib/cards/deletions";
 import { isPlatform, isStatus, LIMITS, type CardStatus, type Platform } from "@/lib/cards/model";
 
-/** Painel solto, a 12 px das bordas; no celular, a tela toda. */
+/**
+ * Painel solto, a 12 px das bordas; no celular, a tela toda. Sem contorno na caixa: ela recebe o
+ * foco ao abrir, e o anel em volta da ficha inteira não diz nada. Os controles dentro mantêm o seu.
+ */
 const PANEL =
-  "gap-0 duration-[250ms] ease-[var(--ease-dino)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
+  "outline-none gap-0 duration-[250ms] ease-[var(--ease-dino)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
 
 function readLastPlatform(fallback: Platform): Platform {
   try {
@@ -69,11 +73,14 @@ function CreateForm({
   initialStatus,
   initialDate,
   initialTitle,
+  dirtyRef,
   onCreated,
 }: {
   initialStatus: CardStatus;
   initialDate: string | null;
   initialTitle: string;
+  /** Diz ao painel se há algo a perder ao fechar. */
+  dirtyRef: RefObject<boolean>;
   onCreated: (id: string) => void;
 }) {
   const t = useTranslations("studio.card");
@@ -85,8 +92,26 @@ function CreateForm({
   const [date, setDate] = useState<string | null>(initialDate);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura única ao montar (ou carga inicial assíncrona)
-  useEffect(() => setPlatform(readLastPlatform(preferred)), [preferred]);
+  // A rede que veio preenchida: trocar por ela de novo não é mudança.
+  const [filled, setFilled] = useState<Platform>(preferred);
+  useEffect(() => {
+    const last = readLastPlatform(preferred);
+    /* eslint-disable react-hooks/set-state-in-effect -- leitura única ao montar (ou carga inicial assíncrona) */
+    setPlatform(last);
+    setFilled(last);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [preferred]);
+  const dirty =
+    title.trim() !== initialTitle.trim() ||
+    platform !== filled ||
+    status !== initialStatus ||
+    date !== initialDate;
+  useEffect(() => {
+    dirtyRef.current = dirty;
+    return () => {
+      dirtyRef.current = false;
+    };
+  }, [dirty, dirtyRef]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -162,6 +187,10 @@ export function CardSheet() {
   const tc = useTranslations("common");
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const newDirty = useRef(false);
+  // Onde a pessoa estava no formulário, para "Continuar escrevendo" voltar para lá.
+  const writingAt = useRef<HTMLElement | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const editor = useRef<CardEditorHandle>(null);
   const search = useSearchParams();
@@ -206,15 +235,26 @@ export function CardSheet() {
       open={openNow}
       onOpenChange={(o) => {
         if (o) return;
+        // Nos primeiros milésimos do modo gravação o Esc ainda chega à ficha: ela não fecha.
+        if (document.querySelector('[data-recorder][data-state="open"]')) return;
         // Fechar com envio em andamento perderia as imagens: pergunta antes.
         if (card && activeCount(card.id) > 0) setConfirmLeave(true);
-        else close();
+        else if (isNew && newDirty.current) {
+          const focused = document.activeElement;
+          writingAt.current =
+            focused instanceof HTMLElement && focused.closest("form") ? focused : null;
+          setConfirmDiscard(true);
+        } else close();
       }}
     >
       <SheetContent
         showCloseButton={false}
         overlayClassName="bg-transparent dark:bg-black/30"
         className={PANEL}
+        // Tocar no aviso ("Desfazer") não é tocar fora da ficha.
+        onInteractOutside={(e) => {
+          if ((e.target as Element | null)?.closest?.("[data-sonner-toast]")) e.preventDefault();
+        }}
         // Sem isto o foco inicial cairia no botão "mais", já com o contorno: fica no painel.
         onOpenAutoFocus={(e) => {
           if (isNew) return;
@@ -297,6 +337,7 @@ export function CardSheet() {
             initialTitle={newTitle}
             initialStatus={isStatus(rawStatus) ? rawStatus : "idea"}
             initialDate={isDateString(rawDate) ? rawDate : null}
+            dirtyRef={newDirty}
             // Substitui "?card=new": voltar não pode reabrir o formulário vazio.
             onCreated={(id) => open(id, undefined, { replace: true })}
           />
@@ -328,6 +369,36 @@ export function CardSheet() {
               }}
             >
               {ti("leaveConfirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
+        <AlertDialogContent
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            // Ao descartar, o formulário já saiu e o painel devolve o foco por conta própria.
+            const back = writingAt.current?.isConnected
+              ? writingAt.current
+              : document.getElementById("new-title");
+            back?.focus();
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("discardText")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("discardCancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                writingAt.current = null;
+                newDirty.current = false;
+                close();
+              }}
+            >
+              {t("discardConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -787,7 +787,11 @@
         "divider": "Divisor",
         "taskItem": "Item do checklist: {text}",
         "taskEmpty": "item vazio"
-      }
+      },
+      "discardTitle": "Descartar este cartão?",
+      "discardText": "O que você escreveu ainda não foi salvo.",
+      "discardCancel": "Continuar escrevendo",
+      "discardConfirm": "Descartar"
     },
     "board": {
       "title": "Quadro",
@@ -835,7 +839,7 @@
       "add": "Adicionar",
       "addOn": "Adicionar cartão em {date}",
       "emptyWeek": "Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Otto”.",
-      "dayCount": "{count, plural, one {# cartão} other {# cartões}}",
+      "dayCount": "{date}, {count, plural, =0 {sem cartões} one {# cartão} other {# cartões}}",
       "recordChip": "Gravar: {title}",
       "publishChip": "Publicar: {title}"
     },
@@ -1046,7 +1050,7 @@
       "tagRecord": "Gravar",
       "tagPublish": "Publicar",
       "markedRecorded": "{title} foi para Edição.",
-      "markedPublished": "{title} foi para Publicado.",
+      "publishedToast": "Publicado!",
       "undo": "Desfazer",
       "markError": "Não foi possível atualizar o cartão. Tente de novo.",
       "tomorrow": "Amanhã",
@@ -1056,6 +1060,7 @@
       "overdueCount": "{count, plural, one {# atrasado} other {# atrasados}}",
       "loadError": "Não foi possível carregar o seu dia.",
       "forToday": "Para hoje",
+      "progress": "{done} de {total} feitos",
       "emptyToday": "Nada marcado para hoje.",
       "daysLate": "{days, plural, one {# dia de atraso} other {# dias de atraso}}",
       "markRecordedLabel": "Marcar “{title}” como gravado",
@@ -1156,6 +1161,38 @@
       "winStep3": "Abra o Otto pelo menu Iniciar.",
       "winWarningTitle": "O Windows pode avisar antes de instalar",
       "winWarning": "O instalador ainda não tem assinatura digital, por isso o Windows pode mostrar “O Windows protegeu o computador”. Se você baixou daqui, clique em Mais informações e depois em Executar assim mesmo."
+    },
+    "recorder": {
+      "open": "Modo gravação",
+      "openHint": "Abre o roteiro em tela cheia para você ler enquanto grava",
+      "loadError": "Não foi possível abrir o modo gravação.",
+      "close": "Sair do modo gravação",
+      "play": "Tocar",
+      "pause": "Pausar",
+      "rolling": "O texto está rolando",
+      "paused": "Texto parado",
+      "restart": "Voltar ao começo",
+      "speed": "Velocidade",
+      "slower": "Mais devagar",
+      "faster": "Mais rápido",
+      "size": "Letra",
+      "smaller": "Letra menor",
+      "bigger": "Letra maior",
+      "left": "faltam {time}",
+      "up": "Subir o texto",
+      "down": "Descer o texto",
+      "keys": "Espaço toca e pausa · ← → velocidade · ↑ ↓ move o texto · Esc sai",
+      "reduced": "Seu aparelho pede menos movimento, então o texto não rola sozinho. Use os botões para avançar.",
+      "wakeLock": "Seu aparelho pode apagar a tela durante a gravação.",
+      "endTitle": "Fim do roteiro",
+      "endText": "Ficou bom? Passe o cartão para Edição. Se não, é só voltar ao começo.",
+      "endTextLate": "Quer ler mais uma vez?",
+      "done": "Já gravei",
+      "again": "Ler de novo",
+      "emptyTitle": "Falta o roteiro",
+      "emptyText": "Este cartão ainda não tem texto para ler. Escreva o roteiro ou peça ao Claude, e ele aparece aqui em letra grande.",
+      "hookOnly": "Por enquanto só o gancho está escrito.",
+      "emptyCta": "Escrever o roteiro"
     }
   }
 }

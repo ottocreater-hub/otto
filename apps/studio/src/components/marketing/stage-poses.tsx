@@ -55,7 +55,7 @@ export function StagePoses() {
               key={status}
               variant="secondary"
               aria-pressed={stage === status}
-              className="rounded-full px-3.5 aria-pressed:bg-foreground aria-pressed:text-background"
+              className="rounded-full px-3.5 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
               onClick={() => setStage(status)}
             >
               {t(`stage.${status}`)}

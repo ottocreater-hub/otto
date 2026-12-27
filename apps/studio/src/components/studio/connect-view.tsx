@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useCards } from "@/components/studio/cards-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -29,7 +30,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  TOUCH_TABS_LIST,
+  TOUCH_TABS_TRIGGER,
+} from "@/components/ui/tabs";
 import { getCardsClient } from "@/lib/cards/client";
 import {
   claudeCodeCommand,
@@ -141,12 +149,36 @@ function CodeBlock({ text, token }: { text: string; token: string | null }) {
   );
 }
 
-/** Título de um passo: número apagado e título de seção, sem caixa. */
-function StepTitle({ id, step, children }: { id: string; step: number; children: ReactNode }) {
+/** Título de um passo: o número num círculo, que vira um visto quando o passo já aconteceu. */
+function StepTitle({
+  id,
+  step,
+  done,
+  children,
+}: {
+  id: string;
+  step: number;
+  done: boolean;
+  children: ReactNode;
+}) {
+  const t = useTranslations("studio.onboarding.checklist");
   return (
-    <h2 id={id} className="flex gap-2 text-xl leading-[26px] font-semibold tracking-[-0.01em]">
-      <span className="text-muted-foreground">{`${step}.`}</span>
+    <h2
+      id={id}
+      className="flex items-center gap-3 text-xl leading-[26px] font-semibold tracking-[-0.01em]"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
+          done ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground",
+        )}
+      >
+        {done ? <CheckIcon className="size-4" /> : step}
+      </span>
+      <span className="sr-only">{`${step}. `}</span>
       {children}
+      {done ? <span className="sr-only">{`: ${t("done")}`}</span> : null}
     </h2>
   );
 }
@@ -154,6 +186,7 @@ function StepTitle({ id, step, children }: { id: string; step: number; children:
 export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
   const t = useTranslations("studio.connect");
   const locale = useLocale();
+  const { cards } = useCards();
   const [tokens, setTokens] = useState<ApiTokenRow[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -200,6 +233,8 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
     ? connectionStatus(tokens)
     : { state: "none" as const, lastUsedAt: null };
   const connected = connection.state === "connected";
+  // O passo 3 é "peça ao Claude": o sinal real é existir um cartão criado por ele.
+  const triedClaude = connected && cards.some((card) => card.source === "mcp");
   const codeCommand = claudeCodeCommand(mcpUrl);
   const desktopConfig = claudeDesktopConfig(mcpUrl);
   // O conector do app do Claude é chamado pelos servidores da Anthropic: só alcança um site público com https.
@@ -262,7 +297,7 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
       <section aria-labelledby="step1" className="grid gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <StepTitle id="step1" step={1}>
+            <StepTitle id="step1" step={1} done={connection.state !== "none"}>
               {t("step1")}
             </StepTitle>
             <p className="mt-1 text-[15px] text-muted-foreground">{t("step1Text")}</p>
@@ -348,15 +383,19 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
       {/* Passo 2 */}
       <section aria-labelledby="step2" className="grid gap-4">
         <div>
-          <StepTitle id="step2" step={2}>
+          <StepTitle id="step2" step={2} done={connected}>
             {t("step2")}
           </StepTitle>
           <p className="mt-1 text-[15px] text-muted-foreground">{t("step2Text")}</p>
         </div>
         <Tabs defaultValue="code">
-          <TabsList className="max-md:group-data-horizontal/tabs:h-13">
-            <TabsTrigger value="code">{t("tabCode")}</TabsTrigger>
-            <TabsTrigger value="desktop">{t("tabDesktop")}</TabsTrigger>
+          <TabsList className={TOUCH_TABS_LIST}>
+            <TabsTrigger value="code" className={TOUCH_TABS_TRIGGER}>
+              {t("tabCode")}
+            </TabsTrigger>
+            <TabsTrigger value="desktop" className={TOUCH_TABS_TRIGGER}>
+              {t("tabDesktop")}
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="code" className={cn("grid gap-3 pt-2", PANEL_FOCUS)}>
             <p className="text-sm">{t("codeLead")}</p>
@@ -414,7 +453,7 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
       {/* Passo 3 */}
       <section aria-labelledby="step3" className="grid gap-4">
         <div>
-          <StepTitle id="step3" step={3}>
+          <StepTitle id="step3" step={3} done={triedClaude}>
             {t("step3")}
           </StepTitle>
           <p className="mt-1 text-[15px] text-muted-foreground">{t("tryLead")}</p>

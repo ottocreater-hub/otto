@@ -787,7 +787,11 @@
         "divider": "Divisor",
         "taskItem": "Elemento del checklist: {text}",
         "taskEmpty": "elemento vacío"
-      }
+      },
+      "discardTitle": "¿Descartar esta tarjeta?",
+      "discardText": "Lo que escribiste aún no se guardó.",
+      "discardCancel": "Seguir escribiendo",
+      "discardConfirm": "Descartar"
     },
     "board": {
       "title": "Tablero",
@@ -835,7 +839,7 @@
       "add": "Agregar",
       "addOn": "Agregar tarjeta el {date}",
       "emptyWeek": "Nada esta semana. Pídele a Claude: “arma mi semana de videos en Otto”.",
-      "dayCount": "{count, plural, one {# tarjeta} other {# tarjetas}}",
+      "dayCount": "{date}, {count, plural, =0 {sin tarjetas} one {# tarjeta} other {# tarjetas}}",
       "recordChip": "Grabar: {title}",
       "publishChip": "Publicar: {title}"
     },
@@ -1046,7 +1050,7 @@
       "tagRecord": "Grabar",
       "tagPublish": "Publicar",
       "markedRecorded": "{title} pasó a Edición.",
-      "markedPublished": "{title} pasó a Publicado.",
+      "publishedToast": "¡Publicado!",
       "undo": "Deshacer",
       "markError": "No se pudo actualizar la tarjeta. Inténtalo de nuevo.",
       "tomorrow": "Mañana",
@@ -1056,6 +1060,7 @@
       "overdueCount": "{count, plural, one {# atrasado} other {# atrasados}}",
       "loadError": "No se pudo cargar tu día.",
       "forToday": "Para hoy",
+      "progress": "{done} de {total} hechos",
       "emptyToday": "Nada programado para hoy.",
       "daysLate": "{days, plural, one {# día de atraso} other {# días de atraso}}",
       "markRecordedLabel": "Marcar “{title}” como grabado",
@@ -1156,6 +1161,38 @@
       "winStep3": "Abre Otto desde el menú Inicio.",
       "winWarningTitle": "Windows puede avisarte antes de instalar",
       "winWarning": "El instalador todavía no tiene firma digital, por eso Windows puede mostrar “Windows protegió su PC”. Si lo descargaste aquí, haz clic en Más información y luego en Ejecutar de todas formas."
+    },
+    "recorder": {
+      "open": "Modo grabación",
+      "openHint": "Abre el guion en pantalla completa para que lo leas mientras grabas",
+      "loadError": "No se pudo abrir el modo grabación.",
+      "close": "Salir del modo grabación",
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "rolling": "El texto se está moviendo",
+      "paused": "Texto en pausa",
+      "restart": "Volver al principio",
+      "speed": "Velocidad",
+      "slower": "Más lento",
+      "faster": "Más rápido",
+      "size": "Letra",
+      "smaller": "Letra más chica",
+      "bigger": "Letra más grande",
+      "left": "quedan {time}",
+      "up": "Subir el texto",
+      "down": "Bajar el texto",
+      "keys": "Espacio reproduce y pausa · ← → velocidad · ↑ ↓ mueve el texto · Esc sale",
+      "reduced": "Tu dispositivo pide menos movimiento, así que el texto no avanza solo. Usa los botones para avanzar.",
+      "wakeLock": "Tu dispositivo puede apagar la pantalla mientras grabas.",
+      "endTitle": "Fin del guion",
+      "endText": "¿Quedó bien? Pasa la tarjeta a Edición. Si no, vuelve al principio.",
+      "endTextLate": "¿Quieres leerlo otra vez?",
+      "done": "Ya grabé",
+      "again": "Leer de nuevo",
+      "emptyTitle": "Falta el guion",
+      "emptyText": "Esta tarjeta aún no tiene texto para leer. Escribe el guion o pídeselo a Claude, y aparece aquí en letra grande.",
+      "hookOnly": "Por ahora solo está escrito el gancho.",
+      "emptyCta": "Escribir el guion"
     }
   }
 }
