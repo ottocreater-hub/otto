@@ -4,6 +4,7 @@ import { TaskList } from "@tiptap/extension-task-list";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import StarterKit from "@tiptap/starter-kit";
+import { Marked, Tokenizer, type Tokens } from "marked";
 
 /**
  * Editor do roteiro (estilo Notion): o valor guardado continua sendo texto Markdown no campo `script`.
@@ -13,6 +14,43 @@ import StarterKit from "@tiptap/starter-kit";
  * (uma fala por linha) continuam aparecendo como foram escritos.
  */
 const MARKED_OPTIONS = { breaks: true } as const;
+
+/**
+ * O que o editor não sabe mostrar (HTML, tabela, imagem, referência) fica como texto escrito.
+ * Sem isto o trecho sumia da tela e era apagado do cartão na primeira edição.
+ */
+function literalMarked() {
+  const none = () => undefined;
+  return new Marked({
+    tokenizer: {
+      html: none,
+      tag: none,
+      table: none,
+      def: none,
+      link(src) {
+        const { state } = this.lexer;
+        const { inLink } = state;
+        // Solta, a imagem vira "!" seguido de um link com o mesmo endereço.
+        if (src.startsWith("!") && !inLink) return undefined;
+        const token = Tokenizer.prototype.link.call(this, src);
+        state.inLink = inLink; // o marked desliga a marca ao fechar um link, mesmo um de dentro
+        if (!token) return undefined;
+        // Imagem dentro de link: o editor não guarda os dois endereços, então ela fica escrita.
+        if (token.type === "image") {
+          const text = token.raw.replace(this.rules.inline.anyPunctuation, "$1");
+          return { type: "text", raw: token.raw, text } as unknown as Tokens.Link;
+        }
+        // Espaço no endereço (<assim>) estragaria o link na segunda gravação.
+        const href = token.href.replace(/ /g, "%20");
+        // Sem rótulo não sobraria nada para carregar o endereço: ele mesmo vira o rótulo.
+        if (token.text.trim() === "" && href) {
+          return { ...token, href, text: href, tokens: [{ type: "text", raw: href, text: href }] };
+        }
+        return { ...token, href };
+      },
+    },
+  }) as unknown as typeof import("marked").marked;
+}
 
 /** Blocos e marcas que o Markdown consegue guardar (sem sublinhado, que não existe em Markdown). */
 function baseExtensions(checkboxLabel?: (text: string) => string): AnyExtension[] {
@@ -42,13 +80,17 @@ export function scriptExtensions(
   return [
     ...baseExtensions(checkboxLabel),
     Placeholder.configure({ placeholder }),
-    Markdown.configure({ markedOptions: MARKED_OPTIONS }),
+    Markdown.configure({ marked: literalMarked(), markedOptions: MARKED_OPTIONS }),
   ];
 }
 
 let manager: MarkdownManager | null = null;
 function headlessManager(): MarkdownManager {
-  manager ??= new MarkdownManager({ markedOptions: MARKED_OPTIONS, extensions: baseExtensions() });
+  manager ??= new MarkdownManager({
+    marked: literalMarked(),
+    markedOptions: MARKED_OPTIONS,
+    extensions: baseExtensions(),
+  });
   return manager;
 }
 

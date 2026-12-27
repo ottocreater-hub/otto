@@ -471,7 +471,10 @@ export function Recorder({
       title={t(rolling ? "pause" : "play")}
       disabled={words === 0}
       onClick={toggle}
-      className={cn("shrink-0 rounded-full p-0", screen === "short" ? "size-12" : "size-16")}
+      className={cn(
+        "shrink-0 rounded-full p-0",
+        screen === "short" ? "size-12" : "size-16 max-sm:size-16",
+      )}
     >
       {rolling ? (
         <PauseIcon aria-hidden="true" className="size-6" />
@@ -488,7 +491,7 @@ export function Recorder({
         aria-label={t("up")}
         title={t("up")}
         onClick={() => moveTo(position.current - lines(3))}
-        className="h-14 w-16 shrink-0 rounded-[14px] p-0"
+        className="h-14 w-16 shrink-0 rounded-[14px] p-0 max-sm:h-14"
       >
         <ChevronUpIcon aria-hidden="true" className="size-6" />
       </Button>
@@ -498,7 +501,7 @@ export function Recorder({
         aria-label={t("down")}
         title={t("down")}
         onClick={forward}
-        className="h-14 w-30 shrink-0 rounded-[14px] p-0"
+        className="h-14 w-30 shrink-0 rounded-[14px] p-0 max-sm:h-14"
       >
         <ChevronDownIcon aria-hidden="true" className="size-6" />
       </Button>

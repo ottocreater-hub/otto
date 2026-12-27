@@ -17,6 +17,7 @@ import { usePublishedToast } from "@/components/studio/published-toast";
 import { useCards } from "@/components/studio/cards-provider";
 import { useImagesData } from "@/components/studio/images-provider";
 import { PlatformIcon } from "@/components/studio/platform-icon";
+import { requeue } from "@/components/studio/requeue";
 import { focusScript, RecordButton, useRecorder } from "@/components/studio/recorder/record-button";
 import {
   AlertDialog,
@@ -60,6 +61,8 @@ import { cn } from "@/lib/utils";
 
 export const LAST_PLATFORM_KEY = "dino.lastPlatform";
 const SAVE_DELAY_MS = 800;
+/** Tenta salvar de novo sozinho depois de uma falha (internet que caiu). */
+const RETRY_MS = 5000;
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 export type CardEditorHandle = { flush: () => Promise<void> };
@@ -358,6 +361,7 @@ export function CardEditor({
   const pending = useRef<Partial<CardFields>>({});
   const timer = useRef<number | null>(null);
   const draftRef = useRef(draft);
+  const flushRef = useRef<() => Promise<unknown>>(async () => {});
   const onSaveStateRef = useRef(onSaveState);
   useEffect(() => {
     draftRef.current = draft;
@@ -382,11 +386,21 @@ export function CardEditor({
       setDraft((d) => ({ ...d, title: baseline.current.title }));
       if (Object.keys(patch).length === 0) return;
     }
-    const before = baseline.current.status;
-    baseline.current = { ...baseline.current, ...patch };
+    const saved = baseline.current;
+    const before = saved.status;
+    baseline.current = { ...saved, ...patch };
     setSaveState("saving");
     const ok = await update(card.id, patch);
     setSaveState(ok ? "saved" : "error");
+    if (!ok) {
+      // Não salvou: volta para a fila só o que ainda está na tela. Sem isto a próxima releitura dos cartões
+      // tomaria o texto do servidor por mais novo e apagaria o que a pessoa escreveu.
+      const { again, base } = requeue(patch, pending.current, draftRef.current, saved);
+      pending.current = { ...again, ...pending.current };
+      baseline.current = { ...baseline.current, ...base };
+      if (mounted.current && timer.current === null && Object.keys(pending.current).length > 0)
+        timer.current = window.setTimeout(() => void flushRef.current(), RETRY_MS);
+    }
     if (!ok || patch.status !== "published" || before === "published") return;
     celebrate(draftRef.current.title, () => {
       // Com o editor aberto, desfaz por ele: o campo acompanha sem o aviso de mudança de fora.
@@ -400,6 +414,10 @@ export function CardEditor({
       } else void update(card.id, { status: before });
     });
   }, [card.id, update, setSaveState, celebrate]);
+
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
 
   useImperativeHandle(ref, () => ({ flush }), [flush]);
 
