@@ -11,6 +11,7 @@ Na raiz do repositório:
 ```sh
 pnpm desktop:install   # instala só as dependências do app
 pnpm desktop:check     # lint, tipos e testes
+pnpm --dir apps/desktop check:unload   # saída com texto não salvo, no Electron de verdade (abre janelas)
 pnpm --dir apps/desktop dist:mac --arm64   # .dmg em apps/desktop/dist/release
 pnpm --dir apps/desktop dist:win --x64     # .exe (rode no Windows)
 ```
@@ -66,7 +67,15 @@ O menu pede à página cinco coisas (⌘ no Mac, Ctrl no Windows):
 | Calendário | ⌘/Ctrl+3  | `otto:calendar` |
 | Buscar     | ⌘/Ctrl+K  | `otto:search`   |
 
-Cada um é um evento sem dados e sem resposta, disparado num mundo isolado. Os itens só ficam ativos em `/today`, `/board`, `/calendar`, `/cards` e `/connect`. O comando é descartado com a página carregando ou com um diálogo do app aberto, e a página o ignora com um diálogo dela na tela (`apps/studio/src/lib/desktop/commands.ts`).
+Cada um é um evento sem dados e sem resposta, disparado num mundo isolado. Os itens só ficam ativos em `/today`, `/board`, `/calendar`, `/cards`, `/connect` e `/series`. O comando é descartado com a página carregando ou com um diálogo do app aberto, e a página o ignora com um diálogo dela na tela (`apps/studio/src/lib/desktop/commands.ts`).
+
+## Sair com texto não salvo
+
+Quando a página segura a saída (`beforeunload`), o Electron cancela calado: fechar, sair, recarregar e trocar de página não fazem nada. Por isso o app trata `will-prevent-unload` e pergunta com um diálogo nativo preso à janela. "Sair" conclui o que a pessoa pediu; "Ficar no Otto" deixa tudo como está.
+
+- Esc fica. No Mac, o Enter não faz nada nesse diálogo (limitação do Electron quando o botão padrão é o mesmo do Esc), então também não sai.
+- Nos links que o próprio app desvia (entrar pelo navegador, voltar para a tela inicial), a pergunta aparece uma vez só.
+- Na volta do login pelo navegador, quem escolhe ficar não troca de conta: basta entrar de novo.
 
 ## Idioma
 
@@ -74,11 +83,21 @@ O app usa o idioma do site, guardado no cookie `dino_locale` (`pt-BR`, `es` ou `
 
 ## Arquivo de sim ou não
 
-`signed-in.json`, na pasta de dados do app, guarda só `true` ou `false`: havia uma conta aberta na última tela vista. Vira `true` em `/today`, `/board`, `/calendar`, `/cards`, `/connect` e `/welcome`, e `false` em `/login`, `/signup` e `/forgot-password`. Serve apenas para escolher o desenho das telas "abrindo" e "sem internet" do próprio app, com ou sem barra lateral. Não diz nada sobre a conta.
+`signed-in.json`, na pasta de dados do app, guarda só `true` ou `false`: havia uma conta aberta na última tela vista. Vira `true` em `/today`, `/board`, `/calendar`, `/cards`, `/connect`, `/series` e `/welcome`, e `false` em `/login`, `/signup` e `/forgot-password`. Serve apenas para escolher o desenho das telas "abrindo" e "sem internet" do próprio app, com ou sem barra lateral. Não diz nada sobre a conta.
 
 ## Tema da janela
 
 A janela segue o tema escolhido **no site** (claro, escuro ou sistema), inclusive com o app aberto; o último visto vale para a abertura e a tela sem internet. O app lê a chave `theme` do `localStorage` num mundo isolado, sem ponte para a página. Sem escolha guardada, fica claro, que é o padrão do site novo (`apps/studio`); se o padrão do site mudar, `apps/desktop/src/theme.ts` muda junto. Entrar pelo navegador apaga os dados locais, então o tema volta ao claro.
+
+## Aviso do sistema
+
+O aviso é o do navegador (`new Notification`), sem canal novo entre a página e o app. Precisa do app 0.3.0 e da janela aberta (pode estar minimizada). No Mac, fechar a janela deixa o app vivo, mas sem página, e não avisa.
+
+**`Notification.permission` no app não é a escolha do sistema.** Ele responde `granted` para o Otto mesmo antes de o sistema perguntar, e `onshow` dispara sem o aviso ter aparecido. A página não tem como saber se a pessoa negou o aviso nos ajustes do computador; o aviso dentro do Otto precisa continuar existindo.
+
+**Medido no Mac** (27/12/2026, macOS 27.0.1, chip Apple, Electron 45.8.2, app de teste com assinatura ad hoc aberto de uma pasta): o sistema pede permissão, o aviso aparece com a janela minimizada, o clique (`onclick` com `window.focus()`) traz a janela e continua valendo ao reabrir o app. O pedido do sistema é um aviso no canto da tela, fácil de perder. Não medido: recusa, atualização por cima com um build novo e app em `/Applications`.
+
+No Windows o app usa o nome `app.useotto.desktop` (o `appId`), que liga o aviso ao atalho criado pelo instalador. Ainda não testado em um Windows de verdade.
 
 ## Publicar uma versão
 
@@ -124,7 +143,7 @@ Sem eles a montagem funciona do mesmo jeito: o Mac sai com assinatura local ("ad
 
 - Janela isolada (`contextIsolation`, `sandbox`, sem Node na página e sem ponte entre o site e o sistema).
 - Só o endereço do Otto navega dentro do app; links `https` abrem no navegador; janelas novas são negadas.
-- Permissões negadas, menos copiar texto a partir do próprio Otto.
+- Permissões negadas, menos três, e só para o endereço do Otto: copiar texto (`clipboard-sanitized-write`), aviso do sistema (`notifications`) e manter a tela ligada (`screen-wake-lock`). Vale no pedido da página e na consulta do Chromium. Câmera, microfone, localização, dispositivos e qualquer outra origem seguem negados.
 - "Fuses" (chaves de recurso do Electron, gravadas antes de assinar) fechadas: sem rodar como Node, sem `NODE_OPTIONS`, sem inspetor, só carrega o `app.asar` e confere a integridade dele.
 
 Para conferir o app montado:
@@ -134,12 +153,12 @@ codesign --verify --deep --strict --verbose=2 Otto.app
 npx @electron/fuses read --app Otto.app
 ```
 
-### Limites conhecidos da 0.2.0
+### Limites conhecidos da 0.3.0
 
 - **Cookies sem criptografia extra** (`enableCookieEncryption` desligado): a sessão fica na pasta do usuário, protegida só pelas permissões do sistema. Ligar exige assinatura estável.
 - **Sem atualização automática.** O app avisa quando há versão nova e abre o download. Correção séria do Electron pede versão nova. O Electron 45 deixa de receber correções em **27/04/2027**.
 - **Porta de depuração.** O app montado descarta `--remote-debugging-port` e `--remote-debugging-pipe` na partida, porque a porta abre sem senha e entrega até o cookie da sessão. É reforço, não barreira: quem já consegue iniciar programas na conta da pessoa tem outros caminhos, e as fuses não cobrem essas opções.
-- **Pendências para depois da 0.2.0:**
+- **Pendências para depois da 0.3.0:**
   - alerta de segurança no `plist` 3.1.0, dependência de montagem do electron-builder, que não vai dentro do app (corrigido no 5.0.1; `pnpm audit --prod` em `apps/desktop` não acusa nada). `tar`, `minimatch` e `semver` têm versão fixada em `apps/desktop/pnpm-workspace.yaml`;
   - downloads do mesmo site;
   - link `https` aberto no navegador sem clique da pessoa.

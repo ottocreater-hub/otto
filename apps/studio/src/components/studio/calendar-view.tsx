@@ -41,7 +41,14 @@ import {
   weekDays,
 } from "@/lib/cards/calendar";
 import { filterByPlatform, type ContentCard } from "@/lib/cards/model";
-import { formatLongDate, formatWeekday, localDate, monthTitle } from "@/lib/ui/format";
+import {
+  formatLongDate,
+  formatTime,
+  formatWeekday,
+  hourOf,
+  localDate,
+  monthTitle,
+} from "@/lib/ui/format";
 import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +59,22 @@ const CALENDAR_ROOT = "desktop:sm:flex desktop:sm:min-h-0 desktop:sm:flex-1 desk
 const CALENDAR_BODY = "desktop:sm:px-4 desktop:sm:py-3";
 
 type Entry = { card: ContentCard; kind: "record" | "publish" };
+
+/** A hora é de publicar: a entrada de gravar nunca mostra hora. */
+const timeOf = ({ card, kind }: Entry) => (kind === "publish" ? card.scheduled_time : null);
+
+/** O nome do cartão para quem usa leitor de tela, com a hora quando há. */
+function useEntryLabel() {
+  const t = useTranslations("studio.cal");
+  const locale = useLocale();
+  return (entry: Entry) => {
+    const title = entry.card.title;
+    if (entry.kind === "record") return t("recordChip", { title });
+    const at = timeOf(entry);
+    if (at === null) return t("publishChip", { title });
+    return t("publishChipAt", { title, hour: hourOf(at), time: formatTime(at, locale) });
+  };
+}
 
 /** Leva a lista do celular até o dia. No computador ela está escondida, e nada acontece. */
 function showDay(date: string, { picked = false } = {}) {
@@ -72,22 +95,27 @@ function CalendarChip({
   fresh,
   onOpen,
   className,
+  shortTime,
 }: {
   entry: Entry;
   fresh: boolean;
   onOpen: () => void;
   className?: string;
+  /** No mês falta largura: "6 PM" em vez de "6:00 PM". */
+  shortTime?: boolean;
 }) {
-  const t = useTranslations("studio.cal");
+  const locale = useLocale();
+  const label = useEntryLabel();
   const { card, kind } = entry;
   const record = kind === "record";
+  const at = timeOf(entry);
   return (
     <button
       type="button"
       data-card-opener={card.id}
       onClick={onOpen}
       title={card.title}
-      aria-label={t(record ? "recordChip" : "publishChip", { title: card.title })}
+      aria-label={label(entry)}
       className={cn(
         "flex h-6 w-full min-w-0 items-center gap-1.5 rounded-[6px] bg-secondary px-2 text-left text-xs leading-4 text-foreground transition-colors duration-150 outline-none hover:bg-border focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:h-11 max-md:text-sm desktop:sm:h-6 desktop:sm:text-xs",
         // Coluna estreita no aplicativo: ícones em cima, título em até duas linhas embaixo.
@@ -102,6 +130,11 @@ function CalendarChip({
         className={cn("size-1.75 shrink-0 rounded-full", STAGE_STYLE[card.status].dot)}
       />
       {record ? <VideoIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}
+      {at !== null ? (
+        <span className="shrink-0 text-muted-foreground tabular-nums">
+          {formatTime(at, locale, { short: shortTime })}
+        </span>
+      ) : null}
       <span className="truncate desktop:sm:max-lg:line-clamp-2 desktop:sm:max-lg:basis-full desktop:sm:max-lg:break-words desktop:sm:max-lg:whitespace-normal">
         {card.title}
       </span>
@@ -121,17 +154,19 @@ function WeekCard({
   onOpen: () => void;
   className?: string;
 }) {
-  const t = useTranslations("studio.cal");
   const tToday = useTranslations("studio.today");
+  const locale = useLocale();
+  const label = useEntryLabel();
   const { card, kind } = entry;
   const record = kind === "record";
+  const at = timeOf(entry);
   return (
     <button
       type="button"
       data-card-opener={card.id}
       onClick={onOpen}
       title={card.title}
-      aria-label={t(record ? "recordChip" : "publishChip", { title: card.title })}
+      aria-label={label(entry)}
       className={cn(
         "flex w-full min-w-0 flex-col gap-1.5 rounded-[8px] bg-secondary p-2 text-left text-foreground transition-colors duration-150 outline-none hover:bg-border focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
         fresh &&
@@ -149,6 +184,11 @@ function WeekCard({
           <span className="flex items-center gap-1 text-xs leading-4 text-muted-foreground">
             <VideoIcon aria-hidden="true" className="size-3.5 shrink-0" />
             {tToday("tagRecord")}
+          </span>
+        ) : null}
+        {at !== null ? (
+          <span className="ml-auto text-xs leading-4 whitespace-nowrap text-muted-foreground tabular-nums">
+            {formatTime(at, locale)}
           </span>
         ) : null}
       </span>
@@ -349,6 +389,7 @@ export function CalendarView() {
         fresh={freshIds.has(c.card.id)}
         onOpen={() => open(c.card.id)}
         className={className}
+        shortTime={view === "month"}
       />
     ));
   // Celular: semana e mês viram uma lista; no mês, só os dias com cartões.

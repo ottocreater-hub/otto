@@ -796,7 +796,13 @@
       "discardTitle": "Discard this card?",
       "discardText": "What you wrote hasn't been saved yet.",
       "discardCancel": "Keep writing",
-      "discardConfirm": "Discard"
+      "discardConfirm": "Discard",
+      "time": "Publish time",
+      "addTime": "Add a time",
+      "clearTime": "Remove time",
+      "timeAt": "at{hour, plural, other {}}",
+      "dateTime": "{date}, {time}",
+      "dayTimeRemoved": "Date and time removed."
     },
     "board": {
       "title": "Board",
@@ -846,7 +852,8 @@
       "emptyWeek": "Nothing this week. Ask Claude: “plan my week of videos in Otto”.",
       "dayCount": "{date}, {count, plural, =0 {no cards} one {# card} other {# cards}}",
       "recordChip": "Record: {title}",
-      "publishChip": "Publish: {title}"
+      "publishChip": "Publish: {title}",
+      "publishChipAt": "Publish {title} at{hour, plural, other {}} {time}"
     },
     "connect": {
       "title": "Connect Claude",
@@ -1079,7 +1086,43 @@
       "rescheduled": "“{title}” moved to {date}.",
       "bringAll": "Move all to today",
       "broughtAll": "{count, plural, one {# overdue item moved to today.} other {# overdue items moved to today.}}",
-      "bringAllError": "{count, plural, one {# overdue item couldn't be moved.} other {# overdue items couldn't be moved.}} Try again."
+      "bringAllError": "{count, plural, one {# overdue item couldn't be moved.} other {# overdue items couldn't be moved.}} Try again.",
+      "publishAt": "{hour, plural, other {Publish at}} {time}",
+      "timePassed": "{time}, already passed"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "menu": "Reminders",
+      "row": "Reminder",
+      "off": "Off",
+      "switch": "Remind me before publishing",
+      "scope": "For cards with a date and time, on this device.",
+      "when": "When to remind me",
+      "at0": "On time",
+      "at30": "30 min before",
+      "at60": "1 h before",
+      "needsOpen": "Reminders only work while the Otto window is open.",
+      "canMinimize": "It can be minimized.",
+      "seeOnReturn": "If it’s minimized, you’ll only see the reminder when you come back.",
+      "macClose": "With Mac notifications allowed, you can minimize it, but don’t close it.",
+      "needsScreen": "Reminders only work while Otto is on your screen. If your phone is locked or you’re in another app, they won’t show.",
+      "system": "You’ll also get a notification from your computer.",
+      "systemMac": "Your Mac can show a notification too. If it doesn’t appear, open System Settings, Notifications, Otto.",
+      "macFirst": "The first time, your Mac asks for permission in the top right corner. Hover over the request and choose “Allow”.",
+      "test": "Send a test notification",
+      "testSent": "Test notification sent.",
+      "testHelp": "If it doesn’t appear, check notifications in your computer’s settings.",
+      "testError": "We couldn’t send the test. Reminders will still show inside Otto.",
+      "testTitle": "Otto test notification",
+      "testBody": "Your reminders will look like this.",
+      "asking": "Waiting for your answer in the browser prompt.",
+      "blocked": "Your browser is blocking computer notifications. To allow them, open this site’s permissions in the browser.",
+      "insideOnly": "On this device, reminders only show inside Otto.",
+      "oldApp": "Computer notifications need Otto version {version}.",
+      "download": "Download",
+      "close": "Close",
+      "open": "Open card",
+      "saveError": "We couldn’t save this on your device. Reminders will work until you close Otto."
     },
     "onboarding": {
       "welcome": {
@@ -1198,6 +1241,26 @@
       "emptyText": "This card has no text to read yet. Write the script or ask Claude, and it shows up here in large type.",
       "hookOnly": "Only the hook is written so far.",
       "emptyCta": "Write the script"
+    },
+    "adapt": {
+      "menu": "Adapt for another network",
+      "row": "Other networks",
+      "add": "Adapt",
+      "title": "Adapt for another network",
+      "text": "Each network gets its own card with the same title, hook, script and caption. After that, changing one doesn’t change the others.",
+      "has": "Already has a card",
+      "open": "Open",
+      "openLabel": "Open the {platform} version, in {stage}",
+      "also": "Also on {platforms}",
+      "dateFor": "Publish date on {platform}",
+      "timeFor": "Publish time on {platform}",
+      "longCaption": "The caption is over the {platform} limit. Adjust it in the new card.",
+      "noImages": "Images aren’t copied. Add them to each card.",
+      "submit": "{count, plural, =0 {Pick a network} one {Create # card} other {Create # cards}}",
+      "done": "{count, plural, one {# card created.} other {# cards created.}}",
+      "error": "We couldn’t confirm that this worked. Check above which networks already have a card before you try again.",
+      "allDone": "This content already has a card on every network.",
+      "cancel": "Cancel"
     },
     "unsaved": {
       "failed": "“{title}” isn’t saved yet",

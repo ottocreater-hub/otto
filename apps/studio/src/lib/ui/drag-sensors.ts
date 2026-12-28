@@ -28,21 +28,30 @@ export const TOUCH_DRAG = {
 };
 
 /**
- * Toque demorado: passou da espera do arrasto e soltou sem andar. O dnd-kit engole o clique nesse caso,
- * e a pessoa só queria abrir o cartão.
+ * Toque demorado no cartão: passada a espera, o dnd-kit começa o arrasto e engole o clique.
+ * Se o dedo nunca saiu do lugar, a pessoa queria abrir a ficha. Quem arrasta e volta ao ponto de
+ * partida não conta como toque.
  */
-export function isSlowTap({
-  activatorEvent,
-  delta,
-}: {
-  activatorEvent: Event;
-  delta: { x: number; y: number };
-}) {
+export function createRestingTouch() {
   const { tolerance } = TOUCH_DRAG.options.activationConstraint;
-  // Pelo nome do evento: `TouchEvent` não existe no Safari nem no Firefox do computador.
-  return (
-    activatorEvent.type === "touchstart" &&
-    Math.abs(delta.x) < tolerance &&
-    Math.abs(delta.y) < tolerance
-  );
+  let resting = false;
+  const move = ({ x, y }: { x: number; y: number }) => {
+    resting &&= Math.abs(x) < tolerance && Math.abs(y) < tolerance;
+    return resting;
+  };
+  return {
+    start(activatorEvent: Event) {
+      // Pelo nome do evento: `TouchEvent` não existe no Safari nem no Firefox do computador.
+      resting = activatorEvent.type === "touchstart";
+    },
+    move,
+    /** Ao soltar: `true` se foi só um toque. */
+    end: move,
+    /** Dedo parado junto à borda não rola o quadro: o tremor viraria arrasto e o toque se perderia. */
+    autoScroll: { canScroll: () => !resting },
+    /** O dedo ainda não andou: nada foi movido, e o leitor de tela não deve dizer que foi. */
+    get resting() {
+      return resting;
+    },
+  };
 }

@@ -20,9 +20,13 @@ import {
   type CardFields,
   type CardStatus,
   type ContentCard,
+  type NewCard,
 } from "@/lib/cards/model";
+import { createWriteGuard, mergeRead, withCreated } from "@/lib/cards/sync";
 import type { CardSave } from "@/lib/cards/save-queue";
 
+/** Passou disto sem resposta, a leitura conta como falha. */
+const READ_TIMEOUT_MS = 15_000;
 /** Intervalo da checagem de mudanças (aba visível). Realtime está desligado no stack local. */
 const POLL_MS = 4000;
 const FRESH_MS = 3000;
@@ -37,9 +41,15 @@ type CardsContextValue = {
   /** Cartões que acabaram de chegar (animação de entrada). */
   freshIds: ReadonlySet<string>;
   refresh: () => Promise<void>;
-  create: (
-    fields: Partial<CardFields> & Pick<CardFields, "title" | "platform">,
-  ) => Promise<ContentCard | null>;
+  /** Lê tudo agora, mesmo com outra checagem no ar, e devolve o que leu; `null` se a leitura falhar. */
+  reload: () => Promise<ContentCard[] | null>;
+  /** O grupo de um conteúdo (o original e as outras redes) direto do banco; `null` se a leitura falhar. */
+  readVersions: (
+    root: string,
+  ) => Promise<Pick<ContentCard, "id" | "platform" | "version_of">[] | null>;
+  create: (fields: NewCard) => Promise<ContentCard | null>;
+  /** Vários de uma vez, tudo ou nada (`null` se falhar). São desta aba: sem aviso de "chegaram cartões". */
+  createMany: (rows: NewCard[]) => Promise<ContentCard[] | null>;
   /** Ação pontual: `false` se não gravou (o valor volta ao que era). */
   update: (id: string, patch: Partial<CardFields>) => Promise<boolean>;
   /** Texto da ficha: se não gravar, fica na fila e é tentado de novo. `onSaved` chega quando salvar. */
@@ -83,59 +93,61 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<LoadState>("loading");
   const [live, setLive] = useState(true);
   const [freshIds, setFreshIds] = useState<ReadonlySet<string>>(new Set());
-  const knownIds = useRef<Set<string> | null>(null);
+  // ids que a aba já conhece (inclui o que ela criou antes de a primeira carga chegar)
+  const knownIds = useRef<Set<string>>(new Set());
+  const loaded = useRef(false);
+  // apagados nesta aba: a primeira carga pode ter sido lida antes da exclusão
+  const removed = useRef(new Set<string>());
   const signature = useRef<Signature>("");
   const inFlight = useRef(false);
-  const mutating = useRef(0);
+  const [writes] = useState(createWriteGuard);
   const tRef = useRef(t);
   useEffect(() => {
     tRef.current = t;
   }, [t]);
 
   const applyRows = useCallback((rows: ContentCard[]) => {
-    const known = knownIds.current;
-    if (known) {
-      const added = rows.filter((r) => !known.has(r.id));
-      if (added.length > 0) {
-        const fromClaude = added.filter((r) => r.source === "mcp").length;
-        const message =
-          fromClaude > 0
-            ? tRef.current("live.toastClaude", { count: fromClaude })
-            : tRef.current("live.toastNew", { count: added.length });
-        toast(message);
-        const ids = new Set(added.map((r) => r.id));
-        setFreshIds(ids);
-        window.setTimeout(() => setFreshIds(new Set()), FRESH_MS);
-      }
+    const read = mergeRead(knownIds.current, !loaded.current, rows, removed.current);
+    if (read.added.length > 0) {
+      const fromClaude = read.added.filter((r) => r.source === "mcp").length;
+      const message =
+        fromClaude > 0
+          ? tRef.current("live.toastClaude", { count: fromClaude })
+          : tRef.current("live.toastNew", { count: read.added.length });
+      toast(message);
+      setFreshIds(new Set(read.added.map((r) => r.id)));
+      window.setTimeout(() => setFreshIds(new Set()), FRESH_MS);
     }
-    knownIds.current = new Set(rows.map((r) => r.id));
-    setCards(rows);
+    loaded.current = true;
+    knownIds.current = read.known;
+    setCards(read.next);
   }, []);
 
-  const loadAll = useCallback(async (): Promise<boolean> => {
+  const loadAll = useCallback(async (): Promise<ContentCard[] | null> => {
+    const stale = writes.read();
     const epoch = cardSaves.epoch();
     const { data, error } = await getCardsClient()
       .from("content_cards")
       .select(CARD_COLUMNS)
       .order("created_at", { ascending: true })
-      .limit(2000);
-    if (error || !data) return false;
-    // Uma gravação começou ou terminou durante a leitura: ela está velha. A próxima checagem relê.
-    if (epoch !== cardSaves.epoch()) {
-      signature.current = "";
-      return true;
-    }
+      .limit(2000)
+      .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
+    if (error || !data) return null;
     const rows = data as unknown as ContentCard[];
+    // Uma gravação desta aba cruzou com a leitura: descarta, a próxima checagem relê (a gravação zera a assinatura).
+    // A primeira carga sempre entra, para a tela não ficar esperando.
+    const crossed = epoch !== cardSaves.epoch();
+    if (loaded.current && (stale() || crossed)) return rows;
     signature.current = signatureOf(rows);
-    cardSaves.observe(rows);
+    if (!crossed) cardSaves.observe(rows);
     applyRows(rows);
-    return true;
-  }, [applyRows]);
+    return rows;
+  }, [applyRows, writes]);
 
   /** Checagem leve (id + updated_at); só relê tudo se algo mudou. */
   const check = useCallback(
     async (force: boolean) => {
-      if (inFlight.current || mutating.current > 0 || cardSaves.busy()) return;
+      if (inFlight.current || writes.busy() || (loaded.current && cardSaves.busy())) return;
       inFlight.current = true;
       try {
         if (!force) {
@@ -151,7 +163,9 @@ export function CardsProvider({ children }: { children: ReactNode }) {
           if (signatureOf(data as { id: string; updated_at: string }[]) === signature.current)
             return;
         }
-        const ok = await loadAll();
+        // uma gravação começou durante a checagem leve: a releitura seria descartada, fica para a próxima
+        if ((writes.busy() || cardSaves.busy()) && loaded.current) return;
+        const ok = (await loadAll()) !== null;
         setLive(ok);
         setState((s) => (ok ? "ready" : s === "loading" ? "error" : s));
       } catch {
@@ -161,10 +175,25 @@ export function CardsProvider({ children }: { children: ReactNode }) {
         inFlight.current = false;
       }
     },
-    [loadAll],
+    [loadAll, writes],
   );
 
   const refresh = useCallback(() => check(true), [check]);
+  const reload = useCallback(() => loadAll().catch(() => null), [loadAll]);
+  const readVersions: CardsContextValue["readVersions"] = useCallback(async (root) => {
+    try {
+      const { data, error } = await getCardsClient()
+        .from("content_cards")
+        .select("id,platform,version_of")
+        .or(`id.eq.${root},version_of.eq.${root}`)
+        .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
+      return error || !data
+        ? null
+        : (data as Pick<ContentCard, "id" | "platform" | "version_of">[]);
+    } catch {
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura única ao montar (ou carga inicial assíncrona)
@@ -192,7 +221,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
         signature.current = "";
         setCards((prev) => prev.map((c) => (c.id === event.row.id ? event.row : c)));
       } else if (event.type === "gone") {
-        knownIds.current?.delete(event.id);
+        knownIds.current.delete(event.id);
         setCards((prev) => prev.filter((c) => c.id !== event.id));
       }
       setSaves(cardSaves.snapshot());
@@ -216,25 +245,52 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     [rows, saves],
   );
 
-  const create: CardsContextValue["create"] = useCallback(async (fields) => {
-    mutating.current += 1;
-    try {
-      const { data, error } = await getCardsClient()
-        .from("content_cards")
-        .insert(fields)
-        .select(CARD_COLUMNS)
-        .single();
-      if (error || !data) return null;
-      const row = data as unknown as ContentCard;
-      knownIds.current?.add(row.id);
-      cardSaves.observe([row]);
-      setCards((prev) => [...prev, row]);
-      return row;
-    } finally {
-      mutating.current -= 1;
-      signature.current = "";
-    }
-  }, []);
+  const create: CardsContextValue["create"] = useCallback(
+    async (fields) => {
+      writes.begin();
+      try {
+        const { data, error } = await getCardsClient()
+          .from("content_cards")
+          .insert(fields)
+          .select(CARD_COLUMNS)
+          .single();
+        if (error || !data) return null;
+        const row = data as unknown as ContentCard;
+        knownIds.current.add(row.id);
+        cardSaves.observe([row]);
+        setCards((prev) => withCreated(prev, [row]));
+        return row;
+      } finally {
+        writes.end();
+        signature.current = "";
+      }
+    },
+    [writes],
+  );
+
+  const createMany: CardsContextValue["createMany"] = useCallback(
+    async (rows) => {
+      if (rows.length === 0) return [];
+      writes.begin();
+      try {
+        // `defaultToNull: false`: campo que uma linha não manda usa o padrão do banco, não `null`.
+        const { data, error } = await getCardsClient()
+          .from("content_cards")
+          .insert(rows, { defaultToNull: false })
+          .select(CARD_COLUMNS);
+        if (error || !data) return null;
+        const created = data as unknown as ContentCard[];
+        for (const row of created) knownIds.current.add(row.id);
+        cardSaves.observe(created);
+        setCards((prev) => withCreated(prev, created));
+        return created;
+      } finally {
+        writes.end();
+        signature.current = "";
+      }
+    },
+    [writes],
+  );
 
   const update: CardsContextValue["update"] = useCallback(
     (id, patch) => cardSaves.push(id, patch, { retry: false }),
@@ -262,27 +318,31 @@ export function CardsProvider({ children }: { children: ReactNode }) {
 
   const [deletedHere, setDeletedHere] = useState<DeletedHere>(() => new Set());
 
-  const remove: CardsContextValue["remove"] = useCallback(async (id) => {
-    mutating.current += 1;
-    // Marca antes de pedir: uma leitura em andamento pode tirar o cartão da lista antes da resposta.
-    setDeletedHere((prev) => addDeleted(prev, id));
-    cardSaves.hold(id);
-    try {
-      const { error } = await getCardsClient().from("content_cards").delete().eq("id", id);
-      if (error) {
-        setDeletedHere((prev) => dropDeleted(prev, id));
-        cardSaves.release(id);
-        return false;
+  const remove: CardsContextValue["remove"] = useCallback(
+    async (id) => {
+      writes.begin();
+      // Marca antes de pedir: uma leitura em andamento pode tirar o cartão da lista antes da resposta.
+      setDeletedHere((prev) => addDeleted(prev, id));
+      cardSaves.hold(id);
+      try {
+        const { error } = await getCardsClient().from("content_cards").delete().eq("id", id);
+        if (error) {
+          setDeletedHere((prev) => dropDeleted(prev, id));
+          cardSaves.release(id);
+          return false;
+        }
+        knownIds.current.delete(id);
+        removed.current.add(id);
+        cardSaves.drop(id);
+        setCards((prev) => prev.filter((c) => c.id !== id));
+        return true;
+      } finally {
+        writes.end();
+        signature.current = "";
       }
-      knownIds.current?.delete(id);
-      cardSaves.drop(id);
-      setCards((prev) => prev.filter((c) => c.id !== id));
-      return true;
-    } finally {
-      mutating.current -= 1;
-      signature.current = "";
-    }
-  }, []);
+    },
+    [writes],
+  );
 
   const value = useMemo(
     () => ({
@@ -291,7 +351,10 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       live,
       freshIds,
       refresh,
+      reload,
+      readVersions,
       create,
+      createMany,
       update,
       save,
       flushSaves,
@@ -308,7 +371,10 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       live,
       freshIds,
       refresh,
+      reload,
+      readVersions,
       create,
+      createMany,
       update,
       save,
       flushSaves,

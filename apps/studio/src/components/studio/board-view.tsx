@@ -40,7 +40,7 @@ import {
   type CardStatus,
   type ContentCard,
 } from "@/lib/cards/model";
-import { isSlowTap, MOUSE_DRAG, TOUCH_DRAG } from "@/lib/ui/drag-sensors";
+import { createRestingTouch, MOUSE_DRAG, TOUCH_DRAG } from "@/lib/ui/drag-sensors";
 import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
 
@@ -217,20 +217,22 @@ function Board() {
 
   const ready = state !== "loading" && state !== "error" && cards.length > 0;
   const stages = useStageScroll(ready, columns);
+  const [touch] = useState(createRestingTouch);
 
   const statusName = (id: unknown) => (isStatus(id) ? t(`stage.${id}`) : "");
   const announcements: Announcements = {
     onDragStart: ({ active }) =>
       t("board.picked", { title: byId.get(String(active.id))?.title ?? "" }),
     onDragOver: ({ active, over }) =>
-      over && kbRef.current === null
+      over && kbRef.current === null && !touch.resting
         ? t("board.moved", {
             title: byId.get(String(active.id))?.title ?? "",
             status: statusName(over.id),
           })
         : undefined,
     onDragEnd: ({ active, over }) => {
-      const destination = kbRef.current ?? over?.id;
+      // Foi só um toque: o cartão não saiu do lugar.
+      const destination = touch.resting ? undefined : (kbRef.current ?? over?.id);
       return destination
         ? t("board.moved", {
             title: byId.get(String(active.id))?.title ?? "",
@@ -242,6 +244,11 @@ function Board() {
       t("board.dragCancelled", { title: byId.get(String(active.id))?.title ?? "" }),
   };
 
+  /** Abre a ficha uma vez só: depois de um toque demorado o clique do navegador ainda pode chegar. */
+  function openCard(id: string) {
+    if (new URLSearchParams(window.location.search).get("card") !== id) open(id);
+  }
+
   function onDragStart(e: DragStartEvent) {
     setActiveId(String(e.active.id));
     // Arrasto por teclado começa na coluna do próprio cartão; com o ponteiro vale o `over` do dnd-kit.
@@ -249,12 +256,13 @@ function Board() {
     const start = byId.get(String(e.active.id))?.status ?? null;
     kbRef.current = fromKeyboard ? start : null;
     setKbTarget(fromKeyboard ? start : null);
+    touch.start(e.activatorEvent);
   }
   function onDragEnd(e: DragEndEvent) {
     setActiveId(null);
     setKbTarget(null);
     const card = byId.get(String(e.active.id));
-    if (card && isSlowTap(e)) return open(card.id);
+    if (touch.end(e.delta) && card) return openCard(card.id);
     // `kbRef` fica até o próximo arrasto para o aviso de leitor de tela de `onDragEnd` ler o mesmo destino.
     const target = kbRef.current ?? e.over?.id;
     if (!card || !isStatus(target) || target === card.status) return;
@@ -348,7 +356,9 @@ function Board() {
       ) : null}
       <DndContext
         sensors={sensors}
+        autoScroll={touch.autoScroll}
         onDragStart={onDragStart}
+        onDragMove={(e) => touch.move(e.delta)}
         onDragEnd={onDragEnd}
         onDragCancel={onDragCancel}
         accessibility={{
@@ -375,7 +385,7 @@ function Board() {
               freshIds={freshIds}
               dragging={activeId !== null}
               highlighted={kbTarget === status}
-              onOpen={(id) => open(id)}
+              onOpen={openCard}
               onAdd={(s) => open("new", { status: s })}
               onStep={stepColumn}
             />

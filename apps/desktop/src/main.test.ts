@@ -1,4 +1,6 @@
+import { createRequire } from "node:module";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { STRINGS, type Locale } from "./i18n";
 
 // Carrega o `main.ts` de verdade com um Electron falso: o que se prova aqui é a ligação dos
 // manipuladores, não as funções que eles chamam (essas têm testes próprios).
@@ -49,6 +51,20 @@ const fake = vi.hoisted(() => {
     isMinimized = () => false;
   }
 
+  // O que o `main` registrou na sessão, para os testes chamarem como o Electron chamaria.
+  type Request = (
+    contents: unknown,
+    permission: string,
+    callback: (granted: boolean) => void,
+    details: { requestingUrl: string },
+  ) => void;
+  const permissions: {
+    request?: Request;
+    check?: (contents: unknown, permission: string, origin: string) => boolean;
+    device?: () => boolean;
+  } = {};
+  const appUserModelIds: { id: string; windowsBefore: number }[] = [];
+
   const display = { id: 1, workArea: { x: 0, y: 0, width: 1440, height: 900 } };
   const electron = {
     app: {
@@ -64,24 +80,35 @@ const fake = vi.hoisted(() => {
       getPath: () => "/nonexistent/otto-test",
       focus: () => {},
       quit: () => {},
+      setAppUserModelId: (id: string) =>
+        appUserModelIds.push({ id, windowsBefore: windows.length }),
     },
     BrowserWindow,
     Menu: { setApplicationMenu: () => {}, buildFromTemplate: () => ({ popup: () => {} }) },
-    dialog: { showMessageBox: vi.fn(() => Promise.resolve({ response: 0 })) },
+    dialog: {
+      showMessageBox: vi.fn((..._args: unknown[]) => Promise.resolve({ response: 0 })),
+      showMessageBoxSync: vi.fn((..._args: unknown[]) => 0),
+    },
     nativeTheme: { shouldUseDarkColors: false, themeSource: "system" },
     net: { fetch: vi.fn() },
     screen: { getPrimaryDisplay: () => display, getAllDisplays: () => [display] },
     session: {
       defaultSession: {
+        fetch: vi.fn(() =>
+          Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) }),
+        ),
+        clearStorageData: vi.fn(() => Promise.resolve()),
+        clearCache: vi.fn(() => Promise.resolve()),
         cookies: { get: () => Promise.resolve([]), set: () => Promise.resolve() },
-        setPermissionRequestHandler: () => {},
-        setPermissionCheckHandler: () => {},
-        setDevicePermissionHandler: () => {},
+        setPermissionRequestHandler: (handler: Request) => (permissions.request = handler),
+        setPermissionCheckHandler: (handler: typeof permissions.check) =>
+          (permissions.check = handler),
+        setDevicePermissionHandler: (handler: () => boolean) => (permissions.device = handler),
       },
     },
     shell: { openExternal: vi.fn((_url: string) => Promise.resolve()) },
   };
-  return { electron, windows };
+  return { electron, windows, permissions, appUserModelIds, appListeners };
 });
 
 vi.mock("electron", () => fake.electron);
@@ -190,5 +217,225 @@ describe("navegação na janela", () => {
     expect(navigate("will-redirect", "https://example.com/", false)).toHaveBeenCalled();
     expect(openExternal).not.toHaveBeenCalled();
     expect(loaded()).toEqual([]);
+  });
+});
+
+// No `will-prevent-unload` é ao contrário do costume: `preventDefault` deixa sair.
+describe("saída com texto não salvo", () => {
+  const ask = fake.electron.dialog.showMessageBoxSync;
+  const current = fake.electron.session.defaultSession;
+
+  /** O que o Electron faz quando a página segura a saída; devolve se ela foi liberada. */
+  function unload() {
+    const preventDefault = vi.fn();
+    contents.emit("will-prevent-unload", { preventDefault });
+    return preventDefault.mock.calls.length > 0;
+  }
+
+  beforeEach(() => {
+    ask.mockClear();
+    // Encerra a troca de tela que um teste anterior tenha deixado liberada.
+    contents.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false, url: "" });
+  });
+
+  it("pergunta presa à janela, com ficar como padrão e no Esc", () => {
+    expect(unload()).toBe(false);
+    expect(ask).toHaveBeenCalledExactlyOnceWith(fake.windows[0], {
+      type: "warning",
+      message: "Ainda há mudanças não salvas",
+      detail: "Se você sair agora, elas se perdem.",
+      buttons: ["Ficar no Otto", "Sair sem salvar"],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+  });
+
+  it("deixa sair só quem escolhe sair, e pergunta de novo a cada tentativa", () => {
+    ask.mockReturnValueOnce(0).mockReturnValueOnce(1).mockReturnValueOnce(0);
+    expect([unload(), unload(), unload()]).toEqual([false, true, false]);
+    expect(ask).toHaveBeenCalledTimes(3);
+  });
+
+  it("não abre uma segunda pergunta por cima da primeira", () => {
+    let inner: boolean | undefined;
+    ask.mockImplementationOnce(() => {
+      inner = unload();
+      return 1;
+    });
+    expect(unload()).toBe(true);
+    expect(inner).toBe(false);
+    expect(ask).toHaveBeenCalledOnce();
+  });
+
+  it("com outro aviso aberto na janela, fica sem abrir o segundo", async () => {
+    let close = () => {};
+    fake.electron.dialog.showMessageBox.mockImplementationOnce(
+      () => new Promise((resolve) => (close = () => resolve({ response: 0 }))),
+    );
+    // Link de um pedido que esta cópia não fez: abre o aviso e fica esperando o OK.
+    const link = `otto://auth/callback?code=${"a".repeat(43)}&state=outra-copia`;
+    fake.appListeners.get("open-url")!({ preventDefault: () => {} }, link);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(unload()).toBe(false);
+    expect(ask).not.toHaveBeenCalled();
+
+    close();
+    await vi.advanceTimersByTimeAsync(0);
+    unload();
+    expect(ask).toHaveBeenCalledOnce();
+  });
+
+  it("tem os textos nos três idiomas", () => {
+    const texts = (locale: Locale) => {
+      const t = STRINGS[locale];
+      return [t.unsavedTitle, t.unsavedBody, t.stay, t.leave];
+    };
+    expect(texts("en")).toEqual([
+      "You have unsaved changes",
+      "If you leave now, they'll be lost.",
+      "Stay in Otto",
+      "Leave without saving",
+    ]);
+    expect(texts("es")).toEqual([
+      "Todavía hay cambios sin guardar",
+      "Si sales ahora, se pierden.",
+      "Quedarme en Otto",
+      "Salir sin guardar",
+    ]);
+  });
+
+  // A página pergunta antes de `will-navigate`; o que o app carrega no lugar não repete a pergunta.
+  it.each([`${ORIGIN}/desktop/login`, `${ORIGIN}/pt`])(
+    "link interceptado (%s) não pergunta duas vezes",
+    (url) => {
+      navigate("will-navigate", url);
+      expect(unload()).toBe(true);
+      expect(ask).not.toHaveBeenCalled();
+      // Só a troca do app: a saída seguinte pergunta.
+      expect(unload()).toBe(false);
+      expect(ask).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("a liberação não sobra para depois de a troca começar", () => {
+    navigate("will-navigate", `${ORIGIN}/desktop/login`);
+    contents.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false, url: "" });
+    expect(unload()).toBe(false);
+    expect(ask).toHaveBeenCalledOnce();
+  });
+
+  describe("na volta do login pelo navegador", () => {
+    /** Começa a entrada e volta pelo link, com a página segurando a saída. */
+    async function comeBack(response: number) {
+      current.fetch.mockClear();
+      current.clearStorageData.mockClear();
+      navigate("will-navigate", `${ORIGIN}/desktop/login`);
+      // A tela de espera começou a carregar: daqui em diante, sair pergunta.
+      contents.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false, url: "" });
+      const state = new URL(openExternal.mock.calls[0]![0]).searchParams.get("state")!;
+      contents.loadURL.mockClear();
+      // O Electron recusa o carregamento que a pessoa cancelou.
+      contents.loadURL.mockImplementationOnce(() => {
+        const left = unload();
+        return left ? Promise.resolve() : Promise.reject(new Error("ERR_ABORTED"));
+      });
+      ask.mockReturnValueOnce(response);
+      const link = `otto://auth/callback?code=${"a".repeat(43)}&state=${state}`;
+      fake.appListeners.get("open-url")!({ preventDefault: () => {} }, link);
+      await vi.advanceTimersByTimeAsync(0);
+    }
+
+    it("quem fica continua na tela, sem trocar de conta nem apagar nada", async () => {
+      await comeBack(0);
+      expect(ask).toHaveBeenCalledOnce();
+      expect(contents.loadURL).toHaveBeenCalledOnce();
+      expect(current.fetch).not.toHaveBeenCalled();
+      expect(current.clearStorageData).not.toHaveBeenCalled();
+    });
+
+    it("quem sai entra na conta, com uma pergunta só", async () => {
+      await comeBack(1);
+      expect(ask).toHaveBeenCalledOnce();
+      expect(current.fetch).toHaveBeenCalledOnce();
+      expect(current.clearStorageData).toHaveBeenCalledOnce();
+      expect(loaded()).toEqual([`${ORIGIN}/today`]);
+    });
+  });
+});
+
+describe("permissões", () => {
+  const ALLOWED = ["clipboard-sanitized-write", "notifications", "screen-wake-lock"];
+  // `media` é o pedido de câmera e microfone.
+  const DENIED = [
+    "media",
+    "geolocation",
+    "clipboard-read",
+    "display-capture",
+    "openExternal",
+    "fullscreen",
+    "system-wake-lock",
+    "unknown",
+  ];
+  const OUTSIDE = [
+    "https://example.com/",
+    "http://useotto.vercel.app/",
+    "https://useotto.vercel.app.example.com/",
+    "https://mrjlgelcwwsdtkzbcohx.supabase.co/",
+    `blob:${ORIGIN}/uuid`,
+    "data:text/html,x",
+    "",
+  ];
+
+  /** Os dois pontos: o pedido da página e a consulta do Chromium. */
+  function decide(permission: string, url: string) {
+    const callback = vi.fn();
+    fake.permissions.request!(null, permission, callback, { requestingUrl: url });
+    expect(callback).toHaveBeenCalledOnce();
+    return [callback.mock.calls[0]![0], fake.permissions.check!(null, permission, url)];
+  }
+
+  it.each(ALLOWED)("%s vale para o endereço do Otto", (permission) => {
+    expect(decide(permission, `${ORIGIN}/today`)).toEqual([true, true]);
+    // A consulta recebe só a origem.
+    expect(decide(permission, ORIGIN)).toEqual([true, true]);
+  });
+
+  it.each(ALLOWED)("%s é negada fora do endereço do Otto", (permission) => {
+    for (const url of OUTSIDE) expect(decide(permission, url), url).toEqual([false, false]);
+  });
+
+  it.each(DENIED)("%s é negada até para o Otto", (permission) => {
+    expect(decide(permission, `${ORIGIN}/today`)).toEqual([false, false]);
+  });
+
+  it("nenhum dispositivo é liberado", () => {
+    expect(fake.permissions.device!()).toBe(false);
+  });
+});
+
+describe("nome do app no Windows", () => {
+  const platform = process.platform;
+  afterAll(() => Object.defineProperty(process, "platform", { value: platform }));
+
+  async function start(value: NodeJS.Platform) {
+    Object.defineProperty(process, "platform", { value });
+    fake.appUserModelIds.length = 0;
+    fake.windows.length = 0;
+    vi.resetModules();
+    await import("./main");
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  it("é o mesmo do instalador e vem antes da primeira janela", async () => {
+    await start("win32");
+    const config = createRequire(import.meta.url)("../electron-builder.config.cjs");
+    expect(fake.appUserModelIds).toEqual([{ id: config.appId, windowsBefore: 0 }]);
+    expect(fake.windows).toHaveLength(1);
+  });
+
+  it("não é chamado no Mac, onde a função não existe", async () => {
+    await start("darwin");
+    expect(fake.appUserModelIds).toEqual([]);
   });
 });

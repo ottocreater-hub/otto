@@ -19,6 +19,8 @@ function card(id: string, patch: Partial<ContentCard> = {}): ContentCard {
     status: "idea",
     scheduled_date: null,
     record_date: null,
+    scheduled_time: null,
+    version_of: null,
     hook: "",
     script: "",
     caption: "",

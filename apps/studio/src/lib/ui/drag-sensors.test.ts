@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSlowTap, MOUSE_DRAG, TOUCH_DRAG } from "./drag-sensors";
+import { createRestingTouch, MOUSE_DRAG, TOUCH_DRAG } from "./drag-sensors";
 
 const events = [MOUSE_DRAG, TOUCH_DRAG].flatMap(({ sensor }) =>
   sensor.activators.map((a) => a.eventName),
@@ -25,15 +25,43 @@ describe("sensores de arrasto do Quadro", () => {
     expect(mouseStarts(1)).toBe(false);
     expect(mouseStarts(2)).toBe(false);
   });
+});
 
-  it("toque demorado sem andar abre o cartão; arrasto, mouse e teclado não contam", () => {
-    const tap = (type: string, x: number, y: number) =>
-      isSlowTap({ activatorEvent: new Event(type), delta: { x, y } });
-    expect(tap("touchstart", 0, 0)).toBe(true);
-    expect(tap("touchstart", -5, 5)).toBe(true);
-    expect(tap("touchstart", 6, 0)).toBe(false);
-    expect(tap("touchstart", 0, -40)).toBe(false);
-    expect(tap("mousedown", 0, 0)).toBe(false);
-    expect(tap("keydown", 0, 0)).toBe(false);
+describe("toque demorado num cartão", () => {
+  /** Um gesto inteiro: começa, anda pelos pontos e solta no último. */
+  function opens(type: string, ...path: [number, number][]) {
+    const touch = createRestingTouch();
+    touch.start(new Event(type));
+    for (const [x, y] of path) touch.move({ x, y });
+    const [x, y] = path.at(-1) ?? [0, 0];
+    return touch.end({ x, y });
+  }
+
+  it("soltar sem andar abre o cartão, mesmo com o tremor do dedo", () => {
+    expect(opens("touchstart")).toBe(true);
+    expect(opens("touchstart", [2, -1], [-5, 5])).toBe(true);
+  });
+
+  it("arrastar não abre, nem voltando ao ponto de partida", () => {
+    expect(opens("touchstart", [120, 0])).toBe(false);
+    expect(opens("touchstart", [0, -40])).toBe(false);
+    expect(opens("touchstart", [120, 0], [1, 0])).toBe(false);
+    expect(opens("touchstart", [6, 0])).toBe(false);
+  });
+
+  it("o quadro só rola sozinho depois que o dedo anda", () => {
+    const touch = createRestingTouch();
+    touch.start(new Event("touchstart"));
+    touch.move({ x: 2, y: 1 });
+    expect(touch.autoScroll.canScroll()).toBe(false);
+    touch.move({ x: 40, y: 0 });
+    expect(touch.autoScroll.canScroll()).toBe(true);
+    touch.start(new Event("mousedown"));
+    expect(touch.autoScroll.canScroll()).toBe(true);
+  });
+
+  it("mouse e teclado não contam como toque", () => {
+    expect(opens("mousedown")).toBe(false);
+    expect(opens("keydown")).toBe(false);
   });
 });

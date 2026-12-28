@@ -13,6 +13,7 @@ const card = (id: string): Row => ({
   status: "idea",
   scheduled_date: null,
   record_date: null,
+  scheduled_time: null,
   hook: "h0",
   script: "r0",
   caption: "",

@@ -32,13 +32,40 @@ export function formatCardDate(ymd: string, locale: string, today: string): stri
   return formatShortDate(ymd, locale, today).replaceAll(" de ", " ").replace(".", "");
 }
 
-/** Data num campo do cartão: "Hoje, 22 dez", "Sábado, 26 dez"; com o ano quando é outro. */
-export function formatFieldDate(ymd: string, today: string, locale: string): string {
+/** A hora (0 a 23) de "HH:MM", para o "às" e o "à" das frases. */
+export function hourOf(time: string): number {
+  return Number(time.slice(0, 2));
+}
+
+/**
+ * "HH:MM" no formato do idioma: "18:00", "6:00 PM". `short` tira os minutos zerados do inglês ("6 PM"):
+ * no mês o título precisa do espaço.
+ */
+export function formatTime(time: string, locale: string, { short = false } = {}): string {
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
+  return new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: short && minute === 0 && locale.startsWith("en") ? undefined : "2-digit",
+  }).format(new Date(2000, 0, 1, hour, minute));
+}
+
+/**
+ * Data num campo do cartão: "Hoje, 22 dez", "Sábado, 26 dez"; com o ano quando é outro. `short` abrevia o
+ * dia da semana para o celular ("Ter, 29 dez").
+ */
+export function formatFieldDate(
+  ymd: string,
+  today: string,
+  locale: string,
+  { short = false } = {},
+): string {
   const days = diffDays(today, ymd);
   const day =
     days === 0 || days === 1
       ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day")
-      : new Intl.DateTimeFormat(locale, { weekday: "long" }).format(localDate(ymd));
+      : new Intl.DateTimeFormat(locale, { weekday: short ? "short" : "long" })
+          .format(localDate(ymd))
+          .replace(/\.$/, "");
   return `${upperFirst(day, locale)}, ${formatCardDate(ymd, locale, today)}`;
 }
 

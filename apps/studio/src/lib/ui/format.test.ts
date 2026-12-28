@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   formatCardDate,
   formatFieldDate,
+  formatTime,
+  hourOf,
   formatLongDate,
   formatShortDate,
   monthTitle,
@@ -56,5 +58,33 @@ describe("formatFieldDate", () => {
 
   it("inclui o ano quando é outro", () => {
     expect(formatFieldDate("2027-01-05", today, "pt-BR")).toBe("Terça-feira, 5 jan 2027");
+  });
+});
+
+describe("formatTime", () => {
+  it("segue o idioma", () => {
+    expect(formatTime("18:00", "pt-BR")).toBe("18:00");
+    expect(formatTime("18:00", "es")).toBe("18:00");
+    expect(formatTime("18:00", "en").replace(/\s/g, " ")).toBe("6:00 PM");
+  });
+
+  it("no mês em inglês, tira os minutos zerados (e só eles)", () => {
+    const short = (time: string, locale: string) =>
+      formatTime(time, locale, { short: true }).replace(/\s/g, " ");
+    expect(short("18:00", "en")).toBe("6 PM");
+    expect(short("18:30", "en")).toBe("6:30 PM");
+    expect(short("18:00", "pt-BR")).toBe("18:00");
+  });
+
+  it("a hora cheia para o 'à' e o 'às'", () => {
+    expect([hourOf("01:30"), hourOf("18:00")]).toEqual([1, 18]);
+  });
+});
+
+describe("formatFieldDate curto", () => {
+  it("abrevia o dia da semana, sem ponto", () => {
+    expect(formatFieldDate("2026-12-29", "2026-12-27", "pt-BR", { short: true })).toBe(
+      "Ter, 29 dez",
+    );
   });
 });

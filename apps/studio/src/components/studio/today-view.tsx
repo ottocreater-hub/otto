@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon, CheckIcon, ChevronDownIcon, PlusIcon } from "@/components/icons";
+import { CalendarIcon, CheckIcon, ChevronDownIcon, ClockIcon, PlusIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -8,10 +8,12 @@ import { DinoMascot } from "@/components/brand/dino-mascot";
 import { FirstSteps } from "@/components/onboarding/first-steps";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
+import { timePassed } from "@/components/studio/day-time";
 import { FRAME_BAR, FRAME_TITLE, ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { usePublishedToast } from "@/components/studio/published-toast";
 import { focusScript, RecordButton, useRecorder } from "@/components/studio/recorder/record-button";
+import { useNowTime } from "@/components/studio/use-now-time";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,7 +35,7 @@ import { addDays, isDateString, todayLocal } from "@/lib/cards/calendar";
 import type { CardStatus, ContentCard } from "@/lib/cards/model";
 import { reschedule } from "@/lib/cards/reschedule";
 import { buildToday, isRecordPending, type TodayItem } from "@/lib/cards/today";
-import { formatLongDate, formatShortDate } from "@/lib/ui/format";
+import { formatLongDate, formatShortDate, formatTime, hourOf } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
 
 /** Atrasados visíveis antes de "Ver mais". */
@@ -201,6 +203,11 @@ function Row({ item, today, onRecord }: { item: TodayItem; today: string; onReco
   const [filled, setFilled] = useState(false);
   const { card, tag, daysLate } = item;
   const title = card.title || tCard("noTitle");
+  const locale = useLocale();
+  const now = useNowTime();
+  // A hora é de publicar: a tarefa de gravar não tem hora.
+  const at = tag === "publish" ? card.scheduled_time : null;
+  const passed = at !== null && timePassed(card, today, now);
 
   // Gravar leva a Edição; publicar leva a Publicado. Só aparece enquanto ainda faz sentido.
   const target: CardStatus | null =
@@ -277,7 +284,20 @@ function Row({ item, today, onRecord }: { item: TodayItem; today: string; onReco
         <span className="block truncate text-[15px] font-medium">{title}</span>
         <span className="flex items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
           <PlatformIcon platform={card.platform} className="size-3" />
-          <span>{t(tag === "record" ? "tagRecord" : "tagPublish")}</span>
+          <span className="whitespace-nowrap">
+            {tag === "record"
+              ? t("tagRecord")
+              : at !== null && !passed
+                ? t("publishAt", { hour: hourOf(at), time: formatTime(at, locale) })
+                : t("tagPublish")}
+          </span>
+          {passed ? (
+            <span className="flex min-w-0 items-center gap-1 text-warning">
+              <span aria-hidden="true">·</span>
+              <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate">{t("timePassed", { time: formatTime(at, locale) })}</span>
+            </span>
+          ) : null}
           {daysLate > 0 ? (
             <span className="truncate text-warning">· {t("daysLate", { days: daysLate })}</span>
           ) : null}

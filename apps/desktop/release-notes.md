@@ -5,9 +5,13 @@ App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta 
 ## Como o app funciona
 
 - **Janela.** No Mac, sem a barra de título: os três botões ficam sobre a página. No Windows, a barra comum do sistema, com o menu.
+- **Mudanças não salvas.** Ao fechar, sair ou recarregar com texto não salvo, o app pergunta antes se você quer mesmo sair.
 - **Atalhos.** Criar cartão: ⌘N. Hoje, Quadro e Calendário: ⌘1, ⌘2 e ⌘3. Buscar: ⌘K. No Windows, use Ctrl no lugar de ⌘.
 - **Idioma.** Na primeira vez, o app abre no idioma do computador (português, espanhol ou inglês). Se você trocar o idioma no Otto, o app acompanha.
 - **Abertura.** O app anota no seu computador apenas se havia uma conta aberta (sim ou não), para desenhar a tela de abertura. Não anota qual conta.
+- **Lembrete e modo gravação.** O app deixa o Otto mostrar o aviso do computador e manter a tela ligada. O aviso só aparece com o app aberto (a janela pode estar minimizada). No Mac, com a janela fechada não há aviso. Se não aparecer, veja os ajustes de notificações do computador.
+
+<!-- A linha do lembrete acima só vale se o lembrete e o modo gravação já estiverem no site. -->
 
 ## Arquivos
 
@@ -27,4 +31,6 @@ App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta 
 - Mac com processador Intel.
 - Assinatura da Apple e da Microsoft e a notarização.
 - O aviso de versão nova.
+- O aviso do computador no Windows. No Mac, foi testado só com um app de teste, sem atualizar por cima de outra versão.
 - Baixar anexos do armazenamento de produção.
+- A pergunta de mudanças não salvas no Windows e quando o computador é desligado.

@@ -14,7 +14,7 @@ import {
   type WebContents,
 } from "electron";
 import mascot from "../assets/offline.png";
-import { resolveConfig } from "./config";
+import { APP_ID, resolveConfig } from "./config";
 import { createCrashLimit } from "./crash-limit";
 import { pickLocale, STRINGS, type Locale } from "./i18n";
 import { savedLocale, startLocale } from "./language";
@@ -237,6 +237,39 @@ function focusWindow() {
   mainWindow.focus();
 }
 
+/** Vezes em que a pessoa escolheu ficar: quem pediu a troca de tela confere se ela aconteceu. */
+let stays = 0;
+
+/** A página já respondeu à saída e o app vai pôr outra coisa no lugar: essa troca não pergunta. */
+const answered = new WeakSet<WebContents>();
+
+/**
+ * O site segura a saída quando há texto não salvo, e sem esta pergunta o Electron só não fecha, sem
+ * dizer nada. É síncrona porque a resposta só vale dentro do próprio evento.
+ */
+function askToLeave(win: BrowserWindow): boolean {
+  // Saindo pelo Dock, ao desligar o Mac ou minimizada, a pergunta ficaria escondida.
+  if (process.platform === "darwin") app.focus({ steal: true });
+  focusWindow();
+  // Já há um aviso preso à janela: um segundo ficaria na fila, sem aparecer, e travaria o app.
+  if (nativeDialogs > 0) return false;
+  const t = STRINGS[locale];
+  nativeDialogs += 1;
+  // No Mac o Electron dá a um botão o Enter ou o Esc, nunca os dois: com os dois ids em "ficar",
+  // vale o Esc e o Enter não faz nada. Nenhuma tecla faz sair sem querer.
+  const response = dialog.showMessageBoxSync(win, {
+    type: "warning",
+    message: t.unsavedTitle,
+    detail: t.unsavedBody,
+    buttons: [t.stay, t.leave],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+  });
+  nativeDialogs -= 1;
+  return response === 1;
+}
+
 function cancelSignIn() {
   clearTimeout(signInExpiry);
   signIn.cancel();
@@ -284,8 +317,14 @@ async function openDeepLink(link: string) {
   }
   clearTimeout(signInExpiry);
   if (process.platform === "darwin") app.focus({ steal: true });
-  if (mainWindow) load(mainWindow.webContents, screenUrl({ kind: "loading" }));
   focusWindow();
+  if (mainWindow) {
+    // Com texto não salvo, esta troca de tela pergunta; quem escolhe ficar desiste desta entrada,
+    // antes de qualquer coisa da conta anterior ser apagada.
+    const before = stays;
+    await mainWindow.webContents.loadURL(screenUrl({ kind: "loading" })).catch(() => {});
+    if (stays !== before) return;
+  }
   const result = await exchangeCode(
     (url, init) => session.defaultSession.fetch(url, init),
     config.appOrigin,
@@ -412,6 +451,11 @@ function createWindow(firstUrl = signIn.isPending() ? waitingScreen() : config.s
 
   const contents = win.webContents;
   watchLoading(contents);
+  // Fechar, sair, recarregar ou trocar de tela. Aqui `preventDefault` é o que deixa sair.
+  contents.on("will-prevent-unload", (event) => {
+    if (answered.delete(contents) || askToLeave(win)) event.preventDefault();
+    else stays += 1;
+  });
   // "Voltar" não pode levar de volta a "Abrindo o Otto…" nem à espera do navegador.
   let previousUrl = "";
   contents.on("did-navigate", (_event, url) => {
@@ -463,15 +507,26 @@ function hardenContents(contents: WebContents) {
     return true;
   };
 
+  /**
+   * Barra a navegação da página e deixa o app carregar outra coisa. A pergunta de texto não salvo
+   * vem antes destes eventos, então o carregamento do app não pode repeti-la.
+   */
+  const replace = (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    answered.add(contents);
+  };
+  // O começo da troca vem depois da pergunta dela: daí em diante a resposta não vale mais.
+  contents.on("did-start-navigation", () => void answered.delete(contents));
+
   contents.on("will-navigate", (event) => {
-    if (intercept(event.url)) event.preventDefault();
+    if (intercept(event.url)) replace(event);
     else guard(event, event.url);
   });
   contents.on("will-redirect", (event) => {
     if (!event.isMainFrame) {
       if (!isAppUrl(event.url, config)) event.preventDefault();
     } else if (isLandingUrl(event.url, config)) {
-      event.preventDefault();
+      replace(event);
       load(contents, config.startUrl);
     } else guard(event, event.url);
   });
@@ -497,10 +552,20 @@ function hardenContents(contents: WebContents) {
   });
 }
 
-/** Tudo negado, menos o Otto copiar texto (botões de copiar código e roteiro). */
+/**
+ * O que o próprio Otto pode usar: copiar texto (código e roteiro), mostrar o aviso do sistema
+ * (lembrete) e manter a tela ligada (modo gravação).
+ */
+const OTTO_PERMISSIONS = new Set([
+  "clipboard-sanitized-write",
+  "notifications",
+  "screen-wake-lock",
+]);
+
+/** Tudo o mais é negado, e de outra origem também estas três. */
 function restrictPermissions() {
   const allowed = (permission: string, url: string) =>
-    permission === "clipboard-sanitized-write" && isAppUrl(url, config);
+    OTTO_PERMISSIONS.has(permission) && isAppUrl(url, config);
   const current = session.defaultSession;
   current.setPermissionRequestHandler((_contents, permission, callback, details) =>
     callback(allowed(permission, details.requestingUrl)),
@@ -528,6 +593,7 @@ async function checkForUpdate() {
 }
 
 function start() {
+  if (process.platform === "win32") app.setAppUserModelId(APP_ID);
   app.on("web-contents-created", (_event, contents) => hardenContents(contents));
   // O site usa isto só para mostrar "Entrar pelo navegador"; não é prova de segurança.
   app.userAgentFallback = `${app.userAgentFallback} OttoDesktop/${app.getVersion()}`;

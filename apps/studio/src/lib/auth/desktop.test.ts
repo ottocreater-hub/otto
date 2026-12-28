@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   desktopAuthorizePath,
   desktopCallbackUrl,
+  desktopVersion,
   isDesktopApp,
   parseDesktopRequest,
   pendingDesktopPath,
@@ -62,6 +63,16 @@ describe("pedido de login do aplicativo", () => {
     expect(isDesktopApp("Mozilla/5.0 Electron/40 OttoDesktop/0.1.0")).toBe(true);
     for (const ua of [null, "Mozilla/5.0 Safari/605", "NotOttoDesktop/1.0", "OttoDesktop"]) {
       expect(isDesktopApp(ua)).toBe(false);
+    }
+  });
+});
+
+describe("versão do aplicativo", () => {
+  it("sai do user agent; no navegador não há", () => {
+    expect(desktopVersion("Mozilla/5.0 Safari/537.36 OttoDesktop/0.3.0")).toBe("0.3.0");
+    expect(desktopVersion("OttoDesktop/0.10")).toBe("0.10");
+    for (const ua of ["Mozilla/5.0 Chrome/140.0", "OttoDesktop/", "", null]) {
+      expect(desktopVersion(ua)).toBeNull();
     }
   });
 });

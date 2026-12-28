@@ -168,12 +168,14 @@ export type Database = {
           position: number;
           record_date: string | null;
           scheduled_date: string | null;
+          scheduled_time: string | null;
           script: string;
           source: string;
           status: Database["public"]["Enums"]["card_status"];
           title: string;
           updated_at: string;
           user_id: string;
+          version_of: string | null;
           mcp_card_json: Json | null;
         };
         ComputedFields: "mcp_card_json";
@@ -187,12 +189,14 @@ export type Database = {
           position?: number;
           record_date?: string | null;
           scheduled_date?: string | null;
+          scheduled_time?: string | null;
           script?: string;
           source?: string;
           status?: Database["public"]["Enums"]["card_status"];
           title: string;
           updated_at?: string;
           user_id?: string;
+          version_of?: string | null;
         };
         Update: {
           caption?: string;
@@ -204,12 +208,14 @@ export type Database = {
           position?: number;
           record_date?: string | null;
           scheduled_date?: string | null;
+          scheduled_time?: string | null;
           script?: string;
           source?: string;
           status?: Database["public"]["Enums"]["card_status"];
           title?: string;
           updated_at?: string;
           user_id?: string;
+          version_of?: string | null;
         };
         Relationships: [];
       };
@@ -662,6 +668,7 @@ export type Database = {
       card_image_upload_allowed: { Args: { p_name: string }; Returns: boolean };
       card_images_real_bytes: { Args: { p_uid: string }; Returns: number };
       card_images_usage: { Args: Record<PropertyKey, never>; Returns: Json };
+      card_images_used_bytes: { Args: { p_skip?: string; p_uid: string }; Returns: number };
       claim_next_scan: {
         Args: { p_lease_seconds?: number; p_worker_id: string };
         Returns: {

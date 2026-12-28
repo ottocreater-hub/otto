@@ -22,6 +22,7 @@ import {
 import { focusBackTarget, useCardUrl } from "@/components/studio/card-url";
 import { useImageUploads } from "@/components/studio/images-provider";
 import { useCards } from "@/components/studio/cards-provider";
+import { TimeField } from "@/components/studio/time-field";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -90,6 +91,7 @@ function CreateForm({
   const [platform, setPlatform] = useState<Platform>(preferred);
   const [status, setStatus] = useState<CardStatus>(initialStatus);
   const [date, setDate] = useState<string | null>(initialDate);
+  const [time, setTime] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // A rede que veio preenchida: trocar por ela de novo não é mudança.
@@ -105,7 +107,8 @@ function CreateForm({
     title.trim() !== initialTitle.trim() ||
     platform !== filled ||
     status !== initialStatus ||
-    date !== initialDate;
+    date !== initialDate ||
+    time !== null;
   useEffect(() => {
     dirtyRef.current = dirty;
     return () => {
@@ -121,7 +124,13 @@ function CreateForm({
     }
     setBusy(true);
     setError(null);
-    const row = await create({ title: title.trim(), platform, status, scheduled_date: date });
+    const row = await create({
+      title: title.trim(),
+      platform,
+      status,
+      scheduled_date: date,
+      scheduled_time: date ? time : null,
+    });
     setBusy(false);
     if (!row) {
       setError(t("createError"));
@@ -166,7 +175,20 @@ function CreateForm({
         </Field>
       </div>
       <Field id="new-date" label={t("date")}>
-        <DateField label={t("date")} value={date} onChange={setDate} />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="min-w-48 flex-1">
+            <DateField
+              label={t("date")}
+              holdEmpty={time !== null}
+              value={date}
+              onChange={(v) => {
+                setDate(v);
+                if (v === null) setTime(null);
+              }}
+            />
+          </div>
+          {date ? <TimeField value={time} onChange={setTime} /> : null}
+        </div>
       </Field>
       <CardImagesDisabled />
       <Button type="submit" size="xl" disabled={busy} className="mt-auto">
@@ -184,10 +206,13 @@ export function CardSheet() {
   const { cards, state, deletedHere } = useCards();
   const { activeCount, cancelCard } = useImageUploads();
   const tp = useTranslations("studio.cardPage");
+  const ta = useTranslations("studio.adapt");
   const tc = useTranslations("common");
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Guarda de qual cartão é o diálogo: se o painel trocar por baixo dele, não reabre em outro.
+  const [adaptFor, setAdaptFor] = useState<string | null>(null);
   const newDirty = useRef(false);
   // Onde a pessoa estava no formulário, para "Continuar escrevendo" voltar para lá.
   const writingAt = useRef<HTMLElement | null>(null);
@@ -289,9 +314,9 @@ export function CardSheet() {
                   href={pageHref}
                   aria-label={t("openPage")}
                   onClick={async (e) => {
-                    // Envia o que ainda está pendente antes de trocar de tela.
+                    // Envia o que está pendente antes de trocar de tela; se não salvar, fica na ficha.
                     e.preventDefault();
-                    await editor.current?.flush();
+                    if ((await editor.current?.flush()) === false) return;
                     router.push(pageHref);
                   }}
                 >
@@ -314,6 +339,10 @@ export function CardSheet() {
                   >
                     <CopyIcon aria-hidden="true" />
                     {tp("copyLink")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setAdaptFor(card.id)}>
+                    <CopyIcon aria-hidden="true" />
+                    {ta("menu")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
@@ -353,6 +382,8 @@ export function CardSheet() {
             onSaveState={setSaveState}
             deleteOpen={confirmDelete}
             onDeleteOpenChange={setConfirmDelete}
+            adaptOpen={adaptFor === card.id}
+            onAdaptOpenChange={(o) => setAdaptFor(o ? card.id : null)}
           />
         ) : null}
       </SheetContent>
