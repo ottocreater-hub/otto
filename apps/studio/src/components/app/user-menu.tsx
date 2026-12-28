@@ -8,10 +8,12 @@ import {
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
+  PlugIcon,
   SunIcon,
 } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import Link from "next/link";
 import { useRef, useState, type RefObject } from "react";
 import { LanguageItems, usePickLocale } from "@/components/app/language-menu";
 import { LogoutDialog, useLogout } from "@/components/auth/logout-button";
@@ -30,9 +32,10 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useConnected } from "@/lib/cards/use-connected";
 import { cn } from "@/lib/utils";
 
-/** Lembretes, tema, idioma e sair. */
+/** Conectar (só no celular), lembretes, tema, idioma e sair. */
 function UserMenuItems({
   trigger,
   logout,
@@ -41,6 +44,9 @@ function UserMenuItems({
   logout: ReturnType<typeof useLogout>;
 }) {
   const openReminders = useOpenReminders();
+  const connected = useConnected();
+  const tn = useTranslations("studio.nav");
+  const tco = useTranslations("studio.connect");
   const tr = useTranslations("studio.reminders");
   const { theme = "light", setTheme } = useTheme();
   const t = useTranslations("app.userMenu");
@@ -48,6 +54,19 @@ function UserMenuItems({
   const language = usePickLocale();
   return (
     <>
+      {/* No computador o caminho fica no rodapé da barra lateral. */}
+      <DropdownMenuItem asChild className="min-h-11 md:hidden desktop:sm:hidden">
+        <Link href="/connect">
+          <PlugIcon aria-hidden="true" />
+          {tn("connect")}
+          {connected ? (
+            <>
+              <span aria-hidden="true" className="ml-auto size-2 rounded-full bg-success" />
+              <span className="sr-only">{tco("connected")}</span>
+            </>
+          ) : null}
+        </Link>
+      </DropdownMenuItem>
       {openReminders ? (
         <DropdownMenuItem onSelect={() => openReminders(trigger.current)}>
           <BellIcon aria-hidden="true" />

@@ -1,9 +1,11 @@
 import { IMAGE_LIMITS, IMAGE_MIME_TYPES, type ImageMimeType } from "@dino/shared";
+import { stripImageMetadata } from "@dino/shared/image-metadata";
 import { callRpc, run, UUID, type McpDeps } from "./handlers";
 import { mcpError, mcpJson } from "./response";
 
 /**
  * Anexar uma imagem a um cartão pelo MCP (POST /api/mcp/cards/{id}/images). Caminho A do plano (§10): sem service role.
+ * Antes de reservar, o arquivo perde local, dados da câmera, autor e comentários; é a versão limpa que é guardada.
  *   1. `mcp_reserve_card_image` (token → o banco valida cartão, tipo, tamanho, 10 por cartão, 60 por hora e gera o
  *      caminho do Storage);
  *   2. este servidor sobe os bytes com a chave publishable (papel `anon`), cru e com `x-upsert: false`; a política do
@@ -118,6 +120,9 @@ export function handleAddCardImage(
     if (!bytes) return { response: mcpError("invalid_image") };
     if (!matchesImageSignature(bytes, mime as ImageMimeType))
       return { response: mcpError("invalid_image") };
+    // Antes da reserva: o tamanho reservado tem de ser o do arquivo limpo. Se não der para limpar, não guarda.
+    const clean = stripImageMetadata(bytes);
+    if (!clean) return { response: mcpError("invalid_image") };
 
     const reserved = await callRpc(
       deps,
@@ -126,7 +131,7 @@ export function handleAddCardImage(
         p_token: token,
         p_card_id: id,
         p_mime: mime,
-        p_size: bytes.byteLength,
+        p_size: clean.bytes.byteLength,
         p_name: cleanFileName(request.headers.get("x-dino-file-name")),
       },
       "none",
@@ -136,7 +141,7 @@ export function handleAddCardImage(
     if (typeof r?.id !== "string" || typeof r.path !== "string")
       return { response: mcpError("unavailable") };
 
-    if (!(await deps.upload(r.path, bytes, mime as ImageMimeType)))
+    if (!(await deps.upload(r.path, clean.bytes, clean.mime)))
       return { response: mcpError("unavailable") };
 
     const confirmed = await callRpc(
@@ -153,7 +158,7 @@ export function handleAddCardImage(
         image: {
           name: c.name,
           mime_type: String(c.mime_type ?? mime),
-          size_bytes: Number(c.size_bytes ?? bytes.byteLength),
+          size_bytes: Number(c.size_bytes ?? clean.bytes.byteLength),
           is_cover: c.is_cover === true,
         },
       }),

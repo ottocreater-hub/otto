@@ -23,7 +23,9 @@ import {
   type NewCard,
 } from "@/lib/cards/model";
 import { createWriteGuard, mergeRead, withCreated } from "@/lib/cards/sync";
+import { readCards, withUnsaved } from "@/lib/cards/read";
 import type { CardSave } from "@/lib/cards/save-queue";
+import { insertSeriesWeek } from "@/lib/series/create-week";
 
 /** Passou disto sem resposta, a leitura conta como falha. */
 const READ_TIMEOUT_MS = 15_000;
@@ -50,6 +52,11 @@ type CardsContextValue = {
   create: (fields: NewCard) => Promise<ContentCard | null>;
   /** Vários de uma vez, tudo ou nada (`null` se falhar). São desta aba: sem aviso de "chegaram cartões". */
   createMany: (rows: NewCard[]) => Promise<ContentCard[] | null>;
+  /**
+   * Cria a semana de uma série sem sobrescrever nada. Devolve só o que entrou (`[]` = já estava criada, é sucesso);
+   * `null` se falhar.
+   */
+  createSeriesWeek: (rows: NewCard[]) => Promise<ContentCard[] | null>;
   /** Ação pontual: `false` se não gravou (o valor volta ao que era). */
   update: (id: string, patch: Partial<CardFields>) => Promise<boolean>;
   /** Texto da ficha: se não gravar, fica na fila e é tentado de novo. `onSaved` chega quando salvar. */
@@ -60,6 +67,8 @@ type CardsContextValue = {
   ) => Promise<boolean>;
   /** Tenta já o que falta salvar do cartão. `true` quando não sobra nada. */
   flushSaves: (id: string) => Promise<boolean>;
+  /** O cartão como está agora, com a fila por cima. Para quem responde depois de a tela ter fechado. */
+  latest: (id: string) => ContentCard | undefined;
   /** Estado da fila por cartão. */
   saves: ReadonlyMap<string, CardSave>;
   /** Campo parado porque mudou por fora: fica a versão de fora (devolve) ou a da pessoa (grava). */
@@ -123,26 +132,28 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     setCards(read.next);
   }, []);
 
-  const loadAll = useCallback(async (): Promise<ContentCard[] | null> => {
-    const stale = writes.read();
-    const epoch = cardSaves.epoch();
-    const { data, error } = await getCardsClient()
-      .from("content_cards")
-      .select(CARD_COLUMNS)
-      .order("created_at", { ascending: true })
-      .limit(2000)
-      .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
-    if (error || !data) return null;
-    const rows = data as unknown as ContentCard[];
-    // Uma gravação desta aba cruzou com a leitura: descarta, a próxima checagem relê (a gravação zera a assinatura).
-    // A primeira carga sempre entra, para a tela não ficar esperando.
-    const crossed = epoch !== cardSaves.epoch();
-    if (loaded.current && (stale() || crossed)) return rows;
-    signature.current = signatureOf(rows);
-    if (!crossed) cardSaves.observe(rows);
-    applyRows(rows);
-    return rows;
-  }, [applyRows, writes]);
+  const loadAll = useCallback(
+    () =>
+      readCards<ContentCard>({
+        async select() {
+          const { data, error } = await getCardsClient()
+            .from("content_cards")
+            .select(CARD_COLUMNS)
+            .order("created_at", { ascending: true })
+            .limit(2000)
+            .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
+          return error || !data ? null : (data as unknown as ContentCard[]);
+        },
+        queue: cardSaves,
+        writes,
+        loaded: () => loaded.current,
+        apply(rows) {
+          signature.current = signatureOf(rows);
+          applyRows(rows);
+        },
+      }),
+    [applyRows, writes],
+  );
 
   /** Checagem leve (id + updated_at); só relê tudo se algo mudou. */
   const check = useCallback(
@@ -236,14 +247,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // O que ainda não salvou vale por cima do servidor: reabrir o cartão mostra o texto da pessoa.
-  const cards = useMemo(
-    () =>
-      rows.map((card) => {
-        const unsaved = saves.get(card.id)?.unsaved;
-        return unsaved && Object.keys(unsaved).length > 0 ? { ...card, ...unsaved } : card;
-      }),
-    [rows, saves],
-  );
+  const cards = useMemo(() => withUnsaved(rows, saves), [rows, saves]);
 
   const create: CardsContextValue["create"] = useCallback(
     async (fields) => {
@@ -290,6 +294,29 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       }
     },
     [writes],
+  );
+
+  const createSeriesWeek: CardsContextValue["createSeriesWeek"] = useCallback(
+    async (rows) => {
+      writes.begin();
+      let created: ContentCard[] | null;
+      try {
+        created = await insertSeriesWeek(getCardsClient(), rows);
+        if (!created) return null;
+        const added = created;
+        for (const row of added) knownIds.current.add(row.id);
+        cardSaves.observe(added);
+        setCards((prev) => withCreated(prev, added));
+      } finally {
+        writes.end();
+        signature.current = "";
+      }
+      // veio menos que o pedido: outra aba ou o conector já criou; relê para a tela mostrar.
+      // Só depois de encerrar a gravação, senão a releitura seria descartada.
+      if (created.length < rows.length) await loadAll().catch(() => null);
+      return created;
+    },
+    [loadAll, writes],
   );
 
   const update: CardsContextValue["update"] = useCallback(
@@ -344,6 +371,19 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     [writes],
   );
 
+  const rowsRef = useRef(rows);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
+  const latest: CardsContextValue["latest"] = useCallback(
+    (id) =>
+      withUnsaved(
+        rowsRef.current.filter((c) => c.id === id),
+        cardSaves.snapshot(),
+      )[0],
+    [],
+  );
+
   const value = useMemo(
     () => ({
       cards,
@@ -355,9 +395,11 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       readVersions,
       create,
       createMany,
+      createSeriesWeek,
       update,
       save,
       flushSaves,
+      latest,
       saves,
       takeTheirs,
       keepMine,
@@ -375,9 +417,11 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       readVersions,
       create,
       createMany,
+      createSeriesWeek,
       update,
       save,
       flushSaves,
+      latest,
       saves,
       takeTheirs,
       keepMine,

@@ -2,12 +2,17 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import type { TemplateDraft } from "@/components/studio/series/templates";
 
 /** Rotas que mostram o cartão em Sheet. Em qualquer outra, abrir um cartão leva ao quadro. */
-const SHEET_ROUTES = ["/today", "/board", "/calendar"];
+const SHEET_ROUTES = ["/today", "/board", "/calendar", "/numbers", "/series"];
 
 /** Quem estava com o foco quando o painel abriu: é para lá que ele volta ao fechar. */
 let opener: Element | null = null;
+
+/** Gancho e roteiro do modelo para o "Novo cartão": grandes demais para irem no endereço. */
+let draftForNew: TemplateDraft | null = null;
+export const newCardDraft = () => draftForNew;
 
 /**
  * Para onde o foco volta quando o painel fecha. O painel abre pela URL, sem um botão "dono", e sem isto o foco cairia
@@ -45,7 +50,7 @@ export function useCardUrl() {
   const open = useCallback(
     (
       card: string,
-      extra?: { status?: string; date?: string; title?: string },
+      extra?: { status?: string; date?: string; title?: string; draft?: TemplateDraft },
       /**
        * `replace`: troca a entrada atual do histórico, para "voltar" não passar por ela.
        * `here`: abre por cima desta tela, sem pedir nada ao servidor (serve sem internet).
@@ -61,6 +66,7 @@ export function useCardUrl() {
       next.delete("date");
       next.delete("title");
       if (card === "new") {
+        draftForNew = extra?.draft ?? null;
         if (extra?.status) next.set("status", extra.status);
         if (extra?.date) next.set("date", extra.date);
         if (extra?.title) next.set("title", extra.title);

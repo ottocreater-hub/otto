@@ -325,7 +325,9 @@
     "today": "Hoy",
     "card": "Tarjeta",
     "confirmLink": "Abrir enlace",
-    "desktopAuthorize": "Entrar en la aplicación"
+    "desktopAuthorize": "Entrar en la aplicación",
+    "series": "Series",
+    "numbers": "Números"
   },
   "pageNotFound": {
     "title": "Página no encontrada",
@@ -701,7 +703,9 @@
       "agenda": "Agenda",
       "sidebarLabel": "Barra lateral",
       "today": "Hoy",
-      "search": "Buscar"
+      "search": "Buscar",
+      "series": "Series",
+      "numbers": "Números"
     },
     "stage": {
       "idea": "Idea",
@@ -824,7 +828,8 @@
       "dragCancelled": "Movimiento de la tarjeta {title} cancelado.",
       "columnLabel": "{status}, {count} tarjetas",
       "dragHint": "Pulsa espacio para coger una tarjeta, las flechas para moverla y espacio para soltarla.",
-      "jump": "Ir a la etapa"
+      "jump": "Ir a la etapa",
+      "emptyTextConnect": "Conecta Claude para que planifique tu semana, o crea tú la primera tarjeta."
     },
     "filter": {
       "label": "Filtrar por red",
@@ -853,7 +858,8 @@
       "dayCount": "{date}, {count, plural, =0 {sin tarjetas} one {# tarjeta} other {# tarjetas}}",
       "recordChip": "Grabar: {title}",
       "publishChip": "Publicar: {title}",
-      "publishChipAt": "Publicar {title}, {hour, plural, =1 {a la} other {a las}} {time}"
+      "publishChipAt": "Publicar {title}, {hour, plural, =1 {a la} other {a las}} {time}",
+      "emptyWeekConnect": "Nada esta semana. Conecta Claude y planifícala con él."
     },
     "connect": {
       "title": "Conectar Claude",
@@ -1088,7 +1094,8 @@
       "broughtAll": "{count, plural, one {# atrasado pasó a hoy.} other {# atrasados pasaron a hoy.}}",
       "bringAllError": "{count, plural, one {No se pudo reprogramar # atrasado.} other {No se pudieron reprogramar # atrasados.}} Inténtalo de nuevo.",
       "publishAt": "Publicar {hour, plural, =1 {a la} other {a las}} {time}",
-      "timePassed": "{time}, ya pasó"
+      "timePassed": "{time}, ya pasó",
+      "allClearTextConnect": "Nada que grabar ni publicar. ¿Y si conectas Claude para planificar tu semana?"
     },
     "reminders": {
       "title": "Recordatorios",
@@ -1164,7 +1171,8 @@
         "dateAction": "Elegir fecha",
         "claudeAction": "Conectar",
         "done": "completado",
-        "todo": "pendiente"
+        "todo": "pendiente",
+        "laterHint": "Para conectar Claude después, toca Otto en la parte superior de la pantalla."
       }
     },
     "search": {
@@ -1261,6 +1269,142 @@
       "error": "No se pudo confirmar la creación. Mira arriba qué redes ya tienen tarjeta antes de intentarlo de nuevo.",
       "allDone": "Este contenido ya tiene tarjeta en todas las redes.",
       "cancel": "Cancelar"
+    },
+    "series": {
+      "tabs": "Series y plantillas",
+      "title": "Series",
+      "text": "Una serie es un tipo de contenido que se repite. Otto prepara los espacios de la semana y tú los completas.",
+      "new": "Nueva serie",
+      "edit": "Editar serie",
+      "menu": "Opciones de la serie {name}",
+      "emptyTitle": "Aún no hay series",
+      "emptyAction": "Crear la primera serie",
+      "name": "Nombre",
+      "namePh": "Ej.: Consejo del martes",
+      "platform": "Red",
+      "template": "Plantilla",
+      "noTemplate": "Sin plantilla",
+      "templateName": "Plantilla: {name}",
+      "templateGone": "Plantilla eliminada",
+      "days": "Días de la semana",
+      "time": "Hora de publicación (opcional)",
+      "noTime": "sin hora",
+      "create": "Crear serie",
+      "save": "Guardar",
+      "editNote": "El cambio vale para las próximas semanas. Las tarjetas ya creadas no cambian.",
+      "needName": "Ponle un nombre a la serie.",
+      "needDay": "Elige al menos un día.",
+      "week": "Crear la próxima semana",
+      "weekDone": "Próxima semana creada",
+      "weekText": "Del {start} al {end}. Las tarjetas empiezan en Idea, con la plantilla {template}.",
+      "weekTextNoTemplate": "Del {start} al {end}. Las tarjetas empiezan en Idea, sin guion.",
+      "exists": "Ya existe",
+      "weekSubmit": "{count, plural, one {Crear # tarjeta} other {Crear # tarjetas}}",
+      "weekAlready": "La próxima semana ya está creada.",
+      "weekCreated": "{count, plural, one {# tarjeta creada en el tablero.} other {# tarjetas creadas en el tablero.}}",
+      "see": "Ver en el calendario",
+      "delete": "Eliminar serie",
+      "deleteTitle": "¿Eliminar esta serie?",
+      "deleteText": "Las tarjetas ya creadas siguen en el tablero.",
+      "limit": "Ya tienes 20 series. Elimina una para crear otra.",
+      "loadError": "No se pudieron cargar tus series.",
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "discardTitle": "¿Descartar esta serie?",
+      "discardChanges": "¿Descartar los cambios?",
+      "unconfirmed": "No se pudo confirmar si se guardó. Puedes intentarlo de nuevo: nada quedará duplicado.",
+      "deleteError": "No se pudo eliminar. Inténtalo de nuevo."
+    },
+    "templates": {
+      "title": "Plantillas",
+      "mine": "Tuyas",
+      "readyTitle": "Listas para usar",
+      "new": "Nueva plantilla",
+      "edit": "Editar plantilla",
+      "menu": "Opciones de la plantilla {name}",
+      "mineEmpty": "¿Te gustó uno de tus guiones? En el menú de la tarjeta, elige “Guardar como plantilla”.",
+      "name": "Nombre",
+      "use": "Usar en una tarjeta nueva",
+      "pick": "Usar una plantilla",
+      "saveAs": "Guardar como plantilla",
+      "saveText": "Guardaremos el gancho y el guion. El título, las fechas, el texto y las imágenes quedan fuera.",
+      "save": "Guardar plantilla",
+      "saved": "Plantilla guardada.",
+      "needText": "Escribe un gancho o un guion antes de guardar como plantilla.",
+      "replaceTitle": "¿Reemplazar el gancho actual?",
+      "replaceText": "El gancho de esta tarjeta se reemplaza por el de la plantilla “{name}”.",
+      "keep": "Conservar el mío",
+      "replace": "Reemplazar",
+      "applied": "Plantilla aplicada.",
+      "undo": "Deshacer",
+      "delete": "Eliminar plantilla",
+      "deleteTitle": "¿Eliminar esta plantilla?",
+      "deleteText": "Las tarjetas que la usaron no cambian. Las series que la usan crearán tarjetas sin guion.",
+      "limit": "Ya tienes 50 plantillas. Elimina una para crear otra.",
+      "ready": {
+        "steps": {
+          "name": "Paso a paso",
+          "about": "Cómo hacer algo, de principio a fin.",
+          "parts": "Gancho, pasos, cierre",
+          "hook": "Cómo … en 3 pasos.",
+          "script": "## Pasos\n\n1. Primero, …\n2. Después, …\n3. Por último, …\n\n> Muestra cada paso mientras hablas.\n\n## Cierre\n\nGuárdalo para hacerlo después."
+        },
+        "list": {
+          "name": "Lista rápida",
+          "about": "Tres cosas sobre un solo tema.",
+          "parts": "Gancho, 3 puntos, cierre",
+          "hook": "3 cosas sobre … que me habría gustado saber antes.",
+          "script": "## Puntos\n\n1. La primera es … porque …\n2. La segunda es … porque …\n3. Y la tercera es … porque …\n\n> Muestra el número de cada punto en pantalla.\n\n## Cierre\n\n¿Cuál ya conocías? Cuéntamelo en los comentarios."
+        },
+        "before-after": {
+          "name": "Antes y después",
+          "about": "Cómo era, qué cambió y cómo quedó.",
+          "parts": "Gancho, antes, cambio, después, cierre",
+          "hook": "Mira cómo estaba … y cómo quedó.",
+          "script": "## Antes\n\nAntes era así: …\n\n> Muestra el antes sin arreglar nada.\n\n## El cambio\n\nLo que cambió fue …\n\n## Después\n\nAhora, …\n\n> Muestra el después desde el mismo ángulo.\n\n## Cierre\n\n¿Quieres ver cómo lo hice? Coméntalo y te lo muestro."
+        },
+        "myth": {
+          "name": "Mito o verdad",
+          "about": "Una idea común y qué tiene de verdad.",
+          "parts": "Gancho, mito, verdad, prueba, cierre",
+          "hook": "Todo el mundo dice que … ¿Será verdad?",
+          "script": "## El mito\n\nMucha gente cree que …\n\n## La verdad\n\nEn la práctica, …\n\n## La prueba\n\nLo sé porque …\n\n> Muestra la prueba en pantalla.\n\n## Cierre\n\n¿Qué otro mito debería probar?"
+        }
+      },
+      "discardTitle": "¿Descartar esta plantilla?",
+      "loadError": "No se pudieron cargar tus plantillas.",
+      "needName": "Ponle un nombre a la plantilla."
+    },
+    "result": {
+      "title": "Resultado",
+      "link": "Enlace de la publicación",
+      "open": "Abrir publicación",
+      "newTab": "se abre en otra pestaña",
+      "views": "Visualizaciones",
+      "likes": "Me gusta",
+      "comments": "Comentarios",
+      "saves": "Guardados",
+      "followers": "Seguidores ganados",
+      "empty": "Sin número",
+      "help": "Todo es opcional. En blanco significa que no lo indicaste, no que fue cero.",
+      "badLink": "Usa un enlace que empiece por https://",
+      "badNumber": "Usa solo números.",
+      "compare": "Ver la comparación"
+    },
+    "results": {
+      "title": "Números",
+      "by": "Comparar por",
+      "network": "Por red",
+      "series": "Por serie",
+      "template": "Por plantilla",
+      "posts": "{count, plural, one {# publicación} other {# publicaciones}}",
+      "best": "Mejor",
+      "tie": "Empate por ahora.",
+      "missing": "{count, plural, one {Faltan datos: # publicación más con este número para comparar.} other {Faltan datos: # publicaciones más con este número para comparar.}}",
+      "middle": "El número que ves es el del medio: a la mitad de las publicaciones le fue mejor y a la otra mitad, peor. Así, una publicación viral no engaña.",
+      "emptyTitle": "Aún no hay resultados",
+      "emptyText": "Publica y anota los números en la tarjeta. Con 3 publicaciones en dos redes, Otto ya muestra cuál funcionó mejor.",
+      "emptyAction": "Ver las publicadas",
+      "loadError": "No se pudieron cargar tus resultados."
     },
     "unsaved": {
       "failed": "“{title}” todavía no se guardó",

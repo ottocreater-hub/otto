@@ -328,9 +328,9 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
           const shown: ImageIssue = {
             id: `srv-${id}`,
             key: failure.key,
-            // Só tipo e tamanho falam de um arquivo; cartão cheio e sem espaço viram um aviso só.
+            // Tipo, tamanho e arquivo ilegível falam de um arquivo; cartão cheio e sem espaço viram um aviso só.
             name:
-              failure.key === "errType" || failure.key === "errSize"
+              failure.key === "errType" || failure.key === "errSize" || failure.key === "errInvalid"
                 ? truncateName(current.item.name)
                 : undefined,
             count: 0,

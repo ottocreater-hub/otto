@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, CopyIcon, MoreIcon, TrashIcon } from "@/components/icons";
+import { ArrowLeftIcon, CopyIcon, LinkIcon, MoreIcon, TrashIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
 import { CardEditor, SaveStatus, type SaveState } from "@/components/studio/card-editor";
+import { SaveTemplateItem } from "@/components/studio/card-template";
 import { useCards } from "@/components/studio/cards-provider";
 import { FRAME_BAR, FRAME_MAIN, FRAME_SCROLL } from "@/components/studio/frame";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -48,8 +49,12 @@ function TopBar({
   saveState,
   onDelete,
   onAdapt,
+  card,
+  onSaveTemplate,
 }: {
   backHref: string;
+  card: { hook: string; script: string };
+  onSaveTemplate: () => void;
   place: Place | null;
   saveState: SaveState;
   onDelete: () => void;
@@ -80,13 +85,14 @@ function TopBar({
                 .then(() => toast(t("cardPage.linkCopied")));
             }}
           >
-            <CopyIcon aria-hidden="true" />
+            <LinkIcon aria-hidden="true" />
             {t("cardPage.copyLink")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onAdapt}>
             <CopyIcon aria-hidden="true" />
             {t("adapt.menu")}
           </DropdownMenuItem>
+          <SaveTemplateItem card={card} onSelect={onSaveTemplate} />
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
             <TrashIcon aria-hidden="true" />
@@ -114,6 +120,7 @@ export function CardPageView({ id }: { id: string }) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [adapting, setAdapting] = useState(false);
+  const [savingTemplate, setSavingTemplate] = useState(false);
 
   const from = search.get("from");
   const place = isPlace(from) ? from : null;
@@ -182,6 +189,8 @@ export function CardPageView({ id }: { id: string }) {
         saveState={saveState}
         onDelete={() => setConfirmDelete(true)}
         onAdapt={() => setAdapting(true)}
+        card={card}
+        onSaveTemplate={() => setSavingTemplate(true)}
       />
       <div className={FRAME_SCROLL}>
         <div className="mx-auto w-full max-w-[720px] px-5 py-6 md:px-7 md:py-10">
@@ -194,6 +203,8 @@ export function CardPageView({ id }: { id: string }) {
             onDeleteOpenChange={setConfirmDelete}
             adaptOpen={adapting}
             onAdaptOpenChange={setAdapting}
+            saveTemplateOpen={savingTemplate}
+            onSaveTemplateOpenChange={setSavingTemplate}
             onClosed={() => router.replace(backHref)}
           />
         </div>

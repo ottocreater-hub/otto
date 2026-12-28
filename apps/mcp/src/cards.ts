@@ -3,8 +3,10 @@ import {
   CARD_TIME_PATTERN,
   MAX_CARDS_PER_BATCH,
   PLATFORMS,
+  RESULT_LIMITS,
   STATUSES,
   isIsoDate,
+  type CardResults,
 } from "@dino/shared/creators";
 import { z } from "zod";
 
@@ -26,6 +28,15 @@ export const dateSchema = z
 export const timeSchema = z
   .string()
   .regex(CARD_TIME_PATTERN, "Use a time in the format HH:MM, 24-hour (for example 18:30)");
+
+/** Link do post publicado: só `https://`, sem espaço (a mesma regra do banco). */
+export const resultUrlSchema = z
+  .string()
+  .max(RESULT_LIMITS.url)
+  .regex(/^https:\/\/\S+$/, "Use a link starting with https://, without spaces");
+
+/** Número de resultado que a pessoa informou: inteiro, de zero em diante. */
+export const resultNumberSchema = z.number().int().min(0).max(RESULT_LIMITS.max);
 
 export const LIMITS = CARD_LIMITS;
 export const MAX_BULK = MAX_CARDS_PER_BATCH;
@@ -57,8 +68,8 @@ export const newCardSchema = z.object({
 });
 
 export type NewCard = z.infer<typeof newCardSchema>;
-/** `version_of` só entra na criação. */
-export type CardPatch = Partial<Omit<NewCard, "version_of">>;
+/** `version_of` só entra na criação; o resultado, só na alteração. No resultado, `null` limpa e `0` é zero. */
+export type CardPatch = Partial<Omit<NewCard, "version_of">> & Partial<CardResults>;
 
 /** Tamanho máximo do nome de imagem na saída. */
 export const IMAGE_NAME_MAX = 120;
@@ -97,6 +108,17 @@ export const cardSchema = z
     // Idem para hora e versões: uma API antiga não manda estes dois.
     scheduled_time: z.string().nullable().default(null),
     version_of: z.string().nullable().default(null),
+    // Idem para série, modelo e resultado. Vazio é "não informado" (`null`), nunca zero.
+    series_id: z.string().nullable().default(null),
+    // O nome só vem na lista; nas outras respostas a chave nem aparece, para não parecer "série sem nome".
+    series_name: z.string().nullable().optional(),
+    template_ref: z.string().nullable().default(null),
+    result_url: z.string().nullable().default(null),
+    result_views: z.number().nullable().default(null),
+    result_likes: z.number().nullable().default(null),
+    result_comments: z.number().nullable().default(null),
+    result_saves: z.number().nullable().default(null),
+    result_followers: z.number().nullable().default(null),
     hook: z.string(),
     script: z.string(),
     caption: z.string(),

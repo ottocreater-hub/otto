@@ -6,8 +6,10 @@ import { useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DinoMascot } from "@/components/brand/dino-mascot";
 import { FirstSteps } from "@/components/onboarding/first-steps";
+import { useOnboarding } from "@/components/onboarding/onboarding-provider";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
+import { ConnectButton } from "@/components/studio/connect-button";
 import { timePassed } from "@/components/studio/day-time";
 import { FRAME_BAR, FRAME_TITLE, ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
@@ -35,6 +37,7 @@ import { addDays, isDateString, todayLocal } from "@/lib/cards/calendar";
 import type { CardStatus, ContentCard } from "@/lib/cards/model";
 import { reschedule } from "@/lib/cards/reschedule";
 import { buildToday, isRecordPending, type TodayItem } from "@/lib/cards/today";
+import { useConnected } from "@/lib/cards/use-connected";
 import { formatLongDate, formatShortDate, formatTime, hourOf } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
 
@@ -282,7 +285,7 @@ function Row({ item, today, onRecord }: { item: TodayItem; today: string; onReco
         className="-ml-1 min-w-0 flex-1 self-stretch rounded-sm px-1 text-left focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid"
       >
         <span className="block truncate text-[15px] font-medium">{title}</span>
-        <span className="flex items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
+        <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-[18px] text-muted-foreground">
           <PlatformIcon platform={card.platform} className="size-3" />
           <span className="whitespace-nowrap">
             {tag === "record"
@@ -295,11 +298,11 @@ function Row({ item, today, onRecord }: { item: TodayItem; today: string; onReco
             <span className="flex min-w-0 items-center gap-1 text-warning">
               <span aria-hidden="true">·</span>
               <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="truncate">{t("timePassed", { time: formatTime(at, locale) })}</span>
+              <span>{t("timePassed", { time: formatTime(at, locale) })}</span>
             </span>
           ) : null}
           {daysLate > 0 ? (
-            <span className="truncate text-warning">· {t("daysLate", { days: daysLate })}</span>
+            <span className="text-warning">· {t("daysLate", { days: daysLate })}</span>
           ) : null}
         </span>
       </button>
@@ -477,6 +480,8 @@ export function TodayView() {
   const locale = useLocale();
   const { cards, state, refresh } = useCards();
   const { open } = useCardUrl();
+  const connected = useConnected();
+  const { prefs } = useOnboarding();
   const today = useMemo(() => todayLocal(), []);
   const sections = useMemo(() => buildToday(cards, today), [cards, today]);
   const { start, recorder } = useRecorder(sections.record.length > 0);
@@ -531,6 +536,9 @@ export function TodayView() {
   const allClear =
     forToday.length === 0 && sections.overdue.length === 0 && sections.upcoming.length === 0;
   const tomorrow = addDays(today, 1);
+  // Com os "Primeiros passos" na tela, o convite para conectar já está ali.
+  const stepsShown = prefs.onboardedAt !== null && prefs.checklistDismissedAt === null;
+  const offerConnect = !connected && !stepsShown;
 
   return (
     <div className={TODAY_ROOT}>
@@ -549,12 +557,22 @@ export function TodayView() {
               >
                 {t("allClearTitle")}
               </h2>
-              <p className="max-w-[44ch] text-sm text-muted-foreground">{t("allClearText")}</p>
+              <p className="max-w-[44ch] text-sm text-muted-foreground">
+                {t(offerConnect && connected === false ? "allClearTextConnect" : "allClearText")}
+              </p>
               <DayProgress {...progress} />
-              <Button size="lg" onClick={() => open("new")}>
-                <PlusIcon aria-hidden="true" data-icon="inline-start" />
-                {tCard("new")}
-              </Button>
+              <div className={cn("flex flex-col gap-2", offerConnect && "w-70 max-w-full")}>
+                <Button
+                  size="lg"
+                  className="max-md:h-11"
+                  data-big-new="/today"
+                  onClick={() => open("new")}
+                >
+                  <PlusIcon aria-hidden="true" data-icon="inline-start" />
+                  {tCard("new")}
+                </Button>
+                {offerConnect ? <ConnectButton connected={connected} /> : null}
+              </div>
             </div>
           ) : (
             <>

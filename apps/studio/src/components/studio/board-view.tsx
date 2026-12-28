@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { BoardCardBody } from "@/components/studio/board-card";
 import { usePublishedToast } from "@/components/studio/published-toast";
 import { useCardUrl } from "@/components/studio/card-url";
+import { ConnectButton } from "@/components/studio/connect-button";
 import { useCards } from "@/components/studio/cards-provider";
 import { ScreenBody } from "@/components/studio/frame";
 import { ScreenHeader } from "@/components/studio/screen-header";
@@ -32,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDesktop } from "@/hooks/use-desktop";
 import { todayLocal } from "@/lib/cards/calendar";
+import { useConnected } from "@/lib/cards/use-connected";
 import {
   filterByPlatform,
   groupByStatus,
@@ -193,6 +195,7 @@ function Board() {
   const t = useTranslations("studio");
   const { cards, state, freshIds, refresh, move } = useCards();
   const { open } = useCardUrl();
+  const connected = useConnected();
   const celebrate = usePublishedToast();
   const { selected, set } = usePlatformFilter();
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -311,32 +314,43 @@ function Board() {
   }
   if (cards.length === 0) {
     const prompt = t("board.examplePrompt");
+    const newButton = (
+      <Button className="max-md:h-11" data-big-new="/board" onClick={() => open("new")}>
+        <PlusIcon aria-hidden="true" data-icon="inline-start" />
+        {t("card.new")}
+      </Button>
+    );
     return (
       <div className="desktop:sm:px-4">
         <EmptyState
           title={t("board.emptyTitle")}
-          description={t("board.emptyText")}
+          description={t(connected === false ? "board.emptyTextConnect" : "board.emptyText")}
           action={
-            <div className="flex flex-col items-center gap-3">
-              <code className="rounded-md border bg-muted px-3 py-2 text-sm">{prompt}</code>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    void navigator.clipboard
-                      ?.writeText(prompt)
-                      .then(() => toast(t("board.copied")));
-                  }}
-                >
-                  <CopyIcon aria-hidden="true" data-icon="inline-start" />
-                  {t("board.copyPrompt")}
-                </Button>
-                <Button onClick={() => open("new")}>
-                  <PlusIcon aria-hidden="true" data-icon="inline-start" />
-                  {t("card.new")}
-                </Button>
+            connected ? (
+              <div className="flex flex-col items-center gap-3">
+                <code className="rounded-md border bg-muted px-3 py-2 text-sm">{prompt}</code>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    className="max-md:h-11"
+                    onClick={() => {
+                      void navigator.clipboard
+                        ?.writeText(prompt)
+                        .then(() => toast(t("board.copied")));
+                    }}
+                  >
+                    <CopyIcon aria-hidden="true" data-icon="inline-start" />
+                    {t("board.copyPrompt")}
+                  </Button>
+                  {newButton}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex w-70 max-w-full flex-col gap-2">
+                {newButton}
+                <ConnectButton connected={connected} />
+              </div>
+            )
           }
         />
       </div>

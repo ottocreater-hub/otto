@@ -39,7 +39,7 @@ export type CardImage = {
 
 /** Chaves de erro (textos em `studio.images.*`). */
 export type ImageErrorKey =
-  "errType" | "errSize" | "errCount" | "errFull" | "errQuota" | "errNetwork";
+  "errType" | "errSize" | "errInvalid" | "errCount" | "errFull" | "errQuota" | "errNetwork";
 
 export type ImageIssue = {
   id: string;

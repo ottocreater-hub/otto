@@ -1,3 +1,14 @@
+import {
+  cleanSamples,
+  dirtyGif,
+  dirtyJpeg,
+  dirtyPng,
+  dirtyWebp,
+  join,
+  pngChunk,
+  pngChunks,
+  SECRET,
+} from "@dino/shared/test-support/images";
 import { describe, expect, it, vi } from "vitest";
 import { classifyRpcError } from "./errors";
 import {
@@ -12,16 +23,21 @@ const ID = "11111111-2222-4333-8444-555555555555";
 const RES_ID = "99999999-2222-4333-8444-555555555555";
 const SECRET_PATH = "uuid-user/uuid-card/001797474803650-1f8922dc.png";
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
-const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2]);
-const GIF = new TextEncoder().encode("GIF89a....");
-const WEBP = new TextEncoder().encode("RIFF\u0001\u0002\u0003\u0004WEBPVP8 ");
+const { png: PNG, jpeg: JPG, gif: GIF, webp: WEBP } = cleanSamples();
+
+/** PNG válido com exatamente `size` bytes: o enchimento vai num bloco de imagem, que a limpeza mantém. */
+function pngOfSize(size: number) {
+  const head = PNG.subarray(0, PNG.length - 12);
+  const end = PNG.subarray(PNG.length - 12);
+  return join(head, pngChunk("IDAT", new Uint8Array(size - PNG.length - 12)), end);
+}
 
 type Step = { data?: unknown; error?: { code?: string; message?: string } | null };
 
 function setup(opts: { reserve?: Step; confirm?: Step; uploadOk?: boolean } = {}) {
   const calls: { fn: string; args: Record<string, unknown> }[] = [];
   const uploads: { path: string; size: number; mime: string }[] = [];
+  const stored: Uint8Array[] = [];
   const order: string[] = [];
   const deps: McpImageDeps = {
     rpc: async (fn, args) => {
@@ -47,10 +63,11 @@ function setup(opts: { reserve?: Step; confirm?: Step; uploadOk?: boolean } = {}
     upload: async (path, bytes, mime) => {
       order.push("upload");
       uploads.push({ path, size: bytes.byteLength, mime });
+      stored.push(bytes);
       return opts.uploadOk ?? true;
     },
   };
-  return { deps, calls, uploads, order };
+  return { deps, calls, uploads, stored, order };
 }
 
 function req(
@@ -233,8 +250,7 @@ describe("handleAddCardImage", () => {
 
   it("exatamente 10 MB passa da checagem de tamanho; Content-Length 0 é invalid_image", async () => {
     const { deps, uploads } = setup();
-    const big = new Uint8Array(10_485_760);
-    big.set(PNG);
+    const big = pngOfSize(10_485_760);
     const ok = await handleAddCardImage(req(big), deps, ID);
     expect(ok.status).toBe(200);
     expect(uploads[0]?.size).toBe(10_485_760);
@@ -263,6 +279,39 @@ describe("handleAddCardImage", () => {
     expect(await errCode(res2)).toBe("invalid_image");
     expect(calls).toHaveLength(0);
     expect(uploads).toHaveLength(0);
+  });
+
+  it.each([
+    ["image/jpeg", dirtyJpeg()],
+    ["image/png", dirtyPng()],
+    ["image/gif", dirtyGif()],
+    ["image/webp", dirtyWebp()],
+  ])("%s: guarda sem local nem autor e reserva o tamanho do arquivo limpo", async (mime, dirty) => {
+    const { deps, calls, uploads, stored } = setup();
+    const res = await handleAddCardImage(req(dirty, { "content-type": mime }), deps, ID);
+    expect(res.status).toBe(200);
+    expect(Buffer.from(stored[0]!).toString("latin1")).not.toContain(SECRET);
+    expect(stored[0]!.byteLength).toBeLessThan(dirty.byteLength);
+    expect(calls[0]?.args.p_size).toBe(stored[0]!.byteLength);
+    expect(uploads[0]?.mime).toBe(mime);
+  });
+
+  it("arquivo cortado ou malformado: 400 invalid_image, nada reservado nem guardado", async () => {
+    const cases: [string, Uint8Array][] = [
+      ["image/jpeg", dirtyJpeg().subarray(0, 200)],
+      ["image/png", dirtyPng().subarray(0, 100)],
+      ["image/png", join(PNG.subarray(0, 8), pngChunks(PNG)[1]!.all)],
+      ["image/gif", GIF.subarray(0, GIF.length - 1)],
+      ["image/webp", dirtyWebp().subarray(0, 60)],
+    ];
+    for (const [mime, bytes] of cases) {
+      const { deps, calls, uploads } = setup();
+      const res = await handleAddCardImage(req(bytes, { "content-type": mime }), deps, ID);
+      expect(res.status).toBe(400);
+      expect(await errCode(res)).toBe("invalid_image");
+      expect(calls).toHaveLength(0);
+      expect(uploads).toHaveLength(0);
+    }
   });
 
   it("nome com % malformado não vira erro 500: usa 'image'", async () => {

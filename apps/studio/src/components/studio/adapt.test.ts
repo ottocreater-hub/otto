@@ -18,12 +18,30 @@ const draft: CardFields = {
   script: "roteiro",
   caption: "legenda",
   notes: "só minha",
+  template_ref: null,
+  result_url: null,
+  result_views: null,
+  result_likes: null,
+  result_comments: null,
+  result_saves: null,
+  result_followers: null,
 };
 const card = { id: "a", version_of: null, title: "título salvo" };
 const pick = { date: "2026-12-29", time: "18:00" };
 
 describe("versionRows", () => {
-  it("copia só título, gancho, roteiro e legenda, com o grupo do original", () => {
+  it("copia o modelo de origem, nunca a série nem o resultado", () => {
+    const [row] = versionRows(
+      card,
+      { ...draft, template_ref: "ready:list", result_views: 10, result_url: "https://e.test/p" },
+      { x: pick },
+      [],
+    );
+    expect(row).toMatchObject({ template_ref: "ready:list" });
+    expect(Object.keys(row!).filter((k) => /^(result_|series_)/.test(k))).toEqual([]);
+  });
+
+  it("copia só título, gancho, roteiro, legenda e modelo, com o grupo do original", () => {
     expect(versionRows(card, draft, { instagram: pick }, [])).toEqual([
       {
         title: "Exemplo: 3 erros",
@@ -32,6 +50,7 @@ describe("versionRows", () => {
         hook: "gancho",
         script: "roteiro",
         caption: "legenda",
+        template_ref: null,
         scheduled_date: "2026-12-29",
         scheduled_time: "18:00",
         version_of: "a",

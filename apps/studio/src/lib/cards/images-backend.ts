@@ -1,3 +1,4 @@
+import { stripImageMetadata } from "@dino/shared/image-metadata";
 import { getCardsClient } from "@/lib/cards/client";
 import {
   extensionOf,
@@ -12,6 +13,7 @@ import {
  * Imagens dos cartões, v0: direto no Storage com a sessão da pessoa (supabase-js), sem tabela e sem API própria.
  * Bucket `card-images` PRIVADO; arquivos em `{user_id}/{card_id}/{arquivo}`; a política do Storage deixa cada
  * pessoa ler, gravar e apagar só na própria pasta. A tela só recebe URLs assinadas (10 min); caminhos ficam aqui.
+ * O arquivo sobe sem local, dados da câmera, autor e comentários (`stripImageMetadata`), sem recomprimir.
  */
 
 export type UploadOutcome =
@@ -116,13 +118,20 @@ export async function uploadImage(
 ): Promise<UploadOutcome> {
   const uid = await userId();
   if (!uid) return { ok: false, failure: { key: "errNetwork", retryable: true } };
+  // Se não der para ler e limpar o arquivo, ele não sobe.
+  const clean = await file
+    .arrayBuffer()
+    .then((buffer) => stripImageMetadata(new Uint8Array(buffer)))
+    .catch(() => null);
+  if (!clean) return { ok: false, failure: { key: "errInvalid", retryable: false } };
   if (signal.aborted)
     return { ok: false, aborted: true, failure: { key: "errNetwork", retryable: true } };
   // O nome começa pela hora do envio: ordenar por nome = ordem de envio (a primeira é a capa).
   const stamp = String(Date.now()).padStart(15, "0");
-  const name = `${stamp}-${crypto.randomUUID().slice(0, 8)}.${extensionOf(file.type)}`;
-  const { error } = await store().upload(`${uid}/${cardId}/${name}`, file, {
-    contentType: file.type,
+  const name = `${stamp}-${crypto.randomUUID().slice(0, 8)}.${extensionOf(clean.mime)}`;
+  const body = new Blob([clean.bytes], { type: clean.mime });
+  const { error } = await store().upload(`${uid}/${cardId}/${name}`, body, {
+    contentType: clean.mime,
     upsert: false,
   });
   if (error) {
@@ -139,8 +148,8 @@ export async function uploadImage(
     image: {
       id: `${cardId}/${name}`,
       card_id: cardId,
-      mime_type: file.type,
-      size_bytes: file.size,
+      mime_type: clean.mime,
+      size_bytes: body.size,
       is_cover: false,
       position: 0,
       created_at: now,

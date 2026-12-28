@@ -20,6 +20,7 @@ export function NewCardFab() {
       size="icon"
       className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 size-14 rounded-full shadow-float max-sm:size-14 md:hidden desktop:sm:hidden"
       aria-label={t("newProject")}
+      data-fab={pathname}
       onClick={() => open("new")}
     >
       <PlusIcon aria-hidden="true" className="size-6" />

@@ -1,11 +1,15 @@
 /**
- * Safari antes do 26.2 não tem `field-sizing: content`: a caixa de texto não cresce sozinha e o título, o
- * gancho ou a dica dele aparecem cortados no iPhone. Onde o navegador já faz isso, não mexe em nada.
+ * Caixa de texto do tamanho do que mostra. Dois casos em que o navegador não faz isso sozinho:
+ * - Safari antes do 26.2 não tem `field-sizing: content`, e o título, o gancho ou a dica aparecem cortados;
+ * - o WebKit que já tem `field-sizing` não conta a dica: na caixa vazia, a segunda linha dela some.
  */
 export function fitTextarea(node: HTMLTextAreaElement | null) {
-  if (!node || CSS.supports("field-sizing", "content")) return;
+  if (!node) return;
+  const grows = CSS.supports("field-sizing", "content");
   const fit = () => {
-    node.style.height = `${textHeight(node)}px`;
+    if (!grows) node.style.height = `${textHeight(node)}px`;
+    // Com texto, o navegador cuida da altura. Vazia, a dica define o mínimo.
+    else node.style.minHeight = node.value ? "" : `${textHeight(node)}px`;
   };
   fit();
   // Virar o celular muda a largura e, com ela, o número de linhas.

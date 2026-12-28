@@ -325,7 +325,9 @@
     "today": "Hoje",
     "card": "Cartão",
     "confirmLink": "Abrir link",
-    "desktopAuthorize": "Entrar no aplicativo"
+    "desktopAuthorize": "Entrar no aplicativo",
+    "series": "Séries",
+    "numbers": "Números"
   },
   "pageNotFound": {
     "title": "Página não encontrada",
@@ -701,7 +703,9 @@
       "agenda": "Agenda",
       "sidebarLabel": "Barra lateral",
       "today": "Hoje",
-      "search": "Buscar"
+      "search": "Buscar",
+      "series": "Séries",
+      "numbers": "Números"
     },
     "stage": {
       "idea": "Ideia",
@@ -824,7 +828,8 @@
       "dragCancelled": "Movimento do cartão {title} cancelado.",
       "columnLabel": "{status}, {count} cartões",
       "dragHint": "Aperte espaço para pegar um cartão, as setas para mover e espaço para soltar.",
-      "jump": "Ir para etapa"
+      "jump": "Ir para etapa",
+      "emptyTextConnect": "Conecte o Claude para ele planejar sua semana, ou crie o primeiro cartão você mesmo."
     },
     "filter": {
       "label": "Filtrar por rede",
@@ -853,7 +858,8 @@
       "dayCount": "{date}, {count, plural, =0 {sem cartões} one {# cartão} other {# cartões}}",
       "recordChip": "Gravar: {title}",
       "publishChip": "Publicar: {title}",
-      "publishChipAt": "Publicar {title}, {hour, plural, =1 {à} other {às}} {time}"
+      "publishChipAt": "Publicar {title}, {hour, plural, =1 {à} other {às}} {time}",
+      "emptyWeekConnect": "Nada nesta semana. Conecte o Claude e ele planeja com você."
     },
     "connect": {
       "title": "Conectar ao Claude",
@@ -1088,7 +1094,8 @@
       "broughtAll": "{count, plural, one {# atrasado veio para hoje.} other {# atrasados vieram para hoje.}}",
       "bringAllError": "{count, plural, one {# atrasado não pôde ser remarcado.} other {# atrasados não puderam ser remarcados.}} Tente de novo.",
       "publishAt": "Publicar {hour, plural, =1 {à} other {às}} {time}",
-      "timePassed": "{time}, já passou"
+      "timePassed": "{time}, já passou",
+      "allClearTextConnect": "Nada para gravar nem publicar. Que tal conectar o Claude para planejar a semana?"
     },
     "reminders": {
       "title": "Lembretes",
@@ -1164,7 +1171,8 @@
         "dateAction": "Escolher data",
         "claudeAction": "Conectar",
         "done": "concluído",
-        "todo": "a fazer"
+        "todo": "a fazer",
+        "laterHint": "Para conectar o Claude depois, toque em Otto, no alto da tela."
       }
     },
     "search": {
@@ -1261,6 +1269,142 @@
       "error": "Não foi possível confirmar a criação. Veja acima quais redes já têm cartão antes de tentar de novo.",
       "allDone": "Este conteúdo já tem cartão em todas as redes.",
       "cancel": "Cancelar"
+    },
+    "series": {
+      "tabs": "Séries e modelos",
+      "title": "Séries",
+      "text": "Uma série é um tipo de conteúdo que se repete. O Otto prepara os espaços da semana e você preenche.",
+      "new": "Nova série",
+      "edit": "Editar série",
+      "menu": "Opções da série {name}",
+      "emptyTitle": "Nenhuma série ainda",
+      "emptyAction": "Criar a primeira série",
+      "name": "Nome",
+      "namePh": "Ex.: Dica de terça",
+      "platform": "Rede",
+      "template": "Modelo",
+      "noTemplate": "Sem modelo",
+      "templateName": "Modelo: {name}",
+      "templateGone": "Modelo excluído",
+      "days": "Dias da semana",
+      "time": "Hora de publicar (opcional)",
+      "noTime": "sem hora",
+      "create": "Criar série",
+      "save": "Salvar",
+      "editNote": "A mudança vale para as próximas semanas. Os cartões já criados não mudam.",
+      "needName": "Dê um nome à série.",
+      "needDay": "Escolha pelo menos um dia.",
+      "week": "Criar a próxima semana",
+      "weekDone": "Próxima semana criada",
+      "weekText": "{start} a {end}. Os cartões nascem em Ideia, com o modelo {template}.",
+      "weekTextNoTemplate": "{start} a {end}. Os cartões nascem em Ideia, sem roteiro.",
+      "exists": "Já existe",
+      "weekSubmit": "{count, plural, one {Criar # cartão} other {Criar # cartões}}",
+      "weekAlready": "A próxima semana já está criada.",
+      "weekCreated": "{count, plural, one {# cartão criado no quadro.} other {# cartões criados no quadro.}}",
+      "see": "Ver no calendário",
+      "delete": "Excluir série",
+      "deleteTitle": "Excluir esta série?",
+      "deleteText": "Os cartões já criados continuam no quadro.",
+      "limit": "Você já tem 20 séries. Exclua uma para criar outra.",
+      "loadError": "Não foi possível carregar suas séries.",
+      "error": "Não foi possível salvar. Tente de novo.",
+      "discardTitle": "Descartar esta série?",
+      "discardChanges": "Descartar as mudanças?",
+      "unconfirmed": "Não foi possível confirmar se salvou. Pode tentar de novo: nada fica em dobro.",
+      "deleteError": "Não foi possível excluir. Tente de novo."
+    },
+    "templates": {
+      "title": "Modelos",
+      "mine": "Seus",
+      "readyTitle": "Prontos",
+      "new": "Novo modelo",
+      "edit": "Editar modelo",
+      "menu": "Opções do modelo {name}",
+      "mineEmpty": "Gostou de um roteiro seu? No menu do cartão, escolha “Salvar como modelo”.",
+      "name": "Nome",
+      "use": "Usar em um cartão novo",
+      "pick": "Usar um modelo",
+      "saveAs": "Salvar como modelo",
+      "saveText": "Vamos guardar o gancho e o roteiro. Título, datas, legenda e imagens ficam de fora.",
+      "save": "Salvar modelo",
+      "saved": "Modelo salvo.",
+      "needText": "Escreva um gancho ou um roteiro antes de salvar como modelo.",
+      "replaceTitle": "Trocar o gancho atual?",
+      "replaceText": "O gancho deste cartão dá lugar ao do modelo “{name}”.",
+      "keep": "Manter o meu",
+      "replace": "Trocar",
+      "applied": "Modelo aplicado.",
+      "undo": "Desfazer",
+      "delete": "Excluir modelo",
+      "deleteTitle": "Excluir este modelo?",
+      "deleteText": "Os cartões que usaram este modelo não mudam. Séries com ele passam a criar cartões sem roteiro.",
+      "limit": "Você já tem 50 modelos. Exclua um para criar outro.",
+      "ready": {
+        "steps": {
+          "name": "Passo a passo",
+          "about": "Como fazer algo, do começo ao fim.",
+          "parts": "Gancho, passos, chamada final",
+          "hook": "Como … em 3 passos.",
+          "script": "## Passos\n\n1. Primeiro, …\n2. Depois, …\n3. Por fim, …\n\n> Mostre cada passo enquanto fala.\n\n## Chamada final\n\nSalve para fazer depois."
+        },
+        "list": {
+          "name": "Lista rápida",
+          "about": "Três coisas sobre um assunto só.",
+          "parts": "Gancho, 3 itens, chamada final",
+          "hook": "3 coisas sobre … que eu queria ter sabido antes.",
+          "script": "## Itens\n\n1. A primeira é … porque …\n2. A segunda é … porque …\n3. E a terceira é … porque …\n\n> Mostre o número de cada item na tela.\n\n## Chamada final\n\nQual delas você já conhecia? Conta nos comentários."
+        },
+        "before-after": {
+          "name": "Antes e depois",
+          "about": "Como era, o que mudou e como ficou.",
+          "parts": "Gancho, antes, virada, depois, chamada final",
+          "hook": "Olha como estava … e como ficou.",
+          "script": "## Antes\n\nAntes, era assim: …\n\n> Mostre o antes sem arrumar nada.\n\n## A virada\n\nO que mudou foi …\n\n## Depois\n\nAgora, …\n\n> Mostre o depois do mesmo ângulo.\n\n## Chamada final\n\nQuer ver como eu fiz? Comenta que eu mostro."
+        },
+        "myth": {
+          "name": "Mito ou verdade",
+          "about": "Uma ideia comum e o que é verdade nela.",
+          "parts": "Gancho, mito, verdade, prova, chamada final",
+          "hook": "Todo mundo diz que … Será que é verdade?",
+          "script": "## O mito\n\nMuita gente acredita que …\n\n## A verdade\n\nNa prática, …\n\n## A prova\n\nEu sei disso porque …\n\n> Mostre a prova na tela.\n\n## Chamada final\n\nQue outro mito eu deveria testar?"
+        }
+      },
+      "discardTitle": "Descartar este modelo?",
+      "loadError": "Não foi possível carregar seus modelos.",
+      "needName": "Dê um nome ao modelo."
+    },
+    "result": {
+      "title": "Resultado",
+      "link": "Link do post",
+      "open": "Abrir o post",
+      "newTab": "abre em outra aba",
+      "views": "Visualizações",
+      "likes": "Curtidas",
+      "comments": "Comentários",
+      "saves": "Salvamentos",
+      "followers": "Seguidores ganhos",
+      "empty": "Sem número",
+      "help": "Tudo é opcional. Em branco quer dizer que você não informou, não que foi zero.",
+      "badLink": "Use um link que comece com https://",
+      "badNumber": "Use só números.",
+      "compare": "Ver a comparação"
+    },
+    "results": {
+      "title": "Números",
+      "by": "Comparar por",
+      "network": "Por rede",
+      "series": "Por série",
+      "template": "Por modelo",
+      "posts": "{count, plural, one {# post} other {# posts}}",
+      "best": "Melhor",
+      "tie": "Empate por enquanto.",
+      "missing": "{count, plural, one {Faltam dados: mais # post com este número para comparar.} other {Faltam dados: mais # posts com este número para comparar.}}",
+      "middle": "O número mostrado é o do meio: metade dos posts foi melhor, metade foi pior. Assim, um post que estourou não engana.",
+      "emptyTitle": "Ainda não há resultados",
+      "emptyText": "Publique um post e anote os números no cartão. Com 3 posts em duas redes, o Otto já mostra qual foi melhor.",
+      "emptyAction": "Ver os publicados",
+      "loadError": "Não foi possível carregar seus resultados."
     },
     "unsaved": {
       "failed": "“{title}” ainda não foi salvo",

@@ -32,6 +32,10 @@ Campos do cartão: `title` (até 200), `platform` (`tiktok`, `youtube`, `instagr
 No roteiro, indicação de cena (o que não é para falar) vai como citação, com `> ` no começo da linha: o modo gravação a mostra discreta. Um conector antigo com o site novo continua funcionando e só ignora os campos novos. Constantes e limites
 vêm de `@dino/shared/creators`. Nenhuma ferramenta apaga cartões nem publica nas redes.
 
+**Resultado do post** (só no `update_card`): `result_url` (só `https://`), `result_views`, `result_likes`, `result_comments`, `result_saves` e `result_followers` (seguidores ganhos), inteiros de 0 em diante. `null` limpa, campo ausente não mexe e `0` grava zero. O Claude não inventa nem estima números: grava o que a pessoa disser.
+
+**Série e modelo** (só leitura): `series_id`, `series_name` (só no `list_cards`) e `template_ref`. O conector não cria série, modelo nem semana de série.
+
 ### Imagens: `add_card_image`
 
 Entrada: `{ card_id, file_path }`. `file_path` é o caminho **absoluto** de um único arquivo no computador do criador (aceita

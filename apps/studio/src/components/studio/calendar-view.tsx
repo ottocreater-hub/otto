@@ -9,10 +9,11 @@ import {
 } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CalendarMonthGrid } from "@/components/studio/calendar-month-grid";
 import { showUrl, useCardUrl } from "@/components/studio/card-url";
+import { ConnectButton } from "@/components/studio/connect-button";
 import { useCards } from "@/components/studio/cards-provider";
 import { ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
@@ -40,6 +41,7 @@ import {
   todayLocal,
   weekDays,
 } from "@/lib/cards/calendar";
+import { useConnected } from "@/lib/cards/use-connected";
 import { filterByPlatform, type ContentCard } from "@/lib/cards/model";
 import {
   formatLongDate,
@@ -221,6 +223,7 @@ export function CalendarView() {
   const params = useSearchParams();
   const { cards, state, freshIds, refresh } = useCards();
   const { open } = useCardUrl();
+  const connected = useConnected();
   const { selected } = usePlatformFilter();
   const today = useMemo(() => todayLocal(), []);
 
@@ -260,8 +263,13 @@ export function CalendarView() {
   const ready = state !== "loading" && state !== "error";
 
   // A semana abre em hoje; na segunda não há o que rolar.
+  const weekEmpty = view === "week" && days.every((d) => entriesOn(d).length === 0);
+  // Semana vazia fica no alto: rolar até hoje escondia o aviso e o "Conectar ao Claude" no celular.
+  const scrollToToday = useEffectEvent(() => {
+    if (!weekEmpty) showDay(today);
+  });
   useEffect(() => {
-    if (ready && view === "week" && days.includes(today) && days[0] !== today) showDay(today);
+    if (ready && view === "week" && days.includes(today) && days[0] !== today) scrollToToday();
   }, [ready, view, days, today]);
 
   useEffect(() => {
@@ -365,7 +373,6 @@ export function CalendarView() {
   const monthEmpty =
     view === "month" &&
     !weeks.flat().some((d) => isSameMonth(d, anchor) && entriesOn(d).length > 0);
-  const weekEmpty = view === "week" && days.every((d) => entriesOn(d).length === 0);
   const prompt = t("board.examplePrompt");
 
   const addButton = (d: string, className: string) => (
@@ -405,17 +412,21 @@ export function CalendarView() {
       <ScreenBody className={CALENDAR_BODY}>
         {weekEmpty ? (
           <div className="mb-4 flex flex-wrap items-center gap-3 text-[15px] text-muted-foreground">
-            {t("cal.emptyWeek")}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                void navigator.clipboard?.writeText(prompt).then(() => toast(t("board.copied")));
-              }}
-            >
-              <CopyIcon aria-hidden="true" data-icon="inline-start" />
-              {t("board.copyPrompt")}
-            </Button>
+            {t(connected === false ? "cal.emptyWeekConnect" : "cal.emptyWeek")}
+            {connected ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(prompt).then(() => toast(t("board.copied")));
+                }}
+              >
+                <CopyIcon aria-hidden="true" data-icon="inline-start" />
+                {t("board.copyPrompt")}
+              </Button>
+            ) : (
+              <ConnectButton connected={connected} />
+            )}
           </div>
         ) : null}
 

@@ -20,6 +20,9 @@ import { TimeField } from "@/components/studio/time-field";
 import { OFFSETS, useOpenReminders } from "@/components/studio/reminders-dialog";
 import { usePublishedToast } from "@/components/studio/published-toast";
 import { AdaptDialog } from "@/components/studio/adapt-dialog";
+import { CardResult, type ResultKey } from "@/components/studio/card-result";
+import { SaveTemplateDialog, UseTemplate } from "@/components/studio/card-template";
+import type { TemplateDraft } from "@/components/studio/series/templates";
 import { useCardUrl } from "@/components/studio/card-url";
 import { VersionsRow } from "@/components/studio/versions-row";
 import { useCards } from "@/components/studio/cards-provider";
@@ -65,6 +68,7 @@ import {
   type Platform,
   versionsOf,
 } from "@/lib/cards/model";
+import { templatePatch, templateUndo } from "@/lib/cards/template-apply";
 import { formatFieldDate } from "@/lib/ui/format";
 import { fitTextarea } from "@/lib/ui/fit-textarea";
 import { STAGE_STYLE } from "@/lib/ui/studio-labels";
@@ -72,7 +76,6 @@ import { cn } from "@/lib/utils";
 
 export const LAST_PLATFORM_KEY = "dino.lastPlatform";
 const SAVE_DELAY_MS = 800;
-/** Tenta salvar de novo sozinho depois de uma falha (internet que caiu). */
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 export type CardEditorHandle = { flush: () => Promise<boolean> };
@@ -85,6 +88,13 @@ function pick(card: ContentCard): CardFields {
     scheduled_date: card.scheduled_date,
     record_date: card.record_date,
     scheduled_time: card.scheduled_time,
+    result_url: card.result_url,
+    result_views: card.result_views,
+    result_likes: card.result_likes,
+    result_comments: card.result_comments,
+    result_saves: card.result_saves,
+    result_followers: card.result_followers,
+    template_ref: card.template_ref,
     hook: card.hook,
     script: card.script,
     caption: card.caption,
@@ -282,7 +292,7 @@ export function DateField({
             // Com a hora ao lado, o X passa por cima do "às" em vez de abrir um buraco na frase.
             inline &&
               holdEmpty &&
-              "absolute left-full z-10 bg-background pointer-fine:pointer-events-none pointer-fine:group-focus-within/date:pointer-events-auto pointer-fine:group-hover/date:pointer-events-auto pointer-coarse:static",
+              "absolute left-full z-10 dark:hover:bg-muted pointer-fine:bg-background pointer-fine:[[data-slot=sheet-content]_&]:bg-popover pointer-fine:pointer-events-none pointer-fine:group-focus-within/date:pointer-events-auto pointer-fine:group-hover/date:pointer-events-auto pointer-coarse:static",
           )}
           aria-label={t("clearDate")}
           title={t("clearDate")}
@@ -385,6 +395,8 @@ export function CardEditor({
   onDeleteOpenChange,
   adaptOpen,
   onAdaptOpenChange,
+  saveTemplateOpen = false,
+  onSaveTemplateOpenChange,
   ref,
 }: {
   card: ContentCard;
@@ -397,9 +409,13 @@ export function CardEditor({
   /** "Adaptar para outra rede", também aberto pelo menu de quem usa o editor. */
   adaptOpen?: boolean;
   onAdaptOpenChange?: (open: boolean) => void;
+  /** "Salvar como modelo", aberto pelo menu de quem usa o editor. */
+  saveTemplateOpen?: boolean;
+  onSaveTemplateOpenChange?: (open: boolean) => void;
   ref?: Ref<CardEditorHandle>;
 }) {
   const t = useTranslations("studio.card");
+  const tStudio = useTranslations("studio");
   const tToday = useTranslations("studio.today");
   const tp = useTranslations("studio.platform");
   const tcp = useTranslations("studio.cardPage");
@@ -408,7 +424,7 @@ export function CardEditor({
   const reminders = useReminderSettings();
   const reminderLabel = OFFSETS.find((o) => o.value === reminders.offset)?.label ?? "at30";
   const locale = useLocale();
-  const { cards, save, flushSaves, saves, takeTheirs, keepMine, remove } = useCards();
+  const { cards, save, flushSaves, saves, latest, takeTheirs, keepMine, remove } = useCards();
   const siblings = useMemo(() => versionsOf(card, cards), [card, cards]);
   const { open: openCard } = useCardUrl();
   const router = useRouter();
@@ -531,6 +547,38 @@ export function CardEditor({
     return flush();
   }
 
+  /** O campo passou a ter algo que não vale: o que ele pôs na espera sai dela. */
+  function discard(key: ResultKey) {
+    if (!(key in pending.current)) return;
+    delete pending.current[key];
+    setDraft((d) => ({ ...d, [key]: baseline.current[key] }));
+  }
+
+  /**
+   * Os campos do modelo numa gravação só. O "Desfazer" pode vir bem depois, com a ficha aberta ou fechada: ele
+   * olha o cartão de agora, não o da hora do aviso.
+   */
+  function applyTemplate(picked: TemplateDraft) {
+    const { hook, script, template_ref } = draftRef.current;
+    const before = { hook, script, template_ref };
+    const applied = templatePatch(picked);
+    void changeMany(applied);
+    toast(tStudio("templates.applied"), {
+      action: {
+        label: tStudio("templates.undo"),
+        onClick: () => {
+          const saved = latest(card.id);
+          if (!saved) return;
+          const now = mounted.current ? [draftRef.current, saved] : [saved];
+          const undo = templateUndo(before, applied, now);
+          if (Object.keys(undo).length === 0) return;
+          if (mounted.current) void changeMany(undo);
+          else void save(card.id, undo);
+        },
+      },
+    });
+  }
+
   function changeDate(date: string | null) {
     const { patch, undo } = dayChange(date, draftRef.current);
     void changeMany(patch).then((ok) => {
@@ -593,6 +641,13 @@ export function CardEditor({
     record_date: t("recordDate"),
     scheduled_date: t("date"),
     scheduled_time: t("time"),
+    template_ref: tStudio("series.template"),
+    result_url: tStudio("result.link"),
+    result_views: tStudio("result.views"),
+    result_likes: tStudio("result.likes"),
+    result_comments: tStudio("result.comments"),
+    result_saves: tStudio("result.saves"),
+    result_followers: tStudio("result.followers"),
     hook: t("hook"),
     script: t("script"),
     caption: t("caption"),
@@ -721,7 +776,7 @@ export function CardEditor({
           ) : null}
         </div>
       </PropRow>
-      {draft.scheduled_time && openReminders ? (
+      {draft.scheduled_time && openReminders && draft.status !== "published" ? (
         <PropRow id="card-reminder" label={tr("row")}>
           <Button
             id="card-reminder"
@@ -798,6 +853,9 @@ export function CardEditor({
           aria-describedby={key === "caption" && over ? "card-caption-warn" : undefined}
         />
       )}
+      {key === "script" && draft.script.trim() === "" ? (
+        <UseTemplate hasHook={draft.hook.trim() !== ""} onApply={applyTemplate} />
+      ) : null}
       {key === "caption" && over ? (
         <p id="card-caption-warn" className="text-xs text-destructive">
           {t("overLimit", { network: tp(draft.platform) })}
@@ -850,6 +908,15 @@ export function CardEditor({
       {externalAlert}
       {title}
       {properties}
+      {/* Depois de publicar, é o que a pessoa veio fazer: vem antes do gancho. */}
+      {draft.status === "published" ? (
+        <CardResult
+          values={draft}
+          onChange={(key, value) => change(key, value, false)}
+          onDiscard={discard}
+          flush={flush}
+        />
+      ) : null}
       {texts}
       <CardImages cardId={card.id} />
       <p className="text-xs text-muted-foreground">
@@ -874,6 +941,11 @@ export function CardEditor({
         hasImages={imageCount > 0}
         flush={flush}
         onOpenSibling={(id) => void openSibling(id)}
+      />
+      <SaveTemplateDialog
+        open={saveTemplateOpen}
+        onOpenChange={(o) => onSaveTemplateOpenChange?.(o)}
+        card={draft}
       />
       {recorder}
     </div>

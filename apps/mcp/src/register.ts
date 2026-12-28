@@ -15,6 +15,9 @@ export function serverInstructions(kind: ConnectorKind): string {
     "scheduled_time is the optional hour to publish (HH:MM, 24-hour): set it only when the creator gives a time, on a card with a scheduled_date. " +
     "To adapt a post to other networks, create one card per network with version_of set to the original card's id and text written for that network, not a copy. " +
     'In scripts, write scene directions (camera, gestures, on-screen notes, anything not to be said aloud) as quotes, starting the line with "> ": recording mode shows them discreetly. ' +
+    "When the creator tells you how a published post did, record it with update_card: result_url and result_views, result_likes, result_comments, result_saves, result_followers (new followers). " +
+    "Never invent numbers: only record what the person says, without estimating or filling in zeros. Otto shows results on published cards, so if the card is in another stage, ask before moving it. " +
+    "You cannot create series, script templates or a series week through this connection (the creator does that in Otto); to plan a week use create_cards. " +
     `${images} Never invent the creator's data; ask when unsure.`
   );
 }

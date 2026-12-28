@@ -9,7 +9,9 @@
     "./schemas": "./src/schemas/index.ts",
     "./creators": "./src/creators.ts",
     "./evidence": "./src/evidence.ts",
-    "./server": "./src/server/index.ts"
+    "./image-metadata": "./src/image-metadata.ts",
+    "./server": "./src/server/index.ts",
+    "./test-support/images": "./src/test-support/images.ts"
   },
   "scripts": {
     "lint": "eslint .",
