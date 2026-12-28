@@ -11,6 +11,8 @@ function card(id: string, over: Partial<ContentCard> = {}): ContentCard {
     platform: "tiktok",
     status: "script",
     record_date: "2026-12-18",
+    scheduled_time: null,
+    version_of: null,
     scheduled_date: "2026-12-20",
     hook: "",
     script: "",

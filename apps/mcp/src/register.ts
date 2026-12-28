@@ -12,6 +12,9 @@ export function serverInstructions(kind: ConnectorKind): string {
     "Otto organizes a content creator's routine as cards on a board and calendar. Use these tools to plan videos and posts " +
     "(TikTok, YouTube, Instagram, X, LinkedIn): call list_cards first, then create_cards for a whole week, and move_card to change " +
     "stage or date. scheduled_date is the day to PUBLISH and record_date the day to RECORD: when planning a week, set both if the creator says when they record. Write card text in the creator's language. " +
+    "scheduled_time is the optional hour to publish (HH:MM, 24-hour): set it only when the creator gives a time, on a card with a scheduled_date. " +
+    "To adapt a post to other networks, create one card per network with version_of set to the original card's id and text written for that network, not a copy. " +
+    'In scripts, write scene directions (camera, gestures, on-screen notes, anything not to be said aloud) as quotes, starting the line with "> ": recording mode shows them discreetly. ' +
     `${images} Never invent the creator's data; ask when unsure.`
   );
 }

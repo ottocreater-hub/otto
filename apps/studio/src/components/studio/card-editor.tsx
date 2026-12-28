@@ -2,10 +2,12 @@
 
 import { SparklesIcon, CloseIcon, InfoIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -13,7 +15,13 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { CardImages, DropOverlay, useCardImageDrop } from "@/components/studio/card-images";
+import { dayChange } from "@/components/studio/day-time";
+import { TimeField } from "@/components/studio/time-field";
+import { OFFSETS, useOpenReminders } from "@/components/studio/reminders-dialog";
 import { usePublishedToast } from "@/components/studio/published-toast";
+import { AdaptDialog } from "@/components/studio/adapt-dialog";
+import { useCardUrl } from "@/components/studio/card-url";
+import { VersionsRow } from "@/components/studio/versions-row";
 import { useCards } from "@/components/studio/cards-provider";
 import { useImagesData } from "@/components/studio/images-provider";
 import { PlatformIcon } from "@/components/studio/platform-icon";
@@ -39,6 +47,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useReminderSettings } from "@/hooks/use-reminders";
 import { ScriptEditor } from "@/components/studio/script-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { isDateString, todayLocal } from "@/lib/cards/calendar";
@@ -54,6 +63,7 @@ import {
   type CardStatus,
   type ContentCard,
   type Platform,
+  versionsOf,
 } from "@/lib/cards/model";
 import { formatFieldDate } from "@/lib/ui/format";
 import { fitTextarea } from "@/lib/ui/fit-textarea";
@@ -74,6 +84,7 @@ function pick(card: ContentCard): CardFields {
     status: card.status,
     scheduled_date: card.scheduled_date,
     record_date: card.record_date,
+    scheduled_time: card.scheduled_time,
     hook: card.hook,
     script: card.script,
     caption: card.caption,
@@ -169,15 +180,22 @@ export function DateField({
   onChange,
   label,
   quiet = false,
+  inline = false,
+  holdEmpty = false,
 }: {
   value: string | null;
   onChange: (v: string | null) => void;
   label: string;
   quiet?: boolean;
+  /** Só a largura do texto, para a hora vir na mesma linha (e o dia da semana curto no celular). */
+  inline?: boolean;
+  /** Há algo a perder com o dia (a hora): campo apagado só vale ao sair dele, não no meio da digitação. */
+  holdEmpty?: boolean;
 }) {
   const t = useTranslations("studio.card");
   const tCal = useTranslations("studio.cal");
   const locale = useLocale();
+  const [typed, setTyped] = useState<string | null>(null);
   const input = (
     <Input
       type="date"
@@ -188,8 +206,10 @@ export function DateField({
         quiet && cn(VALUE_BOX, "pointer-coarse:text-base"),
         quiet &&
           "peer not-focus:text-transparent not-focus:[&::-webkit-calendar-picker-indicator]:opacity-0",
+        // A largura vem do texto por cima; com o foco, do campo nativo.
+        inline && "w-0 min-w-full [grid-area:1/1] focus:min-w-38",
       )}
-      value={value ?? ""}
+      value={typed ?? value ?? ""}
       onClick={(e) => {
         if (!quiet) return;
         try {
@@ -200,8 +220,18 @@ export function DateField({
       }}
       onChange={(e) => {
         const v = e.target.value;
+        if (v === "" && holdEmpty) {
+          setTyped("");
+          return;
+        }
+        setTyped(null);
         if (v === "") onChange(null);
         else if (isDateString(v)) onChange(v);
+      }}
+      onBlur={(e) => {
+        if (typed === null) return;
+        if (!e.target.validity.badInput) onChange(null);
+        setTyped(null);
       }}
     />
   );
@@ -216,18 +246,30 @@ export function DateField({
         ) : null}
       </div>
     );
+  const text = (short: boolean) =>
+    value ? formatFieldDate(value, todayLocal(), locale, { short }) : tCal("noDate");
   return (
-    <div className="group/date flex items-center gap-1">
-      <div className="relative min-w-0 flex-1">
+    <div className={cn("group/date flex items-center gap-1", inline && "relative")}>
+      <div className={cn("relative", inline ? "grid" : "min-w-0 flex-1")}>
         {input}
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-2 flex items-center truncate text-sm peer-focus:hidden",
+            "pointer-events-none flex items-center text-sm",
+            inline
+              ? "px-2 whitespace-nowrap [grid-area:1/1] peer-focus:invisible"
+              : "absolute inset-y-0 left-2 truncate peer-focus:hidden",
             !value && "text-muted-foreground",
           )}
         >
-          {value ? formatFieldDate(value, todayLocal(), locale) : tCal("noDate")}
+          {inline ? (
+            <>
+              <span className="sm:hidden">{text(true)}</span>
+              <span className="max-sm:hidden">{text(false)}</span>
+            </>
+          ) : (
+            text(false)
+          )}
         </span>
       </div>
       {value ? (
@@ -235,10 +277,19 @@ export function DateField({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="shrink-0 opacity-0 group-focus-within/date:opacity-100 group-hover/date:opacity-100 pointer-coarse:opacity-100"
+          className={cn(
+            "shrink-0 opacity-0 group-focus-within/date:opacity-100 group-hover/date:opacity-100 pointer-coarse:opacity-100",
+            // Com a hora ao lado, o X passa por cima do "às" em vez de abrir um buraco na frase.
+            inline &&
+              holdEmpty &&
+              "absolute left-full z-10 bg-background pointer-fine:pointer-events-none pointer-fine:group-focus-within/date:pointer-events-auto pointer-fine:group-hover/date:pointer-events-auto pointer-coarse:static",
+          )}
           aria-label={t("clearDate")}
           title={t("clearDate")}
-          onClick={() => onChange(null)}
+          onClick={() => {
+            setTyped(null);
+            onChange(null);
+          }}
         >
           <CloseIcon aria-hidden="true" />
         </Button>
@@ -294,11 +345,14 @@ function Block({
   );
 }
 
-/** Linha de propriedade: nome à esquerda, valor à direita. */
+/**
+ * Linha de propriedade: nome à esquerda, valor à direita. No celular, um valor de duas linhas não puxa o nome para o
+ * meio delas.
+ */
 function PropRow({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-9.5 grid-cols-[8rem_minmax(0,1fr)] items-center">
-      <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
+    <div className="grid min-h-9.5 grid-cols-[8rem_minmax(0,1fr)] items-center max-md:items-start">
+      <Label htmlFor={id} className="text-sm font-normal text-muted-foreground max-md:h-11">
         {label}
       </Label>
       {children}
@@ -329,6 +383,8 @@ export function CardEditor({
   onSaveState,
   deleteOpen,
   onDeleteOpenChange,
+  adaptOpen,
+  onAdaptOpenChange,
   ref,
 }: {
   card: ContentCard;
@@ -338,13 +394,28 @@ export function CardEditor({
   onSaveState?: (state: SaveState) => void;
   deleteOpen?: boolean;
   onDeleteOpenChange?: (open: boolean) => void;
+  /** "Adaptar para outra rede", também aberto pelo menu de quem usa o editor. */
+  adaptOpen?: boolean;
+  onAdaptOpenChange?: (open: boolean) => void;
   ref?: Ref<CardEditorHandle>;
 }) {
   const t = useTranslations("studio.card");
+  const tToday = useTranslations("studio.today");
   const tp = useTranslations("studio.platform");
   const tcp = useTranslations("studio.cardPage");
+  const tr = useTranslations("studio.reminders");
+  const openReminders = useOpenReminders();
+  const reminders = useReminderSettings();
+  const reminderLabel = OFFSETS.find((o) => o.value === reminders.offset)?.label ?? "at30";
   const locale = useLocale();
-  const { save, flushSaves, saves, takeTheirs, keepMine, remove } = useCards();
+  const { cards, save, flushSaves, saves, takeTheirs, keepMine, remove } = useCards();
+  const siblings = useMemo(() => versionsOf(card, cards), [card, cards]);
+  const { open: openCard } = useCardUrl();
+  const router = useRouter();
+  const addVersion = useRef<HTMLButtonElement>(null);
+  const [innerAdapt, setInnerAdapt] = useState(false);
+  const adapting = adaptOpen ?? innerAdapt;
+  const setAdapting = onAdaptOpenChange ?? setInnerAdapt;
   const celebrate = usePublishedToast();
   /** O "Desfazer" do aviso pode ser tocado depois que o editor fechou. */
   const mounted = useRef(false);
@@ -453,6 +524,29 @@ export function CardEditor({
     }
   }
 
+  /** Vários campos numa gravação só (o dia leva a hora junto). */
+  function changeMany(patch: Partial<CardFields>) {
+    setDraft((d) => ({ ...d, ...patch }));
+    pending.current = { ...pending.current, ...patch };
+    return flush();
+  }
+
+  function changeDate(date: string | null) {
+    const { patch, undo } = dayChange(date, draftRef.current);
+    void changeMany(patch).then((ok) => {
+      if (!ok || !undo) return;
+      toast(t("dayTimeRemoved"), {
+        action: {
+          label: tToday("undo"),
+          onClick: () => {
+            if (mounted.current) void changeMany(undo);
+            else void save(card.id, undo);
+          },
+        },
+      });
+    });
+  }
+
   // Mudança vinda de fora (o Claude): se a pessoa não digitou nada, adota; senão avisa.
   // `card` já vem com o que está na fila por cima, então uma gravação que falha não parece mudança de fora.
   useEffect(() => {
@@ -498,6 +592,7 @@ export function CardEditor({
     platform: t("network"),
     record_date: t("recordDate"),
     scheduled_date: t("date"),
+    scheduled_time: t("time"),
     hook: t("hook"),
     script: t("script"),
     caption: t("caption"),
@@ -517,6 +612,14 @@ export function CardEditor({
       from,
       () => focusScript(),
     );
+  }
+
+  /** A outra versão abre no mesmo lugar (painel ou página). Se o texto daqui não salvou, fica aqui, com o erro. */
+  async function openSibling(id: string) {
+    setAdapting(false);
+    if (!(await flush())) return;
+    if (layout === "panel") openCard(id, undefined, { replace: true });
+    else router.push(`/cards/${id}${window.location.search}`);
   }
 
   const over = draft.caption.length > CAPTION_HINT[draft.platform];
@@ -600,13 +703,43 @@ export function CardEditor({
         />
       </PropRow>
       <PropRow id="card-date" label={t("date")}>
-        <DateField
-          quiet
-          label={t("date")}
-          value={draft.scheduled_date}
-          onChange={(v) => change("scheduled_date", v, true)}
-        />
+        <div className="flex flex-wrap items-center gap-x-1 max-md:flex-col max-md:items-start">
+          <DateField
+            quiet
+            inline
+            holdEmpty={draft.scheduled_time !== null}
+            label={t("date")}
+            value={draft.scheduled_date}
+            onChange={changeDate}
+          />
+          {draft.scheduled_date ? (
+            <TimeField
+              value={draft.scheduled_time}
+              onChange={(v, immediate) => change("scheduled_time", v, immediate)}
+              onBlur={() => void flush()}
+            />
+          ) : null}
+        </div>
       </PropRow>
+      {draft.scheduled_time && openReminders ? (
+        <PropRow id="card-reminder" label={tr("row")}>
+          <Button
+            id="card-reminder"
+            type="button"
+            variant="ghost"
+            className={cn(VALUE_BOX, "justify-start font-normal")}
+            onClick={(e) => openReminders(e.currentTarget)}
+          >
+            {reminders.on ? tr(reminderLabel) : tr("off")}
+          </Button>
+        </PropRow>
+      ) : null}
+      <VersionsRow
+        siblings={siblings}
+        addRef={addVersion}
+        onOpen={(id) => void openSibling(id)}
+        onAdapt={() => setAdapting(true)}
+      />
       {recordAfterPublish ? (
         <p role="note" className="pl-[8.5rem] text-xs text-warning">
           {t("recordAfterPublish")}
@@ -731,6 +864,17 @@ export function CardEditor({
         })}
       </p>
       {deleteDialog}
+      <AdaptDialog
+        open={adapting}
+        onOpenChange={setAdapting}
+        returnTo={addVersion}
+        card={card}
+        draft={draft}
+        siblings={siblings}
+        hasImages={imageCount > 0}
+        flush={flush}
+        onOpenSibling={(id) => void openSibling(id)}
+      />
       {recorder}
     </div>
   );

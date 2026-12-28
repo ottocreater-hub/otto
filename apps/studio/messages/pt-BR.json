@@ -796,7 +796,13 @@
       "discardTitle": "Descartar este cartão?",
       "discardText": "O que você escreveu ainda não foi salvo.",
       "discardCancel": "Continuar escrevendo",
-      "discardConfirm": "Descartar"
+      "discardConfirm": "Descartar",
+      "time": "Hora de publicar",
+      "addTime": "Adicionar hora",
+      "clearTime": "Tirar a hora",
+      "timeAt": "{hour, plural, =1 {à} other {às}}",
+      "dateTime": "{date}, {time}",
+      "dayTimeRemoved": "Dia e hora removidos."
     },
     "board": {
       "title": "Quadro",
@@ -846,7 +852,8 @@
       "emptyWeek": "Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Otto”.",
       "dayCount": "{date}, {count, plural, =0 {sem cartões} one {# cartão} other {# cartões}}",
       "recordChip": "Gravar: {title}",
-      "publishChip": "Publicar: {title}"
+      "publishChip": "Publicar: {title}",
+      "publishChipAt": "Publicar {title}, {hour, plural, =1 {à} other {às}} {time}"
     },
     "connect": {
       "title": "Conectar ao Claude",
@@ -1079,7 +1086,43 @@
       "rescheduled": "“{title}” foi para {date}.",
       "bringAll": "Trazer todos para hoje",
       "broughtAll": "{count, plural, one {# atrasado veio para hoje.} other {# atrasados vieram para hoje.}}",
-      "bringAllError": "{count, plural, one {# atrasado não pôde ser remarcado.} other {# atrasados não puderam ser remarcados.}} Tente de novo."
+      "bringAllError": "{count, plural, one {# atrasado não pôde ser remarcado.} other {# atrasados não puderam ser remarcados.}} Tente de novo.",
+      "publishAt": "Publicar {hour, plural, =1 {à} other {às}} {time}",
+      "timePassed": "{time}, já passou"
+    },
+    "reminders": {
+      "title": "Lembretes",
+      "menu": "Lembretes",
+      "row": "Lembrete",
+      "off": "Desligado",
+      "switch": "Lembrar antes de publicar",
+      "scope": "Vale para cartões com dia e hora, neste aparelho.",
+      "when": "Quando lembrar",
+      "at0": "Na hora",
+      "at30": "30 min antes",
+      "at60": "1 h antes",
+      "needsOpen": "O lembrete só funciona com a janela do Otto aberta.",
+      "canMinimize": "Pode estar minimizada.",
+      "seeOnReturn": "Se ela estiver minimizada, você só vê o lembrete ao voltar.",
+      "macClose": "Com o aviso do Mac permitido, pode minimizar. Fechar a janela, não.",
+      "needsScreen": "O lembrete só funciona com o Otto aberto na tela. Com o celular bloqueado ou em outro app, ele não aparece.",
+      "system": "Você também recebe um aviso do computador.",
+      "systemMac": "O Mac também pode mostrar um aviso. Se ele não aparecer, abra Ajustes do Sistema, Notificações, Otto.",
+      "macFirst": "Na primeira vez, o Mac pede permissão no canto de cima, à direita. Passe o mouse no pedido e escolha “Permitir”.",
+      "test": "Enviar um aviso de teste",
+      "testSent": "Aviso de teste enviado.",
+      "testHelp": "Se ele não aparecer, veja as notificações nos ajustes do computador.",
+      "testError": "Não foi possível enviar o teste. O lembrete continua aparecendo dentro do Otto.",
+      "testTitle": "Aviso de teste do Otto",
+      "testBody": "Os lembretes vão aparecer assim.",
+      "asking": "Aguardando sua resposta no aviso do navegador.",
+      "blocked": "O navegador está bloqueando os avisos do computador. Para liberar, abra as permissões deste site no navegador.",
+      "insideOnly": "Neste aparelho, o lembrete aparece só dentro do Otto.",
+      "oldApp": "O aviso do computador precisa da versão {version} do Otto.",
+      "download": "Baixar",
+      "close": "Fechar",
+      "open": "Abrir o cartão",
+      "saveError": "Não foi possível guardar neste aparelho. O lembrete vale até você fechar o Otto."
     },
     "onboarding": {
       "welcome": {
@@ -1198,6 +1241,26 @@
       "emptyText": "Este cartão ainda não tem texto para ler. Escreva o roteiro ou peça ao Claude, e ele aparece aqui em letra grande.",
       "hookOnly": "Por enquanto só o gancho está escrito.",
       "emptyCta": "Escrever o roteiro"
+    },
+    "adapt": {
+      "menu": "Adaptar para outra rede",
+      "row": "Outras redes",
+      "add": "Adaptar",
+      "title": "Adaptar para outra rede",
+      "text": "Cada rede ganha um cartão próprio, com o mesmo título, gancho, roteiro e legenda. Depois, um não muda o outro.",
+      "has": "Já tem cartão",
+      "open": "Abrir",
+      "openLabel": "Abrir a versão do {platform}, em {stage}",
+      "also": "Também no {platforms}",
+      "dateFor": "Dia de publicar no {platform}",
+      "timeFor": "Hora de publicar no {platform}",
+      "longCaption": "A legenda passa do limite do {platform}. Ajuste no cartão novo.",
+      "noImages": "As imagens não vão junto. Adicione em cada cartão.",
+      "submit": "{count, plural, =0 {Escolha uma rede} one {Criar # cartão} other {Criar # cartões}}",
+      "done": "{count, plural, one {# cartão criado.} other {# cartões criados.}}",
+      "error": "Não foi possível confirmar a criação. Veja acima quais redes já têm cartão antes de tentar de novo.",
+      "allDone": "Este conteúdo já tem cartão em todas as redes.",
+      "cancel": "Cancelar"
     },
     "unsaved": {
       "failed": "“{title}” ainda não foi salvo",

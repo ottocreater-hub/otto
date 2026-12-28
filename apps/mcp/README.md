@@ -22,12 +22,14 @@ isola os dados por usuário é a plataforma. Token revogado falha na chamada seg
 | `create_card`    | Cria um cartão                                                                      | não        |
 | `create_cards`   | Cria de 1 a 50 cartões de uma vez (a semana inteira); tudo ou nada                  | não        |
 | `update_card`    | Altera campos de um cartão (`scheduled_date: null` tira do calendário)              | não        |
-| `move_card`      | Muda a etapa (`status`) e/ou a data (`scheduled_date`); pelo menos um dos dois      | não        |
+| `move_card`      | Muda a etapa (`status`), o dia ou a hora de publicar e o dia de gravar; ao menos um | não        |
 | `add_card_image` | Anexa UM arquivo de imagem do computador a um cartão (`card_id`, `file_path`)       | não        |
 
 Campos do cartão: `title` (até 200), `platform` (`tiktok`, `youtube`, `instagram`, `x`, `linkedin`), `status` (`idea`, `script`,
 `recording`, `editing`, `published`), `scheduled_date` (`YYYY-MM-DD`, dia de calendário sem horário), `hook` (500),
-`script` (20000), `caption` (5000), `notes` (10000), `record_date` (`YYYY-MM-DD`, dia de gravar; `scheduled_date` é o dia de publicar). `title` e `platform` são obrigatórios ao criar. Constantes e limites
+`script` (20000), `caption` (5000), `notes` (10000), `record_date` (`YYYY-MM-DD`, dia de gravar; `scheduled_date` é o dia de publicar), `scheduled_time` (`HH:MM`, 24 h, hora de publicar; só em cartão com dia, e tirar o dia apaga a hora), `version_of` (só ao criar: id do cartão original, para a versão de outra rede, com texto próprio). `title` e `platform` são obrigatórios ao criar.
+
+No roteiro, indicação de cena (o que não é para falar) vai como citação, com `> ` no começo da linha: o modo gravação a mostra discreta. Um conector antigo com o site novo continua funcionando e só ignora os campos novos. Constantes e limites
 vêm de `@dino/shared/creators`. Nenhuma ferramenta apaga cartões nem publica nas redes.
 
 ### Imagens: `add_card_image`

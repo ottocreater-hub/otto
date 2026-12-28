@@ -36,6 +36,10 @@ export type ContentCard = {
   scheduled_date: string | null;
   /** Dia de gravar ou produzir (`YYYY-MM-DD`) ou `null`. */
   record_date: string | null;
+  /** Hora de publicar (`HH:MM`, relógio da pessoa, sem fuso) ou `null`. Só existe com `scheduled_date`. */
+  scheduled_time: string | null;
+  /** Cartão original quando este é a versão para outra rede; `null` no original. */
+  version_of: string | null;
   hook: string;
   script: string;
   caption: string;
@@ -54,14 +58,19 @@ export type CardFields = Pick<
   | "status"
   | "scheduled_date"
   | "record_date"
+  | "scheduled_time"
   | "hook"
   | "script"
   | "caption"
   | "notes"
 >;
 
+/** O que o navegador pode mandar ao criar: `version_of` só entra aqui (não há permissão de mudar depois). */
+export type NewCard = Partial<CardFields> &
+  Pick<CardFields, "title" | "platform"> & { version_of?: string | null };
+
 export const CARD_COLUMNS =
-  "id,title,platform,status,scheduled_date,record_date,hook,script,caption,notes,position,source,created_at,updated_at";
+  "id,title,platform,status,scheduled_date,record_date,scheduled_time,version_of,hook,script,caption,notes,position,source,created_at,updated_at";
 
 export function isPlatform(value: unknown): value is Platform {
   return typeof value === "string" && (PLATFORMS as readonly string[]).includes(value);
@@ -83,13 +92,23 @@ export function parsePlatforms(raw: string | null | undefined): Platform[] {
   return PLATFORMS.filter((p) => wanted.has(p));
 }
 
-/** Ordem dentro da coluna: data crescente (sem data por último), depois ordem de criação. */
+/** Com hora primeiro, em ordem (`HH:MM` ordena como texto); sem hora depois. */
+export function compareTime(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a < b ? -1 : 1;
+}
+
+/** Ordem dentro da coluna: data crescente (sem data por último), hora, depois ordem de criação. */
 export function compareInColumn(a: ContentCard, b: ContentCard): number {
   if (a.scheduled_date !== b.scheduled_date) {
     if (a.scheduled_date === null) return 1;
     if (b.scheduled_date === null) return -1;
     return a.scheduled_date < b.scheduled_date ? -1 : 1;
   }
+  const byTime = compareTime(a.scheduled_time, b.scheduled_time);
+  if (byTime !== 0) return byTime;
   if (a.position !== b.position) return a.position - b.position;
   return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0;
 }
@@ -103,6 +122,30 @@ export function groupByStatus(cards: readonly ContentCard[]): Record<CardStatus,
   for (const card of cards) columns[card.status].push(card);
   for (const s of STATUSES) columns[s].sort(compareInColumn);
   return columns;
+}
+
+/**
+ * O grupo de versões de um cartão é o id do original. É o `version_of` a mandar ao criar uma cópia, mesmo cópia de
+ * cópia: o insert do navegador não normaliza (só a função do conector).
+ */
+export function versionRoot(card: Pick<ContentCard, "id" | "version_of">): string {
+  return card.version_of ?? card.id;
+}
+
+/**
+ * As outras versões do mesmo conteúdo (sem o próprio cartão), na ordem fixa das redes. Pode haver mais de um cartão
+ * da mesma rede no grupo: vêm todos, do mais antigo para o mais novo.
+ */
+export function versionsOf(card: ContentCard, cards: readonly ContentCard[]): ContentCard[] {
+  const group = versionRoot(card);
+  return cards
+    .filter((c) => c.id !== card.id && versionRoot(c) === group)
+    .sort(
+      (a, b) =>
+        PLATFORMS.indexOf(a.platform) - PLATFORMS.indexOf(b.platform) ||
+        (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0) ||
+        (a.id < b.id ? -1 : 1),
+    );
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

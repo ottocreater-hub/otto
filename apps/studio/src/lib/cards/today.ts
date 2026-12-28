@@ -1,5 +1,5 @@
 import { addDays, diffDays } from "./calendar";
-import type { CardStatus, ContentCard } from "./model";
+import { compareTime, type CardStatus, type ContentCard } from "./model";
 
 /**
  * Regras da visão "Hoje". "Hoje" é um dia do calendário (`YYYY-MM-DD`) que quem chama tira do navegador:
@@ -67,6 +67,13 @@ function byTitle(a: TodayItem, b: TodayItem): number {
   return a.card.title.localeCompare(b.card.title) || (a.card.id < b.card.id ? -1 : 1);
 }
 
+/** A hora é de publicar: a tarefa de gravar não tem hora. */
+const timeOf = (it: TodayItem) => (it.tag === "publish" ? it.card.scheduled_time : null);
+
+function byTime(a: TodayItem, b: TodayItem): number {
+  return compareTime(timeOf(a), timeOf(b)) || byTitle(a, b);
+}
+
 export function buildToday(cards: readonly ContentCard[], today: string): TodaySections {
   const last = addDays(today, UPCOMING_DAYS);
   const record: TodayItem[] = [];
@@ -99,20 +106,20 @@ export function buildToday(cards: readonly ContentCard[], today: string): TodayS
   }
 
   record.sort(byTitle);
-  publish.sort(byTitle);
-  // O mais antigo primeiro; no mesmo dia, gravar antes de publicar.
+  publish.sort(byTime);
+  // O mais antigo primeiro; no mesmo dia, gravar antes de publicar; publicar por hora.
   overdue.sort(
     (a, b) =>
       (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) ||
       (a.tag === b.tag ? 0 : a.tag === "record" ? -1 : 1) ||
-      byTitle(a, b),
+      byTime(a, b),
   );
   const upcoming = [...days.entries()]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([date, items]) => ({
       date,
       items: items.sort(
-        (a, b) => (a.tag === b.tag ? 0 : a.tag === "record" ? -1 : 1) || byTitle(a, b),
+        (a, b) => (a.tag === b.tag ? 0 : a.tag === "record" ? -1 : 1) || byTime(a, b),
       ),
     }));
 

@@ -47,11 +47,13 @@ function TopBar({
   place,
   saveState,
   onDelete,
+  onAdapt,
 }: {
   backHref: string;
   place: Place | null;
   saveState: SaveState;
   onDelete: () => void;
+  onAdapt: () => void;
 }) {
   const t = useTranslations("studio");
   const scrolled = useScrolled();
@@ -81,6 +83,10 @@ function TopBar({
             <CopyIcon aria-hidden="true" />
             {t("cardPage.copyLink")}
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onAdapt}>
+            <CopyIcon aria-hidden="true" />
+            {t("adapt.menu")}
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
             <TrashIcon aria-hidden="true" />
@@ -107,6 +113,7 @@ export function CardPageView({ id }: { id: string }) {
   const { cards, state, refresh, deletedHere } = useCards();
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [adapting, setAdapting] = useState(false);
 
   const from = search.get("from");
   const place = isPlace(from) ? from : null;
@@ -174,6 +181,7 @@ export function CardPageView({ id }: { id: string }) {
         place={place}
         saveState={saveState}
         onDelete={() => setConfirmDelete(true)}
+        onAdapt={() => setAdapting(true)}
       />
       <div className={FRAME_SCROLL}>
         <div className="mx-auto w-full max-w-[720px] px-5 py-6 md:px-7 md:py-10">
@@ -184,6 +192,8 @@ export function CardPageView({ id }: { id: string }) {
             onSaveState={setSaveState}
             deleteOpen={confirmDelete}
             onDeleteOpenChange={setConfirmDelete}
+            adaptOpen={adapting}
+            onAdaptOpenChange={setAdapting}
             onClosed={() => router.replace(backHref)}
           />
         </div>

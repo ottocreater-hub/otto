@@ -27,10 +27,13 @@ describe("comandos do menu", () => {
     }
   });
 
-  it.each(["/today", "/board", "/calendar", "/cards/abc", "/connect"])("vão para %s", (path) => {
-    const url = `https://useotto.vercel.app${path}`;
-    expect(canSendCommand({ ...ready, url }, rules)).toBe(true);
-  });
+  it.each(["/today", "/board", "/calendar", "/cards/abc", "/connect", "/series", "/numbers"])(
+    "vão para %s",
+    (path) => {
+      const url = `https://useotto.vercel.app${path}`;
+      expect(canSendCommand({ ...ready, url }, rules)).toBe(true);
+    },
+  );
 
   it.each([
     ["fora da área logada", { url: "https://useotto.vercel.app/login" }],

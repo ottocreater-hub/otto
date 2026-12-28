@@ -14,6 +14,8 @@ function card(over: Partial<ContentCard>): ContentCard {
     status: "script",
     scheduled_date: null,
     record_date: null,
+    scheduled_time: null,
+    version_of: null,
     hook: "",
     script: "",
     caption: "",

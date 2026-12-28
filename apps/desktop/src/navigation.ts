@@ -32,7 +32,15 @@ export function isAppUrl(raw: string, rules: Rules): boolean {
 }
 
 /** Telas com conta aberta, onde os comandos do menu fazem sentido. */
-const SIGNED_IN_PATHS = ["/today", "/board", "/calendar", "/cards", "/connect"];
+const SIGNED_IN_PATHS = [
+  "/today",
+  "/board",
+  "/calendar",
+  "/cards",
+  "/connect",
+  "/series",
+  "/numbers",
+];
 
 const isUnder = (pathname: string, paths: string[]) =>
   paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

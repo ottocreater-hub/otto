@@ -2,6 +2,11 @@
 export const PRODUCTION_URL = "https://useotto.vercel.app";
 /** Armazenamento das imagens dos cards (URLs assinadas para baixar). */
 export const PRODUCTION_STORAGE_ORIGIN = "https://mrjlgelcwwsdtkzbcohx.supabase.co";
+/**
+ * Nome do app para o Windows, que liga o aviso do sistema ao atalho criado pelo instalador.
+ * Tem de ser igual ao `appId` de `electron-builder.config.cjs`.
+ */
+export const APP_ID = "app.useotto.desktop";
 /** Onde as versões do aplicativo são publicadas. */
 export const RELEASES_REPO = "ottocreater-hub/otto";
 /** Tela em que o aplicativo entra. Sem sessão, o próprio site leva ao login. */

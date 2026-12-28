@@ -4,10 +4,13 @@ import { ClockIcon, SparklesIcon } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useImagesData } from "@/components/studio/images-provider";
+import { siblingPlatforms } from "@/components/studio/adapt";
+import { useCards } from "@/components/studio/cards-provider";
 import { PlatformChip } from "@/components/studio/chips";
+import { PlatformIcon } from "@/components/studio/platform-icon";
 import { nextDate } from "@/lib/cards/today";
 import type { ContentCard } from "@/lib/cards/model";
-import { formatCardDate } from "@/lib/ui/format";
+import { formatCardDate, formatTime } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
 
 /** Capa do cartão (1ª imagem). Some sozinha se não carregar; a URL vencida é assinada de novo uma vez. */
@@ -48,8 +51,16 @@ function Cover({ cardId }: { cardId: string }) {
 export function BoardCardBody({ card, today }: { card: ContentCard; today: string }) {
   const t = useTranslations("studio.card");
   const tToday = useTranslations("studio.today");
+  const tAdapt = useTranslations("studio.adapt");
+  const tPlatform = useTranslations("studio.platform");
   const locale = useLocale();
+  const siblings = siblingPlatforms(card, useCards().cards);
   const next = nextDate(card, today);
+  const day = next ? formatCardDate(next.date, locale, today) : "";
+  const when =
+    next?.kind === "publish" && card.scheduled_time
+      ? t("dateTime", { date: day, time: formatTime(card.scheduled_time, locale) })
+      : day;
   return (
     <>
       <Cover cardId={card.id} />
@@ -58,6 +69,18 @@ export function BoardCardBody({ card, today }: { card: ContentCard; today: strin
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs leading-4 text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5">
           <PlatformChip platform={card.platform} />
+          {siblings.length > 0 ? (
+            <span className="inline-flex shrink-0 items-center gap-1">
+              {siblings.map((p) => (
+                <PlatformIcon key={p} platform={p} className="size-3.5" />
+              ))}
+              <span className="sr-only">
+                {tAdapt("also", {
+                  platforms: new Intl.ListFormat(locale).format(siblings.map((p) => tPlatform(p))),
+                })}
+              </span>
+            </span>
+          ) : null}
           {card.source === "mcp" ? (
             <span title={t("viaClaude")} className="inline-flex shrink-0">
               <SparklesIcon aria-hidden="true" className="size-3.5 text-primary" />
@@ -75,7 +98,7 @@ export function BoardCardBody({ card, today }: { card: ContentCard; today: strin
           >
             {next.late ? <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}
             {next.kind === "record" ? `${tToday("tagRecord")} ` : null}
-            {formatCardDate(next.date, locale, today)}
+            {when}
             {next.late ? <span className="sr-only">{`. ${t("overdue")}`}</span> : null}
           </span>
         ) : null}

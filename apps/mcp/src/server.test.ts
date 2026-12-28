@@ -7,6 +7,8 @@ import { writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createLogger } from "./logger.js";
+import { DinoApi } from "./api-client.js";
+import { createRemoteServer } from "./remote.js";
 import { createServer } from "./server.js";
 import { GIF, JPG, PNG, WEBP } from "./test-fixtures.js";
 
@@ -371,6 +373,100 @@ describe("conector MCP do Dino", () => {
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/Could not reach/);
     expect(logs.join("")).not.toContain(TOKEN);
+  });
+});
+
+describe("hora de publicar e versões por rede", () => {
+  const origin = "00000000-0000-4000-8000-000000000abc";
+
+  it("cria com hora e version_of, muda e apaga a hora", async () => {
+    const { call } = await connect();
+    const week = await call("create_cards", {
+      cards: [
+        {
+          title: "Versão para o LinkedIn",
+          platform: "linkedin",
+          scheduled_date: "2026-12-24",
+          scheduled_time: "18:30",
+          version_of: origin,
+        },
+      ],
+    });
+    expect(week.json?.cards?.[0]).toMatchObject({ scheduled_time: "18:30", version_of: origin });
+
+    const one = await call("create_card", {
+      title: "Post",
+      platform: "x",
+      scheduled_date: "2026-12-24",
+      scheduled_time: "00:00",
+    });
+    expect(seen.at(-1)?.body).toMatchObject({ scheduled_time: "00:00" });
+    const id = one.json?.card.id as string;
+
+    await call("move_card", { id, scheduled_time: "23:59" });
+    expect(seen.at(-1)?.body).toEqual({ scheduled_time: "23:59" });
+    await call("update_card", { id, scheduled_time: null });
+    expect(seen.at(-1)?.body).toEqual({ scheduled_time: null });
+    // `version_of` só existe na criação: no update não chega à API.
+    await call("update_card", { id, hook: "novo", version_of: origin });
+    expect(seen.at(-1)?.body).toEqual({ hook: "novo" });
+  });
+
+  it("hora ou version_of inválidos são recusados antes de chamar a API", async () => {
+    const { call } = await connect();
+    const id = "00000000-0000-4000-8000-000000000001";
+    for (const scheduled_time of ["24:00", "9:00", "18h", "18:60", ""]) {
+      const card = { title: "x", platform: "x", scheduled_time };
+      expect((await call("create_card", card)).isError, scheduled_time).toBe(true);
+      expect((await call("create_cards", { cards: [card] })).isError).toBe(true);
+      expect((await call("update_card", { id, scheduled_time })).isError).toBe(true);
+      expect((await call("move_card", { id, scheduled_time })).isError).toBe(true);
+    }
+    const bad = { title: "x", platform: "x", version_of: "o primeiro" };
+    expect((await call("create_card", bad)).isError).toBe(true);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("API antiga (sem os campos) continua funcionando: vêm como null", async () => {
+    const old = full({ title: "antigo" });
+    delete old.record_date;
+    store.push(old);
+    const { call } = await connect();
+    const r = await call("list_cards", {});
+    expect(r.json?.cards?.[0]).toMatchObject({ scheduled_time: null, version_of: null });
+  });
+
+  it("conector local e remoto anunciam os mesmos esquemas", async () => {
+    const config = { apiUrl: baseUrl, token: TOKEN, timeoutMs: 5_000 };
+    const server = createRemoteServer(
+      new DinoApi(config),
+      createLogger([TOKEN], () => {}),
+    );
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const remote = new Client({ name: "test", version: "0" });
+    await Promise.all([server.connect(a), remote.connect(b)]);
+    const local = (await connect()).client;
+
+    const localTools = (await local.listTools()).tools;
+    const remoteTools = (await remote.listTools()).tools;
+    expect(remoteTools.map((t) => t.name)).toEqual(
+      localTools.map((t) => t.name).filter((name) => name !== "add_card_image"),
+    );
+    for (const tool of remoteTools) {
+      const twin = localTools.find((t) => t.name === tool.name);
+      expect(tool.inputSchema, tool.name).toEqual(twin?.inputSchema);
+    }
+    for (const name of ["create_card", "update_card", "move_card"]) {
+      const props = remoteTools.find((t) => t.name === name)?.inputSchema.properties;
+      expect(props).toHaveProperty("scheduled_time");
+    }
+    expect(JSON.stringify(remoteTools.find((t) => t.name === "create_cards")?.inputSchema)).toMatch(
+      /scheduled_time.*version_of/,
+    );
+    for (const client of [local, remote]) {
+      expect(client.getInstructions()).toContain('starting the line with "> "');
+      expect(client.getInstructions()).toContain("version_of");
+    }
   });
 });
 

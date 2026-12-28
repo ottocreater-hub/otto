@@ -10,6 +10,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
+      // No celular, 12 px das bordas (o sonner usa 16): vale para o cartaz do lembrete.
+      mobileOffset={12}
       className="toaster group"
       icons={{
         success: <CheckCircleIcon className="size-4" />,

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BellIcon,
   ChevronDownIcon,
   LanguagesIcon,
   LogOutIcon,
@@ -11,10 +12,11 @@ import {
 } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { LanguageItems, usePickLocale } from "@/components/app/language-menu";
 import { LogoutDialog, useLogout } from "@/components/auth/logout-button";
 import { DinoMark } from "@/components/brand/dino-mark";
+import { useOpenReminders } from "@/components/studio/reminders-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,14 +32,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-/** Tema, idioma e sair. */
-function UserMenuItems({ logout }: { logout: ReturnType<typeof useLogout> }) {
+/** Lembretes, tema, idioma e sair. */
+function UserMenuItems({
+  trigger,
+  logout,
+}: {
+  trigger: RefObject<HTMLButtonElement | null>;
+  logout: ReturnType<typeof useLogout>;
+}) {
+  const openReminders = useOpenReminders();
+  const tr = useTranslations("studio.reminders");
   const { theme = "light", setTheme } = useTheme();
   const t = useTranslations("app.userMenu");
   const { run, isPending } = logout;
   const language = usePickLocale();
   return (
     <>
+      {openReminders ? (
+        <DropdownMenuItem onSelect={() => openReminders(trigger.current)}>
+          <BellIcon aria-hidden="true" />
+          {tr("menu")}
+        </DropdownMenuItem>
+      ) : null}
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <PaletteIcon aria-hidden="true" />
@@ -91,11 +107,14 @@ export function AccountMenu({ email, className }: { email: string; className?: s
   // A pergunta de sair vive fora do menu, que fecha para ela aparecer.
   const logout = useLogout({ onAsk: () => setOpen(false) });
 
+  const trigger = useRef<HTMLButtonElement>(null);
+
   return (
     <>
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
           <button
+            ref={trigger}
             type="button"
             className={cn(
               "flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-left text-sm font-semibold transition-colors duration-150 hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-solid max-md:h-11",
@@ -111,7 +130,7 @@ export function AccountMenu({ email, className }: { email: string; className?: s
         <DropdownMenuContent align="start" className="w-60">
           <DropdownMenuLabel className="truncate font-normal">{email}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <UserMenuItems logout={logout} />
+          <UserMenuItems trigger={trigger} logout={logout} />
         </DropdownMenuContent>
       </DropdownMenu>
       <LogoutDialog {...logout} />

@@ -1,4 +1,4 @@
-import type { ContentCard } from "./model";
+import { compareTime, type ContentCard } from "./model";
 
 /**
  * Datas do calendário como texto `YYYY-MM-DD`, calculadas em UTC só para somar dias:
@@ -76,7 +76,7 @@ export function isSameMonth(a: string, b: string): boolean {
   return a.slice(0, 7) === b.slice(0, 7);
 }
 
-/** Cartões por dia. Cartão sem data fica de fora (vai para "sem data" no quadro). */
+/** Cartões por dia, por hora (sem hora depois). Cartão sem data fica de fora (vai para "sem data" no quadro). */
 export function cardsByDate(cards: readonly ContentCard[]): Map<string, ContentCard[]> {
   const byDate = new Map<string, ContentCard[]>();
   for (const card of cards) {
@@ -84,6 +84,10 @@ export function cardsByDate(cards: readonly ContentCard[]): Map<string, ContentC
     const list = byDate.get(card.scheduled_date);
     if (list) list.push(card);
     else byDate.set(card.scheduled_date, [card]);
+  }
+  // `sort` é estável: sem hora, fica a ordem em que os cartões chegaram.
+  for (const list of byDate.values()) {
+    list.sort((a, b) => compareTime(a.scheduled_time, b.scheduled_time));
   }
   return byDate;
 }

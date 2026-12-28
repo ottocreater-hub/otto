@@ -1,5 +1,6 @@
 import {
   CARD_LIMITS,
+  CARD_TIME_PATTERN,
   MAX_CARDS_PER_BATCH,
   PLATFORMS,
   STATUSES,
@@ -21,6 +22,11 @@ export const dateSchema = z
   .string()
   .refine(isIsoDate, "Use a real calendar date in the format YYYY-MM-DD");
 
+/** Hora de publicar `HH:MM` (24 h), no relógio da pessoa, sem fuso. Só vale em cartão com dia. */
+export const timeSchema = z
+  .string()
+  .regex(CARD_TIME_PATTERN, "Use a time in the format HH:MM, 24-hour (for example 18:30)");
+
 export const LIMITS = CARD_LIMITS;
 export const MAX_BULK = MAX_CARDS_PER_BATCH;
 
@@ -31,6 +37,19 @@ export const newCardSchema = z.object({
   status: statusSchema.optional(),
   scheduled_date: dateSchema.nullable().optional(),
   record_date: dateSchema.nullable().optional(),
+  scheduled_time: timeSchema
+    .nullable()
+    .optional()
+    .describe(
+      "Hour to PUBLISH, HH:MM 24-hour (the creator's own clock), or null for none. Only on a card with a scheduled_date; only when the creator gives a time",
+    ),
+  version_of: z
+    .string()
+    .uuid()
+    .optional()
+    .describe(
+      "Only when creating a version of an existing card for another network: the id of the original card. Write text of its own for that network",
+    ),
   hook: z.string().max(LIMITS.hook).optional(),
   script: z.string().max(LIMITS.script).optional(),
   caption: z.string().max(LIMITS.caption).optional(),
@@ -38,7 +57,8 @@ export const newCardSchema = z.object({
 });
 
 export type NewCard = z.infer<typeof newCardSchema>;
-export type CardPatch = Partial<NewCard>;
+/** `version_of` só entra na criação. */
+export type CardPatch = Partial<Omit<NewCard, "version_of">>;
 
 /** Tamanho máximo do nome de imagem na saída. */
 export const IMAGE_NAME_MAX = 120;
@@ -74,6 +94,9 @@ export const cardSchema = z
     scheduled_date: dateSchema.nullable(),
     // `.default(null)`: uma API antiga não manda `record_date`.
     record_date: dateSchema.nullable().default(null),
+    // Idem para hora e versões: uma API antiga não manda estes dois.
+    scheduled_time: z.string().nullable().default(null),
+    version_of: z.string().nullable().default(null),
     hook: z.string(),
     script: z.string(),
     caption: z.string(),

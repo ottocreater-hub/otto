@@ -29,6 +29,8 @@ function card(over: Partial<ContentCard> = {}): ContentCard {
     status: "idea",
     scheduled_date: null,
     record_date: null,
+    scheduled_time: null,
+    version_of: null,
     position: 0,
     source: "web",
     created_at: "2026-12-15T10:00:00Z",

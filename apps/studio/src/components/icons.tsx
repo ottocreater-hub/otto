@@ -17,6 +17,8 @@ export type Icon = ComponentType<IconProps>;
 // Navegação e conteúdo
 export { SunIcon } from "@solar-icons/react/linear/sun";
 export { SunIcon as SunDuotoneIcon } from "@solar-icons/react/bold-duotone/sun";
+export { BellIcon } from "@solar-icons/react/linear/bell";
+export { BellIcon as BellDuotoneIcon } from "@solar-icons/react/bold-duotone/bell";
 export { KanbanSquareIcon as BoardIcon } from "@solar-icons/react/linear/kanban-square";
 export { KanbanSquareIcon as BoardDuotoneIcon } from "@solar-icons/react/bold-duotone/kanban-square";
 export { CalendarIcon } from "@solar-icons/react/linear/calendar";

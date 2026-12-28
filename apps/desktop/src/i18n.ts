@@ -49,6 +49,10 @@ const PT = {
   crashTitle: "O Otto travou",
   crashBody: "A tela parou várias vezes seguidas.",
   closeApp: "Fechar",
+  unsavedTitle: "Ainda há mudanças não salvas",
+  unsavedBody: "Se você sair agora, elas se perdem.",
+  stay: "Ficar no Otto",
+  leave: "Sair sem salvar",
 };
 
 export type Strings = typeof PT;
@@ -105,6 +109,10 @@ const ES: Strings = {
   crashTitle: "Otto se bloqueó",
   crashBody: "La pantalla se detuvo varias veces seguidas.",
   closeApp: "Cerrar",
+  unsavedTitle: "Todavía hay cambios sin guardar",
+  unsavedBody: "Si sales ahora, se pierden.",
+  stay: "Quedarme en Otto",
+  leave: "Salir sin guardar",
 };
 
 const EN: Strings = {
@@ -159,6 +167,10 @@ const EN: Strings = {
   crashTitle: "Otto stopped working",
   crashBody: "The screen crashed several times in a row.",
   closeApp: "Close",
+  unsavedTitle: "You have unsaved changes",
+  unsavedBody: "If you leave now, they'll be lost.",
+  stay: "Stay in Otto",
+  leave: "Leave without saving",
 };
 
 export type Locale = "pt-BR" | "es" | "en";

@@ -106,12 +106,18 @@ describe("página de divulgação e histórico", () => {
 });
 
 describe("moldura das telas do app", () => {
-  it.each(["/today", "/board", "/calendar", "/cards/abc", "/connect", "/welcome"])(
-    "vira barra lateral em %s",
-    (path) => {
-      expect(signedInHint(`https://useotto.vercel.app${path}`, rules)).toBe(true);
-    },
-  );
+  it.each([
+    "/today",
+    "/board",
+    "/calendar",
+    "/cards/abc",
+    "/connect",
+    "/series",
+    "/numbers",
+    "/welcome",
+  ])("vira barra lateral em %s", (path) => {
+    expect(signedInHint(`https://useotto.vercel.app${path}`, rules)).toBe(true);
+  });
 
   it.each(["/login?next=%2Ftoday", "/signup", "/forgot-password"])(
     "volta à coluna em %s",

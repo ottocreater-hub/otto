@@ -796,7 +796,13 @@
       "discardTitle": "¿Descartar esta tarjeta?",
       "discardText": "Lo que escribiste aún no se guardó.",
       "discardCancel": "Seguir escribiendo",
-      "discardConfirm": "Descartar"
+      "discardConfirm": "Descartar",
+      "time": "Hora de publicación",
+      "addTime": "Añadir hora",
+      "clearTime": "Quitar la hora",
+      "timeAt": "{hour, plural, =1 {a la} other {a las}}",
+      "dateTime": "{date}, {time}",
+      "dayTimeRemoved": "Día y hora quitados."
     },
     "board": {
       "title": "Tablero",
@@ -846,7 +852,8 @@
       "emptyWeek": "Nada esta semana. Pídele a Claude: “arma mi semana de videos en Otto”.",
       "dayCount": "{date}, {count, plural, =0 {sin tarjetas} one {# tarjeta} other {# tarjetas}}",
       "recordChip": "Grabar: {title}",
-      "publishChip": "Publicar: {title}"
+      "publishChip": "Publicar: {title}",
+      "publishChipAt": "Publicar {title}, {hour, plural, =1 {a la} other {a las}} {time}"
     },
     "connect": {
       "title": "Conectar Claude",
@@ -1079,7 +1086,43 @@
       "rescheduled": "“{title}” pasó al {date}.",
       "bringAll": "Pasar todo a hoy",
       "broughtAll": "{count, plural, one {# atrasado pasó a hoy.} other {# atrasados pasaron a hoy.}}",
-      "bringAllError": "{count, plural, one {No se pudo reprogramar # atrasado.} other {No se pudieron reprogramar # atrasados.}} Inténtalo de nuevo."
+      "bringAllError": "{count, plural, one {No se pudo reprogramar # atrasado.} other {No se pudieron reprogramar # atrasados.}} Inténtalo de nuevo.",
+      "publishAt": "Publicar {hour, plural, =1 {a la} other {a las}} {time}",
+      "timePassed": "{time}, ya pasó"
+    },
+    "reminders": {
+      "title": "Recordatorios",
+      "menu": "Recordatorios",
+      "row": "Recordatorio",
+      "off": "Desactivado",
+      "switch": "Recordarme antes de publicar",
+      "scope": "Para tarjetas con día y hora, en este dispositivo.",
+      "when": "Cuándo recordarme",
+      "at0": "A la hora",
+      "at30": "30 min antes",
+      "at60": "1 h antes",
+      "needsOpen": "El recordatorio solo funciona con la ventana de Otto abierta.",
+      "canMinimize": "Puede estar minimizada.",
+      "seeOnReturn": "Si está minimizada, solo verás el recordatorio al volver.",
+      "macClose": "Con las notificaciones del Mac permitidas, puedes minimizarla, pero no cerrarla.",
+      "needsScreen": "El recordatorio solo funciona con Otto abierto en la pantalla. Si el móvil está bloqueado o estás en otra app, no aparece.",
+      "system": "También recibirás una notificación del ordenador.",
+      "systemMac": "El Mac también puede mostrar una notificación. Si no aparece, abre Ajustes del Sistema, Notificaciones, Otto.",
+      "macFirst": "La primera vez, el Mac pide permiso en la esquina superior derecha. Pasa el ratón por el mensaje y elige “Permitir”.",
+      "test": "Enviar notificación de prueba",
+      "testSent": "Notificación de prueba enviada.",
+      "testHelp": "Si no aparece, revisa las notificaciones en los ajustes del ordenador.",
+      "testError": "No se pudo enviar la prueba. El recordatorio seguirá apareciendo dentro de Otto.",
+      "testTitle": "Notificación de prueba de Otto",
+      "testBody": "Tus recordatorios se verán así.",
+      "asking": "Esperando tu respuesta en el aviso del navegador.",
+      "blocked": "El navegador está bloqueando las notificaciones del ordenador. Para permitirlas, abre los permisos de este sitio en el navegador.",
+      "insideOnly": "En este dispositivo, el recordatorio solo aparece dentro de Otto.",
+      "oldApp": "La notificación del ordenador necesita la versión {version} de Otto.",
+      "download": "Descargar",
+      "close": "Cerrar",
+      "open": "Abrir la tarjeta",
+      "saveError": "No se pudo guardar en este dispositivo. El recordatorio funciona hasta que cierres Otto."
     },
     "onboarding": {
       "welcome": {
@@ -1198,6 +1241,26 @@
       "emptyText": "Esta tarjeta aún no tiene texto para leer. Escribe el guion o pídeselo a Claude, y aparece aquí en letra grande.",
       "hookOnly": "Por ahora solo está escrito el gancho.",
       "emptyCta": "Escribir el guion"
+    },
+    "adapt": {
+      "menu": "Adaptar a otra red",
+      "row": "Otras redes",
+      "add": "Adaptar",
+      "title": "Adaptar a otra red",
+      "text": "Cada red tiene su propia tarjeta, con el mismo título, gancho, guion y texto de la publicación. Después, cambiar una no cambia las demás.",
+      "has": "Ya tiene tarjeta",
+      "open": "Abrir",
+      "openLabel": "Abrir la versión de {platform}, en {stage}",
+      "also": "También en {platforms}",
+      "dateFor": "Día de publicación en {platform}",
+      "timeFor": "Hora de publicación en {platform}",
+      "longCaption": "El texto supera el límite de {platform}. Ajústalo en la tarjeta nueva.",
+      "noImages": "Las imágenes no se copian. Añádelas en cada tarjeta.",
+      "submit": "{count, plural, =0 {Elige una red} one {Crear # tarjeta} other {Crear # tarjetas}}",
+      "done": "{count, plural, one {# tarjeta creada.} other {# tarjetas creadas.}}",
+      "error": "No se pudo confirmar la creación. Mira arriba qué redes ya tienen tarjeta antes de intentarlo de nuevo.",
+      "allDone": "Este contenido ya tiene tarjeta en todas las redes.",
+      "cancel": "Cancelar"
     },
     "unsaved": {
       "failed": "“{title}” todavía no se guardó",

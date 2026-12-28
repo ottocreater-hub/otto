@@ -47,3 +47,8 @@ export function pendingDesktopPath(value: unknown): string | null {
 export function isDesktopApp(userAgent: string | null): boolean {
   return /\bOttoDesktop\/[0-9]/.test(userAgent ?? "");
 }
+
+/** Versão do aplicativo que o user agent anuncia, ou `null` no navegador. Como `isDesktopApp`, só muda texto e aparência. */
+export function desktopVersion(userAgent: string | null): string | null {
+  return /\bOttoDesktop\/(\d+(?:\.\d+){0,2})/.exec(userAgent ?? "")?.[1] ?? null;
+}

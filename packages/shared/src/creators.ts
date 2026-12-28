@@ -40,6 +40,11 @@ export const API_TOKEN_PATTERN = /^dino_[0-9a-f]{64}$/;
 export const isApiToken = (value: unknown): value is string =>
   typeof value === "string" && API_TOKEN_PATTERN.test(value);
 
+/** Hora do relógio da pessoa, sem fuso: "HH:MM" (00:00 a 23:59). O banco guarda o mesmo texto. */
+export const CARD_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+export const isCardTime = (value: unknown): value is string =>
+  typeof value === "string" && CARD_TIME_PATTERN.test(value);
+
 export interface Card {
   id: string;
   title: string;
@@ -49,6 +54,10 @@ export interface Card {
   scheduled_date: string | null;
   /** Dia de GRAVAR ou produzir ("YYYY-MM-DD") ou null. `scheduled_date` é o dia de PUBLICAR; não há ordem obrigatória entre os dois. */
   record_date: string | null;
+  /** Hora de PUBLICAR ("HH:MM") ou null. Só existe com `scheduled_date`: sem o dia, o banco zera a hora. */
+  scheduled_time: string | null;
+  /** Id do cartão original quando este é a versão para outra rede; null no original. Grupo = `version_of ?? id`. */
+  version_of: string | null;
   hook: string;
   script: string;
   caption: string;
@@ -65,6 +74,9 @@ export interface CardInput {
   status?: CardStatus;
   scheduled_date?: string | null;
   record_date?: string | null;
+  scheduled_time?: string | null;
+  /** Só na criação. */
+  version_of?: string | null;
   hook?: string;
   script?: string;
   caption?: string;
@@ -72,14 +84,17 @@ export interface CardInput {
 }
 
 /** Campos aceitos ao atualizar: pelo menos um. `scheduled_date: null` tira do calendário e `record_date: null` apaga a data de gravação. */
-export type CardPatch = Partial<CardInput>;
+export type CardPatch = Partial<Omit<CardInput, "version_of">>;
 
+/** Campos de um cartão na entrada. `version_of` só vale na criação: não use a lista inteira para validar um update. */
 export const CARD_INPUT_KEYS = [
   "title",
   "platform",
   "status",
   "scheduled_date",
   "record_date",
+  "scheduled_time",
+  "version_of",
   "hook",
   "script",
   "caption",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
@@ -23,7 +23,9 @@ import { StageBadge } from "@/components/studio/chips";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { todayLocal } from "@/lib/cards/calendar";
 import { LIMITS } from "@/lib/cards/model";
+import { formatCardDate, formatTime } from "@/lib/ui/format";
 import { moveIndex, searchResults } from "@/lib/search/results";
 import { listenSearchShortcut } from "@/lib/search/shortcut";
 
@@ -122,6 +124,8 @@ type Item = { id: string; run: () => void; content: ReactNode };
 /** Campo e lista. Só existe com a janela aberta: cada abertura começa vazia. */
 function SearchBody({ onClose, onLeave }: { onClose: () => void; onLeave: () => void }) {
   const t = useTranslations("studio.search");
+  const tCard = useTranslations("studio.card");
+  const locale = useLocale();
   const nav = useTranslations("studio.nav");
   const header = useTranslations("app.header");
   const platformName = useTranslations("studio.platform");
@@ -183,6 +187,14 @@ function SearchBody({ onClose, onLeave }: { onClose: () => void; onLeave: () => 
               className="size-4"
             />
             <span className="min-w-0 flex-1 truncate">{card.title}</span>
+            {card.scheduled_date && card.scheduled_time ? (
+              <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                {tCard("dateTime", {
+                  date: formatCardDate(card.scheduled_date, locale, todayLocal()),
+                  time: formatTime(card.scheduled_time, locale),
+                })}
+              </span>
+            ) : null}
             <StageBadge status={card.status} />
           </>
         ),
