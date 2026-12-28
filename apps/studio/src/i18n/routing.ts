@@ -13,6 +13,8 @@ const SCREENS: ReadonlySet<string> = new Set([
   "/today",
   "/board",
   "/calendar",
+  "/numbers",
+  "/series",
   "/connect",
   "/welcome",
   "/login",

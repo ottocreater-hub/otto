@@ -67,7 +67,7 @@ O menu pede à página cinco coisas (⌘ no Mac, Ctrl no Windows):
 | Calendário | ⌘/Ctrl+3  | `otto:calendar` |
 | Buscar     | ⌘/Ctrl+K  | `otto:search`   |
 
-Cada um é um evento sem dados e sem resposta, disparado num mundo isolado. Os itens só ficam ativos em `/today`, `/board`, `/calendar`, `/cards`, `/connect` e `/series`. O comando é descartado com a página carregando ou com um diálogo do app aberto, e a página o ignora com um diálogo dela na tela (`apps/studio/src/lib/desktop/commands.ts`).
+Cada um é um evento sem dados e sem resposta, disparado num mundo isolado. Os itens só ficam ativos em `/today`, `/board`, `/calendar`, `/cards`, `/connect`, `/series` e `/numbers`. O comando é descartado com a página carregando ou com um diálogo do app aberto, e a página o ignora com um diálogo dela na tela (`apps/studio/src/lib/desktop/commands.ts`).
 
 ## Sair com texto não salvo
 
@@ -83,7 +83,7 @@ O app usa o idioma do site, guardado no cookie `dino_locale` (`pt-BR`, `es` ou `
 
 ## Arquivo de sim ou não
 
-`signed-in.json`, na pasta de dados do app, guarda só `true` ou `false`: havia uma conta aberta na última tela vista. Vira `true` em `/today`, `/board`, `/calendar`, `/cards`, `/connect`, `/series` e `/welcome`, e `false` em `/login`, `/signup` e `/forgot-password`. Serve apenas para escolher o desenho das telas "abrindo" e "sem internet" do próprio app, com ou sem barra lateral. Não diz nada sobre a conta.
+`signed-in.json`, na pasta de dados do app, guarda só `true` ou `false`: havia uma conta aberta na última tela vista. Vira `true` em `/today`, `/board`, `/calendar`, `/cards`, `/connect`, `/series`, `/numbers` e `/welcome`, e `false` em `/login`, `/signup` e `/forgot-password`. Serve apenas para escolher o desenho das telas "abrindo" e "sem internet" do próprio app, com ou sem barra lateral. Não diz nada sobre a conta.
 
 ## Tema da janela
 

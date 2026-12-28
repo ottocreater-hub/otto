@@ -167,11 +167,20 @@ export type Database = {
           platform: Database["public"]["Enums"]["card_platform"];
           position: number;
           record_date: string | null;
+          result_comments: number | null;
+          result_followers: number | null;
+          result_likes: number | null;
+          result_saves: number | null;
+          result_url: string | null;
+          result_views: number | null;
           scheduled_date: string | null;
           scheduled_time: string | null;
           script: string;
+          series_id: string | null;
+          series_slot: string | null;
           source: string;
           status: Database["public"]["Enums"]["card_status"];
+          template_ref: string | null;
           title: string;
           updated_at: string;
           user_id: string;
@@ -188,11 +197,20 @@ export type Database = {
           platform: Database["public"]["Enums"]["card_platform"];
           position?: number;
           record_date?: string | null;
+          result_comments?: number | null;
+          result_followers?: number | null;
+          result_likes?: number | null;
+          result_saves?: number | null;
+          result_url?: string | null;
+          result_views?: number | null;
           scheduled_date?: string | null;
           scheduled_time?: string | null;
           script?: string;
+          series_id?: string | null;
+          series_slot?: string | null;
           source?: string;
           status?: Database["public"]["Enums"]["card_status"];
+          template_ref?: string | null;
           title: string;
           updated_at?: string;
           user_id?: string;
@@ -207,15 +225,69 @@ export type Database = {
           platform?: Database["public"]["Enums"]["card_platform"];
           position?: number;
           record_date?: string | null;
+          result_comments?: number | null;
+          result_followers?: number | null;
+          result_likes?: number | null;
+          result_saves?: number | null;
+          result_url?: string | null;
+          result_views?: number | null;
           scheduled_date?: string | null;
           scheduled_time?: string | null;
           script?: string;
+          series_id?: string | null;
+          series_slot?: string | null;
           source?: string;
           status?: Database["public"]["Enums"]["card_status"];
+          template_ref?: string | null;
           title?: string;
           updated_at?: string;
           user_id?: string;
           version_of?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_cards_series_fk";
+            columns: ["user_id", "series_id"];
+            isOneToOne: false;
+            referencedRelation: "content_series";
+            referencedColumns: ["user_id", "id"];
+          },
+        ];
+      };
+      content_series: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          platform: Database["public"]["Enums"]["card_platform"];
+          scheduled_time: string | null;
+          template_ref: string | null;
+          updated_at: string;
+          user_id: string;
+          weekdays: number[];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          platform: Database["public"]["Enums"]["card_platform"];
+          scheduled_time?: string | null;
+          template_ref?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          weekdays: number[];
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          platform?: Database["public"]["Enums"]["card_platform"];
+          scheduled_time?: string | null;
+          template_ref?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          weekdays?: number[];
         };
         Relationships: [];
       };
@@ -587,6 +659,37 @@ export type Database = {
             referencedColumns: ["id", "user_id"];
           },
         ];
+      };
+      script_templates: {
+        Row: {
+          created_at: string;
+          hook: string;
+          id: string;
+          name: string;
+          script: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          hook?: string;
+          id?: string;
+          name: string;
+          script?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          hook?: string;
+          id?: string;
+          name?: string;
+          script?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       test_cases: {
         Row: {

@@ -175,7 +175,7 @@ async function toApiError(res: Response, scope: "card" | "image" = "card"): Prom
       );
     case "invalid_card":
       return new ApiError(
-        `Invalid card data${where ? ` at "${where}"` : ""}. Allowed platforms: ${PLATFORM_LIST}. Allowed status: idea, script, recording, editing, published. Dates: YYYY-MM-DD. Times: HH:MM (24-hour), only on a card with a scheduled_date. version_of (only when creating) must be the id of a card of this account. Limits: title 200, hook 500, caption 5000, notes 10000, script 20000 characters.`,
+        `Invalid card data${where ? ` at "${where}"` : ""}. Allowed platforms: ${PLATFORM_LIST}. Allowed status: idea, script, recording, editing, published. Dates: YYYY-MM-DD. Times: HH:MM (24-hour), only on a card with a scheduled_date. version_of (only when creating) must be the id of a card of this account. result_url must start with https://; result numbers are whole, 0 or more (only when updating). Limits: title 200, hook 500, caption 5000, notes 10000, script 20000 characters.`,
         "invalid",
       );
     case "invalid_filter":

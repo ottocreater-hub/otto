@@ -21,8 +21,8 @@ export const captionTooLong = (caption: string, platform: Platform) =>
   caption.length > CAPTION_HINT[platform];
 
 /**
- * Um cartão por rede marcada que ainda não tem versão. Leva título, gancho, roteiro e legenda do que está na tela;
- * notas, dia de gravar e imagens ficam no original. Sem dia, nunca vai hora.
+ * Um cartão por rede marcada que ainda não tem versão. Leva título, gancho, roteiro, legenda e o modelo do que está
+ * na tela; notas, dia de gravar, imagens, série e resultado ficam no original. Sem dia, nunca vai hora.
  */
 export function versionRows(
   card: Pick<ContentCard, "id" | "version_of" | "title">,
@@ -42,6 +42,8 @@ export function versionRows(
         hook: draft.hook,
         script: draft.script,
         caption: draft.caption,
+        // a origem do roteiro vai junto, para a comparação por modelo; série e resultado não
+        template_ref: draft.template_ref,
         scheduled_date: pick.date,
         scheduled_time: pick.date ? pick.time : null,
         version_of: versionRoot(card),

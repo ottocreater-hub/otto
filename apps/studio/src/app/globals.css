@@ -488,6 +488,15 @@
   outline-offset: 2px;
 }
 
+/*
+ * Com o "Novo cartão" grande na tela (Quadro vazio, dia livre em Hoje), o "+" do celular faz o mesmo e cobria o
+ * "Conectar ao Claude". Amarrado à rota: as telas visitadas continuam no DOM, escondidas.
+ */
+body:has([data-big-new="/board"]) [data-fab="/board"],
+body:has([data-big-new="/today"]) [data-fab="/today"] {
+  display: none;
+}
+
 /* Aviso fixo (texto sem salvar): no celular, fica acima da barra de baixo e do botão "Novo". */
 @media (max-width: 767px) {
   [data-sonner-toaster][data-y-position="bottom"]:has(.unsaved-toast) {

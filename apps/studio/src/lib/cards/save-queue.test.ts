@@ -18,6 +18,13 @@ const card = (id: string): Row => ({
   script: "r0",
   caption: "",
   notes: "",
+  template_ref: null,
+  result_url: null,
+  result_views: null,
+  result_likes: null,
+  result_comments: null,
+  result_saves: null,
+  result_followers: null,
 });
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

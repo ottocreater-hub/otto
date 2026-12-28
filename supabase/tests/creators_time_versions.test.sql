@@ -1,6 +1,6 @@
 -- Leva B: hora de publicar (scheduled_time) e versões para outra rede (version_of). Usuários @example.test. pnpm db:test
 begin;
-select plan(49);
+select plan(50);
 
 create temp table _u (k text primary key, id uuid not null);
 insert into _u select k, gen_random_uuid() from unnest(array['a','b','lim']) as k;
@@ -134,8 +134,10 @@ select is(public.mcp_update_card(pg_temp.tok('a'), pg_temp.cid('m1'), '{"title":
           'update sem a chave não mexe na hora');
 select is(public.mcp_update_card(pg_temp.tok('a'), pg_temp.cid('m1'), '{"scheduled_time":null}') -> 'scheduled_time', 'null'::jsonb,
           'scheduled_time null apaga');
+select is(public.mcp_update_card(pg_temp.tok('a'), pg_temp.cid('m1'), '{"scheduled_time":"08:15"}') ->> 'scheduled_time', '08:15',
+          'o cartão volta a ter hora antes de perder o dia');
 select is(public.mcp_update_card(pg_temp.tok('a'), pg_temp.cid('m1'), '{"scheduled_date":null}') -> 'scheduled_time', 'null'::jsonb,
-          'tirar o dia pelo conector antigo não dá erro');
+          'tirar o dia pelo conector antigo não dá erro e zera a hora');
 select is(pg_temp.err($$select public.mcp_update_card(pg_temp.tok('a'), pg_temp.cid('m1'), '{"scheduled_time":"10:00","title":"não grava"}')$$),
           '22023|invalid_card|patch.scheduled_time', 'hora em cartão sem dia é recusada');
 select is(public.mcp_update_card(pg_temp.tok('a'), pg_temp.cid('m1'), '{"scheduled_date":"2027-04-25","scheduled_time":"07:00"}') ->> 'scheduled_time', '07:00',

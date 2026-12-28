@@ -3,6 +3,8 @@ const PROTECTED_PREFIXES = [
   "/today",
   "/board",
   "/calendar",
+  "/numbers",
+  "/series",
   "/cards",
   "/connect",
   "/welcome",

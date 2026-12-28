@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, CopyIcon, ExpandIcon, MoreIcon, TrashIcon } from "@/components/icons";
+import { CloseIcon, CopyIcon, ExpandIcon, LinkIcon, MoreIcon, TrashIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -19,7 +19,10 @@ import {
   type CardEditorHandle,
   type SaveState,
 } from "@/components/studio/card-editor";
-import { focusBackTarget, useCardUrl } from "@/components/studio/card-url";
+import { SaveTemplateItem } from "@/components/studio/card-template";
+import { focusBackTarget, newCardDraft, useCardUrl } from "@/components/studio/card-url";
+import { ScriptEditor } from "@/components/studio/script-editor";
+import type { TemplateDraft } from "@/components/studio/series/templates";
 import { useImageUploads } from "@/components/studio/images-provider";
 import { useCards } from "@/components/studio/cards-provider";
 import { TimeField } from "@/components/studio/time-field";
@@ -35,6 +38,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,12 +79,15 @@ function CreateForm({
   initialStatus,
   initialDate,
   initialTitle,
+  draft,
   dirtyRef,
   onCreated,
 }: {
   initialStatus: CardStatus;
   initialDate: string | null;
   initialTitle: string;
+  /** Vindo de um modelo: gancho e roteiro já preenchidos. */
+  draft: TemplateDraft | null;
   /** Diz ao painel se há algo a perder ao fechar. */
   dirtyRef: RefObject<boolean>;
   onCreated: (id: string) => void;
@@ -92,6 +100,8 @@ function CreateForm({
   const [status, setStatus] = useState<CardStatus>(initialStatus);
   const [date, setDate] = useState<string | null>(initialDate);
   const [time, setTime] = useState<string | null>(null);
+  const [hook, setHook] = useState(draft?.hook ?? "");
+  const [script, setScript] = useState(draft?.script ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // A rede que veio preenchida: trocar por ela de novo não é mudança.
@@ -108,7 +118,9 @@ function CreateForm({
     platform !== filled ||
     status !== initialStatus ||
     date !== initialDate ||
-    time !== null;
+    time !== null ||
+    hook !== (draft?.hook ?? "") ||
+    script !== (draft?.script ?? "");
   useEffect(() => {
     dirtyRef.current = dirty;
     return () => {
@@ -130,6 +142,7 @@ function CreateForm({
       status,
       scheduled_date: date,
       scheduled_time: date ? time : null,
+      ...(draft ? { hook, script, template_ref: draft.template_ref } : {}),
     });
     setBusy(false);
     if (!row) {
@@ -147,7 +160,7 @@ function CreateForm({
   return (
     <form
       onSubmit={submit}
-      className="flex flex-1 flex-col gap-5 overflow-y-auto px-7 pb-6"
+      className="flex flex-1 scroll-pb-24 flex-col gap-5 overflow-y-auto px-7"
       noValidate
     >
       <Field id="new-title" label={t("titleLabel")}>
@@ -190,10 +203,44 @@ function CreateForm({
           {date ? <TimeField value={time} onChange={setTime} /> : null}
         </div>
       </Field>
+      {draft ? (
+        <>
+          <div className="grid gap-1.5">
+            <Label htmlFor="new-hook" className="text-[15px] font-semibold">
+              {t("hook")}
+            </Label>
+            <Textarea
+              id="new-hook"
+              rows={2}
+              className="resize-none"
+              maxLength={LIMITS.hook}
+              placeholder={t("hookPh")}
+              value={hook}
+              onChange={(e) => setHook(e.target.value)}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="new-script" className="text-[15px] font-semibold">
+              {t("script")}
+            </Label>
+            <ScriptEditor
+              id="new-script"
+              label={t("script")}
+              value={script}
+              max={LIMITS.script}
+              placeholder={t("scriptPh")}
+              onChange={setScript}
+              onBlur={() => {}}
+            />
+          </div>
+        </>
+      ) : null}
       <CardImagesDisabled />
-      <Button type="submit" size="xl" disabled={busy} className="mt-auto">
-        {busy ? t("creating") : t("create")}
-      </Button>
+      <div className="sticky bottom-0 z-10 -mx-7 mt-auto grid shrink-0 bg-popover px-7 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:rounded-b-[20px] desktop:sm:rounded-b-[16px]">
+        <Button type="submit" size="xl" disabled={busy}>
+          {busy ? t("creating") : t("create")}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -213,6 +260,7 @@ export function CardSheet() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   // Guarda de qual cartão é o diálogo: se o painel trocar por baixo dele, não reabre em outro.
   const [adaptFor, setAdaptFor] = useState<string | null>(null);
+  const [templateFor, setTemplateFor] = useState<string | null>(null);
   const newDirty = useRef(false);
   // Onde a pessoa estava no formulário, para "Continuar escrevendo" voltar para lá.
   const writingAt = useRef<HTMLElement | null>(null);
@@ -248,6 +296,7 @@ export function CardSheet() {
   const rawDate = search.get("date");
   // Vem da busca: "Criar cartão “…”".
   const newTitle = (search.get("title") ?? "").slice(0, LIMITS.title);
+  const draft = isNew ? newCardDraft() : null;
   const pageHref = card ? `/cards/${card.id}?from=${pathname.slice(1)}` : "";
   const openNow = !onCardPage && Boolean(current) && (isNew || Boolean(card));
   // O último cartão mostrado: ao fechar, a URL já não diz qual era.
@@ -276,7 +325,8 @@ export function CardSheet() {
     >
       <SheetContent
         showCloseButton={false}
-        overlayClassName="bg-transparent dark:bg-black/30"
+        // O fundo some junto com a ficha: mais curto, ele deixaria a próxima ficha surda ao toque.
+        overlayClassName="bg-transparent duration-[250ms] dark:bg-black/30"
         className={PANEL}
         // Tocar no aviso ("Desfazer") não é tocar fora da ficha.
         onInteractOutside={(e) => {
@@ -337,13 +387,14 @@ export function CardSheet() {
                         .then(() => toast(tp("linkCopied")));
                     }}
                   >
-                    <CopyIcon aria-hidden="true" />
+                    <LinkIcon aria-hidden="true" />
                     {tp("copyLink")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setAdaptFor(card.id)}>
                     <CopyIcon aria-hidden="true" />
                     {ta("menu")}
                   </DropdownMenuItem>
+                  <SaveTemplateItem card={card} onSelect={() => setTemplateFor(card.id)} />
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
                     <TrashIcon aria-hidden="true" />
@@ -364,8 +415,9 @@ export function CardSheet() {
         ) : null}
         {isNew ? (
           <CreateForm
-            key={`new-${newTitle}`}
+            key={`new-${newTitle}-${draft?.template_ref ?? ""}`}
             initialTitle={newTitle}
+            draft={draft}
             initialStatus={isStatus(rawStatus) ? rawStatus : "idea"}
             initialDate={isDateString(rawDate) ? rawDate : null}
             dirtyRef={newDirty}
@@ -384,6 +436,8 @@ export function CardSheet() {
             onDeleteOpenChange={setConfirmDelete}
             adaptOpen={adaptFor === card.id}
             onAdaptOpenChange={(o) => setAdaptFor(o ? card.id : null)}
+            saveTemplateOpen={templateFor === card.id}
+            onSaveTemplateOpenChange={(o) => setTemplateFor(o ? card.id : null)}
           />
         ) : null}
       </SheetContent>

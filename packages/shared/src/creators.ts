@@ -45,7 +45,44 @@ export const CARD_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 export const isCardTime = (value: unknown): value is string =>
   typeof value === "string" && CARD_TIME_PATTERN.test(value);
 
-export interface Card {
+/** Modelos prontos: os textos ficam em `messages/*.json` (`studio.templates.ready.<id>`). */
+export const READY_TEMPLATE_IDS = ["steps", "list", "before-after", "myth"] as const;
+export type ReadyTemplateId = (typeof READY_TEMPLATE_IDS)[number];
+
+/** De onde veio o roteiro: modelo pronto (`ready:<id>`) ou próprio (`own:<uuid>`). O banco aceita o mesmo formato. */
+export const TEMPLATE_REF_PATTERN = /^(?:ready:[a-z0-9-]{1,40}|own:[0-9a-f-]{36})$/;
+export const isTemplateRef = (value: unknown): value is string =>
+  typeof value === "string" && TEMPLATE_REF_PATTERN.test(value);
+
+export const SERIES_LIMITS = { name: 80, perUser: 20 } as const;
+export const TEMPLATE_LIMITS = { name: 80, hook: 500, script: 20_000, perUser: 50 } as const;
+
+/** Números do resultado de um post, digitados à mão. `null` = não informado, que não é zero. */
+export const RESULT_METRICS = [
+  "result_views",
+  "result_likes",
+  "result_comments",
+  "result_saves",
+  "result_followers",
+] as const;
+export type ResultMetric = (typeof RESULT_METRICS)[number];
+export const CARD_RESULT_KEYS = ["result_url", ...RESULT_METRICS] as const;
+export const RESULT_LIMITS = { url: 2000, max: 1_000_000_000_000 } as const;
+
+export type CardResults = { result_url: string | null } & Record<ResultMetric, number | null>;
+
+/** Link do post: só `https://`, sem espaço. Devolve o texto a gravar ou `null`. Ninguém abre o link no servidor. */
+export function httpsUrl(value: string | null | undefined): string | null {
+  const text = value?.trim().replace(/^https:\/\//i, "https://");
+  if (!text || text.length > RESULT_LIMITS.url || !/^https:\/\/\S+$/.test(text)) return null;
+  try {
+    return new URL(text).protocol === "https:" ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface Card extends CardResults {
   id: string;
   title: string;
   platform: Platform;
@@ -58,6 +95,12 @@ export interface Card {
   scheduled_time: string | null;
   /** Id do cartão original quando este é a versão para outra rede; null no original. Grupo = `version_of ?? id`. */
   version_of: string | null;
+  /** Série que criou o cartão, ou null (também quando a série foi apagada). Só leitura no conector. */
+  series_id: string | null;
+  /** Nome da série, só na lista do conector. */
+  series_name?: string | null;
+  /** Modelo de onde veio o roteiro (`ready:<id>` ou `own:<uuid>`), ou null. Só leitura no conector. */
+  template_ref: string | null;
   hook: string;
   script: string;
   caption: string;
@@ -84,7 +127,7 @@ export interface CardInput {
 }
 
 /** Campos aceitos ao atualizar: pelo menos um. `scheduled_date: null` tira do calendário e `record_date: null` apaga a data de gravação. */
-export type CardPatch = Partial<Omit<CardInput, "version_of">>;
+export type CardPatch = Partial<Omit<CardInput, "version_of">> & Partial<CardResults>;
 
 /** Campos de um cartão na entrada. `version_of` só vale na criação: não use a lista inteira para validar um update. */
 export const CARD_INPUT_KEYS = [

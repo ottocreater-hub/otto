@@ -325,7 +325,9 @@
     "today": "Today",
     "card": "Card",
     "confirmLink": "Open link",
-    "desktopAuthorize": "Sign in to the app"
+    "desktopAuthorize": "Sign in to the app",
+    "series": "Series",
+    "numbers": "Numbers"
   },
   "pageNotFound": {
     "title": "Page not found",
@@ -701,7 +703,9 @@
       "agenda": "Agenda",
       "sidebarLabel": "Sidebar",
       "today": "Today",
-      "search": "Search"
+      "search": "Search",
+      "series": "Series",
+      "numbers": "Numbers"
     },
     "stage": {
       "idea": "Idea",
@@ -824,7 +828,8 @@
       "dragCancelled": "Card {title} drag cancelled.",
       "columnLabel": "{status}, {count} cards",
       "dragHint": "Press space to pick up a card, arrow keys to move it, space to drop it.",
-      "jump": "Go to stage"
+      "jump": "Go to stage",
+      "emptyTextConnect": "Connect Claude to plan your week, or create the first card yourself."
     },
     "filter": {
       "label": "Filter by network",
@@ -853,7 +858,8 @@
       "dayCount": "{date}, {count, plural, =0 {no cards} one {# card} other {# cards}}",
       "recordChip": "Record: {title}",
       "publishChip": "Publish: {title}",
-      "publishChipAt": "Publish {title} at{hour, plural, other {}} {time}"
+      "publishChipAt": "Publish {title} at{hour, plural, other {}} {time}",
+      "emptyWeekConnect": "Nothing this week. Connect Claude and plan it together."
     },
     "connect": {
       "title": "Connect Claude",
@@ -1088,7 +1094,8 @@
       "broughtAll": "{count, plural, one {# overdue item moved to today.} other {# overdue items moved to today.}}",
       "bringAllError": "{count, plural, one {# overdue item couldn't be moved.} other {# overdue items couldn't be moved.}} Try again.",
       "publishAt": "{hour, plural, other {Publish at}} {time}",
-      "timePassed": "{time}, already passed"
+      "timePassed": "{time}, already passed",
+      "allClearTextConnect": "Nothing to record or publish. Why not connect Claude to plan your week?"
     },
     "reminders": {
       "title": "Reminders",
@@ -1164,7 +1171,8 @@
         "dateAction": "Pick a date",
         "claudeAction": "Connect",
         "done": "done",
-        "todo": "to do"
+        "todo": "to do",
+        "laterHint": "To connect Claude later, tap Otto at the top of the screen."
       }
     },
     "search": {
@@ -1261,6 +1269,142 @@
       "error": "We couldn’t confirm that this worked. Check above which networks already have a card before you try again.",
       "allDone": "This content already has a card on every network.",
       "cancel": "Cancel"
+    },
+    "series": {
+      "tabs": "Series and templates",
+      "title": "Series",
+      "text": "A series is a type of content you repeat. Otto sets up the week and you fill it in.",
+      "new": "New series",
+      "edit": "Edit series",
+      "menu": "Options for {name}",
+      "emptyTitle": "No series yet",
+      "emptyAction": "Create your first series",
+      "name": "Name",
+      "namePh": "E.g. Tuesday tip",
+      "platform": "Network",
+      "template": "Template",
+      "noTemplate": "No template",
+      "templateName": "Template: {name}",
+      "templateGone": "Template deleted",
+      "days": "Days of the week",
+      "time": "Publish time (optional)",
+      "noTime": "no time",
+      "create": "Create series",
+      "save": "Save",
+      "editNote": "This applies to future weeks. Cards you already created won’t change.",
+      "needName": "Give the series a name.",
+      "needDay": "Pick at least one day.",
+      "week": "Create next week",
+      "weekDone": "Next week created",
+      "weekText": "{start} to {end}. Cards start in Idea, with the {template} template.",
+      "weekTextNoTemplate": "{start} to {end}. Cards start in Idea, with no script.",
+      "exists": "Already there",
+      "weekSubmit": "{count, plural, one {Create # card} other {Create # cards}}",
+      "weekAlready": "Next week is already created.",
+      "weekCreated": "{count, plural, one {# card added to your board.} other {# cards added to your board.}}",
+      "see": "See in calendar",
+      "delete": "Delete series",
+      "deleteTitle": "Delete this series?",
+      "deleteText": "Cards you already created stay on your board.",
+      "limit": "You already have 20 series. Delete one to create another.",
+      "loadError": "We couldn’t load your series.",
+      "error": "We couldn’t save. Try again.",
+      "discardTitle": "Discard this series?",
+      "discardChanges": "Discard your changes?",
+      "unconfirmed": "We couldn’t confirm it was saved. You can try again: you won’t get a duplicate.",
+      "deleteError": "We couldn’t delete it. Try again."
+    },
+    "templates": {
+      "title": "Templates",
+      "mine": "Yours",
+      "readyTitle": "Ready to use",
+      "new": "New template",
+      "edit": "Edit template",
+      "menu": "Options for {name}",
+      "mineEmpty": "Happy with one of your scripts? In the card menu, choose “Save as template”.",
+      "name": "Name",
+      "use": "Use in a new card",
+      "pick": "Use a template",
+      "saveAs": "Save as template",
+      "saveText": "We’ll save the hook and the script. Title, dates, caption and images are left out.",
+      "save": "Save template",
+      "saved": "Template saved.",
+      "needText": "Write a hook or a script before saving as a template.",
+      "replaceTitle": "Replace the current hook?",
+      "replaceText": "The hook on this card will be replaced by the one from “{name}”.",
+      "keep": "Keep mine",
+      "replace": "Replace",
+      "applied": "Template applied.",
+      "undo": "Undo",
+      "delete": "Delete template",
+      "deleteTitle": "Delete this template?",
+      "deleteText": "Cards that used it don’t change. Series using it will create cards with no script.",
+      "limit": "You already have 50 templates. Delete one to create another.",
+      "ready": {
+        "steps": {
+          "name": "Step by step",
+          "about": "How to do something, start to finish.",
+          "parts": "Hook, steps, closing line",
+          "hook": "How to … in 3 steps.",
+          "script": "## Steps\n\n1. First, …\n2. Then, …\n3. Finally, …\n\n> Show each step while you talk.\n\n## Closing line\n\nSave this for later."
+        },
+        "list": {
+          "name": "Quick list",
+          "about": "Three things about a single topic.",
+          "parts": "Hook, 3 items, closing line",
+          "hook": "3 things about … I wish I’d known sooner.",
+          "script": "## Items\n\n1. The first one is … because …\n2. The second one is … because …\n3. And the third one is … because …\n\n> Show the number of each item on screen.\n\n## Closing line\n\nWhich one did you already know? Tell me in the comments."
+        },
+        "before-after": {
+          "name": "Before and after",
+          "about": "How it was, what changed and how it turned out.",
+          "parts": "Hook, before, turning point, after, closing line",
+          "hook": "Look at how … was, and how it turned out.",
+          "script": "## Before\n\nBefore, it was like this: …\n\n> Show the before exactly as it was.\n\n## The turning point\n\nWhat changed was …\n\n## After\n\nNow, …\n\n> Show the after from the same angle.\n\n## Closing line\n\nWant to see how I did it? Leave a comment and I’ll show you."
+        },
+        "myth": {
+          "name": "Myth or fact",
+          "about": "A common idea and what’s true about it.",
+          "parts": "Hook, myth, fact, proof, closing line",
+          "hook": "Everyone says … Is it true?",
+          "script": "## The myth\n\nA lot of people believe …\n\n## The fact\n\nIn practice, …\n\n## The proof\n\nI know this because …\n\n> Show the proof on screen.\n\n## Closing line\n\nWhich myth should I test next?"
+        }
+      },
+      "discardTitle": "Discard this template?",
+      "loadError": "We couldn’t load your templates.",
+      "needName": "Give the template a name."
+    },
+    "result": {
+      "title": "Results",
+      "link": "Post link",
+      "open": "Open post",
+      "newTab": "opens in a new tab",
+      "views": "Views",
+      "likes": "Likes",
+      "comments": "Comments",
+      "saves": "Saves",
+      "followers": "New followers",
+      "empty": "No number",
+      "help": "Everything is optional. Blank means you didn’t fill it in, not that it was zero.",
+      "badLink": "Use a link that starts with https://",
+      "badNumber": "Use numbers only.",
+      "compare": "See the comparison"
+    },
+    "results": {
+      "title": "Numbers",
+      "by": "Compare by",
+      "network": "By network",
+      "series": "By series",
+      "template": "By template",
+      "posts": "{count, plural, one {# post} other {# posts}}",
+      "best": "Best",
+      "tie": "Tied for now.",
+      "missing": "{count, plural, one {Not enough data: # more post with this number to compare.} other {Not enough data: # more posts with this number to compare.}}",
+      "middle": "The number shown is the middle one: half of the posts did better, half did worse. That way, one viral post doesn’t mislead you.",
+      "emptyTitle": "No results yet",
+      "emptyText": "Publish a post and write its numbers on the card. With 3 posts on two networks, Otto can show which did better.",
+      "emptyAction": "See published cards",
+      "loadError": "We couldn’t load your results."
     },
     "unsaved": {
       "failed": "“{title}” isn’t saved yet",

@@ -4,6 +4,7 @@ import { CheckIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { useOnboarding } from "@/components/onboarding/onboarding-provider";
@@ -58,6 +59,13 @@ export function FirstSteps() {
 
   if (view !== "visible") return null;
 
+  function dismissList() {
+    dismiss();
+    // No celular o "Conectar ao Claude" não está no menu de baixo: diz onde ficou. O cabeçalho só existe lá.
+    const phone = (document.querySelector(".app-header")?.getClientRects().length ?? 0) > 0;
+    if (!connected && phone) toast(t("laterHint"));
+  }
+
   const done = steps.filter((s) => s.done).length;
   const undated = cards.find((c) => c.scheduled_date === null && c.record_date === null);
 
@@ -92,7 +100,7 @@ export function FirstSteps() {
             {t("progress", { done, total: steps.length })}
           </p>
         </div>
-        <Button variant="link" size="sm" className={TOUCH} onClick={dismiss}>
+        <Button variant="link" size="sm" className={TOUCH} onClick={dismissList}>
           {t("dismiss")}
         </Button>
       </div>

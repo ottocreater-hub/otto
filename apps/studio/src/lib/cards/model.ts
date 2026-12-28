@@ -40,6 +40,19 @@ export type ContentCard = {
   scheduled_time: string | null;
   /** Cartão original quando este é a versão para outra rede; `null` no original. */
   version_of: string | null;
+  /** Série que criou o cartão; `null` sem série (ou série apagada). Só entra na criação. */
+  series_id: string | null;
+  /** Vaga da série (`YYYY-MM-DD`): o dia previsto ao criar, mesmo que o cartão mude de dia. Só na criação. */
+  series_slot: string | null;
+  /** Modelo do roteiro (`ready:<id>` ou `own:<uuid>`). Muda quando a pessoa aplica ou troca o modelo. */
+  template_ref: string | null;
+  /** Resultado do post, digitado à mão. `null` = não informado, que não é zero. */
+  result_url: string | null;
+  result_views: number | null;
+  result_likes: number | null;
+  result_comments: number | null;
+  result_saves: number | null;
+  result_followers: number | null;
   hook: string;
   script: string;
   caption: string;
@@ -59,18 +72,32 @@ export type CardFields = Pick<
   | "scheduled_date"
   | "record_date"
   | "scheduled_time"
+  | "template_ref"
+  | "result_url"
+  | "result_views"
+  | "result_likes"
+  | "result_comments"
+  | "result_saves"
+  | "result_followers"
   | "hook"
   | "script"
   | "caption"
   | "notes"
 >;
 
-/** O que o navegador pode mandar ao criar: `version_of` só entra aqui (não há permissão de mudar depois). */
+/** Campos que só entram na criação (não há permissão de mudar depois). */
+type CreateOnly = Pick<ContentCard, "version_of" | "series_id" | "series_slot">;
+
+/**
+ * O que o navegador pode mandar ao criar. Cópia para outra rede ("Adaptar") leva `template_ref`, que acompanha o
+ * roteiro, mas nunca `series_id`, `series_slot` nem resultado: a vaga da série é única e o insert falharia.
+ */
 export type NewCard = Partial<CardFields> &
-  Pick<CardFields, "title" | "platform"> & { version_of?: string | null };
+  Pick<CardFields, "title" | "platform"> &
+  Partial<CreateOnly>;
 
 export const CARD_COLUMNS =
-  "id,title,platform,status,scheduled_date,record_date,scheduled_time,version_of,hook,script,caption,notes,position,source,created_at,updated_at";
+  "id,title,platform,status,scheduled_date,record_date,scheduled_time,version_of,series_id,series_slot,template_ref,result_url,result_views,result_likes,result_comments,result_saves,result_followers,hook,script,caption,notes,position,source,created_at,updated_at";
 
 export function isPlatform(value: unknown): value is Platform {
   return typeof value === "string" && (PLATFORMS as readonly string[]).includes(value);

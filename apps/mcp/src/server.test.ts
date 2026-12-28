@@ -470,6 +470,122 @@ describe("hora de publicar e versões por rede", () => {
   });
 });
 
+describe("resultado do post, série e modelo", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+
+  it("null limpa, ausente não mexe e 0 grava zero", async () => {
+    store.push(full({ id, result_views: 10, result_likes: 5, result_saves: 7 }));
+    const { call } = await connect();
+    const r = await call("update_card", { id, result_views: 0, result_likes: null });
+    expect(seen.at(-1)?.body).toEqual({ result_views: 0, result_likes: null });
+    expect(r.json?.card).toMatchObject({ result_views: 0, result_likes: null, result_saves: 7 });
+
+    const all = {
+      result_url: "https://example.test/p/1",
+      result_views: 12300,
+      result_likes: 0,
+      result_comments: 1,
+      result_saves: 2,
+      result_followers: 1_000_000_000_000,
+    };
+    await call("update_card", { id, ...all });
+    expect(seen.at(-1)?.body).toEqual(all);
+    await call("update_card", { id, result_url: null });
+    expect(seen.at(-1)?.body).toEqual({ result_url: null });
+  });
+
+  it("número ou link inválido é recusado antes de chamar a API", async () => {
+    const { call } = await connect();
+    for (const result_views of [-1, 1.5, "100", 1_000_000_000_001]) {
+      const r = await call("update_card", { id, result_views });
+      expect(r.isError, String(result_views)).toBe(true);
+    }
+    for (const result_url of [
+      "http://example.test",
+      "javascript:alert(1)",
+      "https://a b",
+      "",
+      `https://example.test/${"a".repeat(2000)}`,
+    ]) {
+      expect((await call("update_card", { id, result_url })).isError, result_url).toBe(true);
+    }
+    expect(seen).toHaveLength(0);
+  });
+
+  it("criação não leva resultado, série nem modelo", async () => {
+    const { call } = await connect();
+    await call("create_card", {
+      title: "x",
+      platform: "x",
+      result_views: 3,
+      series_id: id,
+      template_ref: "ready:lista",
+    });
+    for (const key of ["result_views", "series_id", "template_ref"]) {
+      expect(seen.at(-1)?.body).not.toHaveProperty(key);
+    }
+  });
+
+  it("list_cards repassa nome da série, série e modelo", async () => {
+    store.push(
+      full({
+        series_id: id,
+        series_name: "Pierogi de sexta",
+        series_slot: "2027-01-01",
+        template_ref: "ready:lista-rapida",
+        result_views: 0,
+      }),
+    );
+    const { call } = await connect();
+    const card = (await call("list_cards", {})).json?.cards?.[0];
+    expect(card).toMatchObject({
+      series_id: id,
+      series_name: "Pierogi de sexta",
+      template_ref: "ready:lista-rapida",
+      result_views: 0,
+      result_likes: null,
+    });
+    expect(card).not.toHaveProperty("series_slot");
+  });
+
+  it("API antiga: série, modelo e resultado vêm vazios, nunca zero", async () => {
+    store.push(full({}));
+    const { call } = await connect();
+    const card = (await call("list_cards", {})).json?.cards?.[0];
+    expect(card).toMatchObject({
+      series_id: null,
+      template_ref: null,
+      result_url: null,
+      result_views: null,
+      result_followers: null,
+    });
+    expect(card).not.toHaveProperty("series_name");
+  });
+
+  it("os dois conectores só aceitam resultado no update_card e mandam não inventar números", async () => {
+    const config = { apiUrl: baseUrl, token: TOKEN, timeoutMs: 5_000 };
+    const server = createRemoteServer(
+      new DinoApi(config),
+      createLogger([TOKEN], () => {}),
+    );
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const remote = new Client({ name: "test", version: "0" });
+    await Promise.all([server.connect(a), remote.connect(b)]);
+
+    for (const client of [(await connect()).client, remote]) {
+      const { tools } = await client.listTools();
+      for (const tool of tools) {
+        const props = Object.keys(tool.inputSchema.properties ?? {});
+        const results = props.filter((name) => name.startsWith("result_"));
+        expect(results, tool.name).toHaveLength(tool.name === "update_card" ? 6 : 0);
+        expect(props).not.toContain("series_id");
+        expect(props).not.toContain("template_ref");
+      }
+      expect(client.getInstructions()).toContain("Never invent numbers");
+    }
+  });
+});
+
 describe("imagens dos cartões no list_cards", () => {
   const img = (over: Record<string, unknown> = {}) => ({
     name: "capa.jpg",

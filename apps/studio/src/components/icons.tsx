@@ -23,6 +23,10 @@ export { KanbanSquareIcon as BoardIcon } from "@solar-icons/react/linear/kanban-
 export { KanbanSquareIcon as BoardDuotoneIcon } from "@solar-icons/react/bold-duotone/kanban-square";
 export { CalendarIcon } from "@solar-icons/react/linear/calendar";
 export { CalendarIcon as CalendarDuotoneIcon } from "@solar-icons/react/bold-duotone/calendar";
+export { LayersIcon } from "@solar-icons/react/linear/layers";
+export { LayersIcon as LayersDuotoneIcon } from "@solar-icons/react/bold-duotone/layers";
+export { ChartIcon } from "@solar-icons/react/linear/chart";
+export { ChartIcon as ChartDuotoneIcon } from "@solar-icons/react/bold-duotone/chart";
 export { PlugIcon } from "@solar-icons/react/linear/plug";
 export { PlugIcon as PlugDuotoneIcon } from "@solar-icons/react/bold-duotone/plug";
 export { DocumentTextIcon as DocumentIcon } from "@solar-icons/react/linear/document-text";
