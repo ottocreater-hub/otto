@@ -549,7 +549,7 @@ export function TodayView() {
 
           {allClear ? (
             <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <DinoMascot pose="no-issues" decorative className="size-24" sizes="96px" />
+              <DinoMascot pose="done" decorative className="size-24" sizes="96px" />
               <h2
                 id="today-clear"
                 tabIndex={-1}

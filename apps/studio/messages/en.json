@@ -403,13 +403,15 @@
       "mobile": "Mobile"
     },
     "mascot": {
-      "hero": "Otto in a cape and medal, waving",
-      "empty": "Otto looking sad next to an empty box",
-      "scanning": "Otto looking through a magnifying glass",
-      "found-bug": "Otto with a magnifying glass, next to a ladybug",
-      "couldnt-test": "Otto thinking, with a question mark",
-      "no-issues": "Otto smiling with a check mark",
-      "issues": "Otto looking worried, holding a checklist"
+      "hero": "Otto winking and waving",
+      "idea": "Otto excited, with a lit light bulb",
+      "script": "Otto writing in a notebook with a pencil",
+      "recording": "Otto holding a camera",
+      "editing": "Otto with scissors and a video editing screen",
+      "published": "Otto celebrating with a party hat and confetti",
+      "done": "Otto smiling with a check mark",
+      "empty": "Otto peeking out of an empty box",
+      "lost": "Otto confused, with question marks"
     }
   },
   "errors": {
@@ -989,11 +991,11 @@
       "funTitle2": "One calendar.",
       "funText": "You take care of the ideas. Otto shows which stage each one is in.",
       "funTap": "Tap a stage.",
-      "funIdea": "Every idea starts with a question mark.",
+      "funIdea": "Every idea starts with a light going on.",
       "funScript": "The script in order, from the hook to the last line.",
       "funRecording": "Time to find the best angle.",
       "funEditing": "On the lookout for that cut you missed.",
-      "funPublished": "It's live. You've earned the cape.",
+      "funPublished": "It's live. Cue the confetti.",
       "place4Title": "Today",
       "place4Text": "What to record, what to publish and what is overdue. Reschedule right there.",
       "place5Title": "Connected to Claude",

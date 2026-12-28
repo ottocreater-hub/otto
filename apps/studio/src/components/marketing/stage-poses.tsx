@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils";
 type Phrase = "funIdea" | "funScript" | "funRecording" | "funEditing" | "funPublished";
 
 const POSES: Record<CardStatus, { pose: MascotPose; phrase: Phrase }> = {
-  idea: { pose: "couldnt-test", phrase: "funIdea" },
-  script: { pose: "issues", phrase: "funScript" },
-  recording: { pose: "scanning", phrase: "funRecording" },
-  editing: { pose: "found-bug", phrase: "funEditing" },
-  published: { pose: "hero", phrase: "funPublished" },
+  idea: { pose: "idea", phrase: "funIdea" },
+  script: { pose: "script", phrase: "funScript" },
+  recording: { pose: "recording", phrase: "funRecording" },
+  editing: { pose: "editing", phrase: "funEditing" },
+  published: { pose: "published", phrase: "funPublished" },
 };
 
 const SWAP =

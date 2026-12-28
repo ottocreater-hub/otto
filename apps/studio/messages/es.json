@@ -403,13 +403,15 @@
       "mobile": "Teléfono"
     },
     "mascot": {
-      "hero": "Otto con capa y medalla, saludando",
-      "empty": "Otto triste junto a una caja vacía",
-      "scanning": "Otto mirando a través de una lupa",
-      "found-bug": "Otto con una lupa, junto a una mariquita",
-      "couldnt-test": "Otto pensativo, con un signo de interrogación",
-      "no-issues": "Otto sonriendo con una marca de completado",
-      "issues": "Otto preocupado, con una lista en la mano"
+      "hero": "Otto guiñando un ojo y saludando",
+      "idea": "Otto entusiasmado, con una bombilla encendida",
+      "script": "Otto escribiendo con un lápiz en un cuaderno",
+      "recording": "Otto con una cámara en la mano",
+      "editing": "Otto con unas tijeras y una pantalla de edición de video",
+      "published": "Otto celebrando, con gorro de fiesta y confeti",
+      "done": "Otto sonriendo con una marca de completado",
+      "empty": "Otto asomado desde una caja vacía",
+      "lost": "Otto confundido, con signos de interrogación"
     }
   },
   "errors": {
@@ -989,11 +991,11 @@
       "funTitle2": "Una sola agenda.",
       "funText": "Tú te encargas de las ideas. Otto muestra en qué etapa está cada una.",
       "funTap": "Toca una etapa.",
-      "funIdea": "Toda idea empieza con un signo de interrogación.",
+      "funIdea": "Toda idea empieza con una luz encendida.",
       "funScript": "El guion en orden, del gancho a la última línea.",
       "funRecording": "Hora de encontrar el mejor ángulo.",
       "funEditing": "Atento a ese corte que se te escapó.",
-      "funPublished": "Ya está publicado. Te ganaste la capa.",
+      "funPublished": "Ya está publicado. Que caiga el confeti.",
       "place4Title": "Hoy",
       "place4Text": "Qué grabar, qué publicar y qué se atrasó. Reprograma ahí mismo.",
       "place5Title": "Conectado a Claude",
