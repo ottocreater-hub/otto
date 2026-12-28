@@ -16,7 +16,7 @@ export function usePublishedToast() {
         duration: 6000,
         icon: (
           <span className="flex size-11 items-center justify-center rounded-full bg-accent">
-            <DinoMascot pose="no-issues" className="size-9" sizes="36px" />
+            <DinoMascot pose="done" className="size-9" sizes="36px" />
           </span>
         ),
         action: { label: t("undo"), onClick: undo },

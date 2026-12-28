@@ -741,11 +741,7 @@ export function Recorder({
           {empty || phase === "end" ? (
             <div className="absolute inset-0 flex flex-col overflow-y-auto px-6 pt-16 pb-6">
               <div className="m-auto flex max-w-sm flex-col items-center gap-3 text-center">
-                <DinoMascot
-                  pose={empty ? "couldnt-test" : "no-issues"}
-                  className="size-30"
-                  sizes="120px"
-                />
+                <DinoMascot pose={empty ? "lost" : "done"} className="size-30" sizes="120px" />
                 <h2 className="text-2xl font-semibold tracking-[-0.014em]">
                   {t(empty ? "emptyTitle" : "endTitle")}
                 </h2>

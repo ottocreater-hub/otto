@@ -44,7 +44,7 @@ export function Hero() {
           {t.rich("title2", {
             dino: (chunks) => (
               <span className="whitespace-nowrap">
-                <DinoMark className="mr-[0.08em] inline size-[0.92em] align-[-0.14em]" />
+                <DinoMark className="mr-[0.16em] inline size-[0.92em] align-[-0.14em]" />
                 {chunks}
               </span>
             ),

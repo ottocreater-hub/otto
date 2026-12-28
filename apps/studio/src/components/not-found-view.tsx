@@ -24,7 +24,7 @@ export function NotFoundView() {
       <Empty className="flex-none">
         <EmptyHeader>
           <EmptyMedia>
-            <DinoMascot pose="couldnt-test" className="size-36 md:size-44" sizes="176px" priority />
+            <DinoMascot pose="lost" className="size-36 md:size-44" sizes="176px" priority />
           </EmptyMedia>
           <EmptyTitle>
             <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">{t("title")}</h1>

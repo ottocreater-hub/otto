@@ -3,15 +3,13 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export type MascotPose =
-  "hero" | "empty" | "scanning" | "found-bug" | "couldnt-test" | "no-issues" | "issues";
-
-/** Arquivo da pose. Imagem retocada ganha nome novo, para o cache não mostrar a antiga. */
-const poseFile = (pose: MascotPose) => (pose === "hero" ? "hero-2" : pose);
+  "hero" | "idea" | "script" | "recording" | "editing" | "published" | "done" | "empty" | "lost";
 
 /**
  * Pose do mascote (PNG 800x800, fundo transparente, em /public/brand). O tamanho vem por classe.
- * hero: capa, acenando; empty: triste, caixa vazia; scanning: lupa; found-bug: lupa e joaninha;
- * couldnt-test: dúvida; no-issues: concluído; issues: preocupado, com uma lista.
+ * hero: acenando; idea, script, recording, editing e published: uma por etapa do cartão;
+ * done: tudo pronto; empty: dentro da caixa vazia; lost: perdido, com interrogações.
+ * Imagem trocada ganha nome novo (otto5-...), para o cache não mostrar a antiga.
  */
 export function DinoMascot({
   pose,
@@ -29,7 +27,7 @@ export function DinoMascot({
   const t = useTranslations("common.mascot");
   return (
     <Image
-      src={`/brand/otto3-${poseFile(pose)}.png`}
+      src={`/brand/otto4-${pose}.png`}
       alt={decorative ? "" : t(pose)}
       width={800}
       height={800}
@@ -37,7 +35,7 @@ export function DinoMascot({
       priority={priority}
       className={cn(
         "h-auto select-none",
-        pose === "scanning" && "animate-dino-bob motion-reduce:animate-none",
+        pose === "recording" && "animate-dino-bob motion-reduce:animate-none",
         className,
       )}
     />
