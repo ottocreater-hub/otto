@@ -64,7 +64,7 @@ export function BoardCardBody({ card, today }: { card: ContentCard; today: strin
   return (
     <>
       <Cover cardId={card.id} />
-      <p className="line-clamp-3 text-sm leading-5 font-medium break-words">{card.title}</p>
+      <p className="line-clamp-3 text-sm leading-5 font-medium wrap-anywhere">{card.title}</p>
       {/* A data nunca é cortada: se não couber ao lado da rede, desce para a linha de baixo. */}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs leading-4 text-muted-foreground">
         <span className="flex min-w-0 items-center gap-1.5">

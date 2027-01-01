@@ -4,8 +4,7 @@
       "newProject": "New card"
     },
     "nav": {
-      "label": "Main",
-      "dashboard": "Dashboard"
+      "label": "Main"
     },
     "notFound": {
       "title": "We couldn't find that",
@@ -14,21 +13,6 @@
     },
     "passwordUpdated": {
       "message": "Password updated."
-    },
-    "loadError": {
-      "projects": {
-        "title": "We couldn't load your projects",
-        "description": "This is on our side. Your projects and scans are safe."
-      },
-      "project": {
-        "title": "We couldn't load this project",
-        "description": "This is on our side. Your projects and scans are safe."
-      },
-      "report": {
-        "title": "We couldn't load this report",
-        "description": "This is on our side. Your projects and scans are safe."
-      },
-      "retry": "Try again"
     },
     "userMenu": {
       "account": "Account menu",
@@ -44,125 +28,13 @@
         "body": "Some changes haven’t been saved yet. If you log out now, they will be lost.",
         "stay": "Stay here",
         "leave": "Log out anyway"
-      }
-    }
-  },
-  "dashboard": {
-    "title": "Dashboard",
-    "description": "Your projects and their latest scans.",
-    "newProject": "New project",
-    "projects": "Projects ({count})",
-    "empty": {
-      "title": "No scans yet",
-      "description": "Give Otto a URL to sniff around.",
-      "cta": "Add your first app",
-      "note": "Only test apps you own or have permission to test."
-    },
-    "card": {
-      "progress": "View progress",
-      "report": "View report",
-      "details": "View details"
-    },
-    "menu": {
-      "options": "Project options",
-      "open": "Open project",
-      "copyUrl": "Copy URL",
-      "copied": "URL copied.",
-      "error": "Couldn't copy the URL."
-    },
-    "running": {
-      "message": "<strong>{name}</strong> is being scanned. Started {time}.",
-      "view": "View progress"
-    }
-  },
-  "project": {
-    "breadcrumb": "Breadcrumb",
-    "dashboard": "Dashboard",
-    "added": "Added {date}",
-    "viewIt": "View it",
-    "latest": "Latest scan",
-    "viewProgress": "View progress",
-    "viewReport": "View report",
-    "viewDetails": "View details",
-    "took": "took {duration}",
-    "historyTitle": "Scan history",
-    "showMore": "Show more",
-    "empty": {
-      "title": "Not scanned yet",
-      "description": "Run the first scan to see what Otto finds."
-    },
-    "httpWarning": {
-      "title": "This address isn't secure (HTTP)",
-      "description": "Otto can still test it, but your users' browsers will warn them. Use https:// if your app supports it."
-    },
-    "history": {
-      "started": "Started",
-      "status": "Status",
-      "result": "Result",
-      "duration": "Duration",
-      "openScan": "Open scan",
-      "couldntTest": "Otto couldn't test"
-    },
-    "notice": {
-      "dismiss": "Dismiss",
-      "viewRunning": "View running scan"
-    }
-  },
-  "newProject": {
-    "breadcrumb": "Breadcrumb",
-    "dashboard": "Dashboard",
-    "crumb": "New project",
-    "title": "Check a new app",
-    "description": "Otto opens your app in a real browser and reports what it finds.",
-    "errors": {
-      "urlRequired": "Enter the address of your app.",
-      "nameRequired": "Give the project a name (up to 100 characters).",
-      "rateLimitedWait": "Too many attempts. Please wait {seconds} seconds and try again.",
-      "rateLimited": "Too many attempts. Please wait a moment and try again."
-    },
-    "url": {
-      "label": "App URL",
-      "placeholder": "https://my-app.lovable.app",
-      "hint": "The public address of your app, like https://my-app.lovable.app."
-    },
-    "name": {
-      "label": "Project name",
-      "hint": "Only you see this."
-    },
-    "lockNote": "The URL can't be changed later. To test a different address, create a new project.",
-    "cancel": "Cancel",
-    "starting": "Starting…",
-    "start": "Start scan"
-  },
-  "authorization": {
-    "label": "I own this app or have explicit permission to test it.",
-    "description": "Otto finds bugs, but it can't promise your app is bug-free and isn't a security audit.",
-    "error": "Please confirm you're allowed to test this app.",
-    "trigger": "Learn more",
-    "more": {
-      "title": "Before Otto tests your app",
-      "description": "What you confirm when you check the box.",
-      "items": {
-        "permission": {
-          "lead": "Only test what you're allowed to.",
-          "body": "Confirm you own this app or have the owner's explicit permission. Don't test sites that belong to someone else."
-        },
-        "visitor": {
-          "lead": "Otto acts like a careful visitor.",
-          "body": "It opens your app in a real browser, clicks around and uses fake data. It never makes real payments, sends real messages or deletes data, but use a test version of your app if you can."
-        },
-        "guarantee": {
-          "lead": "Not a guarantee.",
-          "body": "A report shows what Otto found in the checks it ran. A clean report doesn't mean your app has no bugs."
-        },
-        "audit": {
-          "lead": "Not a security audit.",
-          "body": "Otto doesn't do penetration testing or certify security, privacy or accessibility."
-        }
       },
-      "footer": "By checking the box, you confirm this for this project's URL. A new URL needs a new confirmation.",
-      "courtesy": "Courtesy translation. If there are differences, the English version prevails. <link>View in English</link>",
-      "englishShown": "<link>Back to the translation</link>"
+      "createPassword": "Create password",
+      "privacy": "Privacy"
+    },
+    "passwordCreated": {
+      "message": "Password created.",
+      "connect": "Connect Claude"
     }
   },
   "auth": {
@@ -254,7 +126,31 @@
       "rateLimited": "Too many attempts. Wait a few minutes and try again.",
       "failed": "We couldn't sign you in to the app. Try again.",
       "brokenTitle": "This request is incomplete",
-      "brokenDescription": "Go back to the Otto app and click Sign in with your browser again."
+      "brokenDescription": "Go back to the Otto app and click Sign in with your browser again.",
+      "expiredTitle": "The app request expired",
+      "expiredText": "Go back to the Otto app and click Sign in with your browser again.",
+      "expiredStay": "Continue in the browser"
+    },
+    "social": {
+      "google": "Continue with Google",
+      "opening": "Opening…",
+      "or": "or with email and password",
+      "appHint": "Google or email: you choose in the browser.",
+      "cancelled": "You left before finishing. Try again or use email and password.",
+      "failed": "We couldn't sign you in with {provider} right now. Try again or use email and password.",
+      "forgotNote": "Do you use Google? You don't need a password.",
+      "refused": "We couldn't sign you in with {provider}. If you already have an account, sign in the way you did before. If you don't, check that your email is verified on {provider}."
+    },
+    "privacy": "Read the <link>privacy policy</link>.",
+    "createPassword": {
+      "title": "Create a password",
+      "description": "It lets you sign in with email and password too. Google keeps working.",
+      "warning": "For your security, creating a password disconnects Claude and your other devices. Afterwards, sign in on them again and reconnect Claude.",
+      "password": "Password",
+      "confirm": "Confirm password",
+      "button": "Create password",
+      "pending": "Creating…",
+      "back": "Go back without creating one"
     }
   },
   "forms": {
@@ -283,29 +179,14 @@
       "reset_unavailable": "Password recovery by email isn't available yet.",
       "reset_link_invalid": "This reset link is invalid or has expired. Request a new one.",
       "same_password": "Choose a password you haven't used before.",
+      "account_changed": "You signed in with another account in this browser. No password was changed. <link>Go to Otto</link>",
       "generic": "Something went wrong. Please try again.",
       "confirm_link_invalid": "This confirmation link is invalid or has expired. Try signing in with your password."
+    },
+    "socialMessage": {
+      "signup_try_login": "We couldn't create the account. If you already have one, <link>log in</link> with Google or your password.",
+      "invalid_credentials": "Invalid email or password. If you usually sign in with Google, do the same now."
     }
-  },
-  "waitlist": {
-    "metaTitle": "Join the waitlist",
-    "title": "Join the waitlist",
-    "description": "Otto is in private beta. Leave your email and we'll let you know when there's a spot for you.",
-    "emailLabel": "Email",
-    "emailPlaceholder": "you@example.com",
-    "button": "Join the waitlist",
-    "pending": "Joining…",
-    "done": "You're on the list. We'll email you when there's a spot for you.",
-    "note": {
-      "privacy": "We'll only use your email to tell you when your spot is ready.",
-      "landing": "Otto is in private beta. We'll email you when there's a spot."
-    },
-    "error": {
-      "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
-      "waitlist_failed": "We couldn't add you to the list. Please try again."
-    },
-    "invite": "Got an invite? <link>Create an account</link>",
-    "haveAccount": "Already have an account? <link>Log in</link>"
   },
   "lang": {
     "label": "Language"
@@ -315,10 +196,6 @@
     "signup": "Create account",
     "forgotPassword": "Reset password",
     "resetPassword": "Choose a new password",
-    "dashboard": "Board",
-    "newProject": "New project",
-    "project": "Project",
-    "scan": "Scan",
     "board": "Board",
     "calendar": "Calendar",
     "connect": "Connect Claude",
@@ -327,7 +204,9 @@
     "confirmLink": "Open link",
     "desktopAuthorize": "Sign in to the app",
     "series": "Series",
-    "numbers": "Numbers"
+    "numbers": "Numbers",
+    "privacy": "Privacy policy",
+    "createPassword": "Create password"
   },
   "pageNotFound": {
     "title": "Page not found",
@@ -341,67 +220,6 @@
       "dashboard": "Otto board"
     },
     "initialLoad": "Page loads",
-    "scanStatus": {
-      "queued": "Queued",
-      "validating": "Checking URL",
-      "running": "Running",
-      "analyzing": "Analyzing",
-      "completed": "Completed",
-      "failed": "Couldn't test",
-      "cancelled": "Cancelled"
-    },
-    "scanPhrase": {
-      "queued": "In line. Otto is putting on its glasses.",
-      "validating": "Checking the URL and what we're allowed to test.",
-      "running": "Otto is sniffing around your app…",
-      "analyzing": "Sorting what we found. Facts first, guesses never."
-    },
-    "testStatus": {
-      "passed": "Passed",
-      "failed": "Failed",
-      "skipped": "Not run",
-      "inconclusive": "Couldn't check"
-    },
-    "severity": {
-      "critical": "Critical",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "info": "Info"
-    },
-    "category": {
-      "navigation": "Navigation",
-      "auth": "Sign up & login",
-      "form": "Forms",
-      "responsive": "Mobile layout",
-      "ux": "Usability",
-      "console_network": "Errors & network"
-    },
-    "findingStatus": {
-      "resolved": "Resolved",
-      "ignored": "Ignored",
-      "unconfirmed": "Unconfirmed"
-    },
-    "findingSource": {
-      "rule": {
-        "label": "Observed",
-        "tooltip": "Otto saw this happen during the test."
-      },
-      "ai": {
-        "label": "AI suggestion",
-        "tooltip": "An AI read the evidence and suggested this. Double-check before fixing."
-      }
-    },
-    "confidence": {
-      "high": "High confidence",
-      "medium": "Medium confidence",
-      "low": "Low confidence"
-    },
-    "viewport": {
-      "desktop": "Desktop",
-      "tablet": "Tablet",
-      "mobile": "Mobile"
-    },
     "mascot": {
       "hero": "Otto winking and waving",
       "idea": "Otto excited, with a lit light bulb",
@@ -412,85 +230,6 @@
       "done": "Otto smiling with a check mark",
       "empty": "Otto peeking out of an empty box",
       "lost": "Otto confused, with question marks"
-    }
-  },
-  "errors": {
-    "scan": {
-      "target_blocked": "The address you entered points somewhere Otto isn't allowed to test.",
-      "invalid_target": "The address you entered isn't a web address Otto can test.",
-      "timeout": "Otto ran out of time before the test could finish.",
-      "worker_lost": "Otto's test stopped unexpectedly before it could finish.",
-      "internal_error": "Something went wrong on Otto's side while running this test."
-    },
-    "api": {
-      "unauthenticated": "Your session has ended. Please log in again.",
-      "invalid_request": "Something in that request wasn't right. Check what you entered and try again.",
-      "authorization_required": "Please confirm you're allowed to test this app.",
-      "invalid_url": "That doesn't look like a website address. Use the full URL, like https://myapp.com.",
-      "target_blocked": "Otto can't test this address. Local, private and internal addresses are blocked for safety.",
-      "scan_already_active": "You already have a scan running. Wait for it to finish or cancel it first.",
-      "daily_scan_limit": "You've reached the limit of 10 scans in 24 hours. Try again a bit later.",
-      "scan_not_cancellable": "This scan already finished, so there's nothing to cancel.",
-      "not_found": "We couldn't find that. It may have been deleted.",
-      "rate_limited": "Too many attempts. Please wait a moment and try again.",
-      "method_not_allowed": "That action isn't available. Please try again.",
-      "internal_error": "Something went wrong on our side. Please try again.",
-      "network_error": "Can't reach Otto. Check your connection and try again."
-    }
-  },
-  "scope": {
-    "check": {
-      "pageLoads": "Page loads",
-      "links": "Links to other pages",
-      "signupLogin": "Sign up & login",
-      "forms": "Forms",
-      "mobile": "Mobile layout",
-      "usability": "Usability"
-    },
-    "panelTitle": "What Otto will do",
-    "collapsibleTitle": "What will Otto test?",
-    "heading": {
-      "inScan": "Checks in this scan",
-      "comingSoon": "Coming soon",
-      "never": "Otto never"
-    },
-    "inScan": {
-      "openPage": "Open your page in a real Chrome browser",
-      "record": "Record the status code, redirects and load time",
-      "collect": "Collect console errors and failed requests",
-      "screenshot": "Save a screenshot with password, email and card fields masked"
-    },
-    "comingSoon": {
-      "links": "Following links to other pages",
-      "forms": "Sign up, login and forms",
-      "layouts": "Mobile and tablet layouts"
-    },
-    "never": {
-      "payments": "Makes payments or sends real messages",
-      "delete": "Deletes or changes your data",
-      "login": "Logs in to real or production accounts"
-    },
-    "footnote": {
-      "dinobot": "Otto identifies itself as OttoBot, so you can allow it in your firewall.",
-      "retention": "Screenshots are deleted after 30 days."
-    }
-  },
-  "report": {
-    "inconclusive": {
-      "dns_not_found": "Otto couldn't find this site's address (the DNS lookup failed).",
-      "connection_refused": "The server refused the connection.",
-      "connection_reset": "The connection was closed before the page finished loading.",
-      "connection_timeout": "The server didn't answer in time.",
-      "tls_error": "The secure (HTTPS) connection couldn't be set up. The certificate may be invalid.",
-      "navigation_timeout": "The page took too long to load, so Otto stopped waiting.",
-      "too_many_redirects": "The page redirected too many times.",
-      "empty_response": "The server closed the connection without sending a response.",
-      "blocked_by_policy": "The page sent Otto to an address it isn't allowed to visit (like a private network), so Otto stopped for safety.",
-      "tunnel_failed": "Otto's safe connection to the site couldn't be opened.",
-      "denial_log_incomplete": "Otto's safe connection to the site was refused, but its record of refusals was incomplete, so the reason couldn't be confirmed.",
-      "page_crashed": "The page crashed while loading.",
-      "request_limit": "The page made more requests than Otto allows in one test.",
-      "navigation_failed": "The page couldn't be loaded."
     }
   },
   "metadata": {
@@ -518,181 +257,8 @@
       "faq": "FAQ",
       "logIn": "Log in",
       "copyright": "© 2026 Otto.",
-      "iconCredit": "Icons: <link>Solar</link> by 480 Design (<license>CC BY 4.0</license>)."
-    }
-  },
-  "faq": {
-    "eyebrow": "FAQ",
-    "title": "Questions, answered.",
-    "q1": "What kind of apps can Otto test?",
-    "a1": "Any web app with a public URL. It was made for apps built with tools like Lovable, Bolt, Replit, Cursor and Claude Code, but it works the same on hand-written apps.",
-    "q2": "Will Otto change anything on my site?",
-    "a2": "Otto uses fake data and avoids anything irreversible: no real payments, no real messages, no deleting data. Still, point it at a staging or test version if you can.",
-    "q3": "Does a clean report mean my app has no bugs?",
-    "a3": "No. It means Otto found no problems in the checks it ran. Every report lists what wasn't tested so you know where to look next.",
-    "q4": "Is Otto a security audit?",
-    "a4": "No. Otto doesn't do penetration testing or certify security, privacy or accessibility. It finds bugs a real user would run into.",
-    "q5": "Do I need to give Otto my password?",
-    "a5": "No. Never give Otto the login of a real or production account. If you want the login flow tested, use a throwaway test account.",
-    "q6": "What happens to the screenshots?",
-    "a6": "Password, email and card fields are masked before the screenshot is saved, and screenshots are deleted after 30 days.",
-    "q7": "Can I test a site I don't own?",
-    "a7": "Only with the owner's explicit permission. Otto asks you to confirm this before every new project."
-  },
-  "scan": {
-    "cancel": {
-      "pending": "Cancelling…",
-      "button": "Cancel scan",
-      "title": "Cancel this scan?",
-      "description": "Otto will stop testing. Nothing on your site will be changed.",
-      "keep": "Keep scanning"
-    },
-    "cancelled": {
-      "title": "Scan cancelled",
-      "description": "Nothing was changed on your site.",
-      "again": "Run scan again",
-      "back": "Back to project"
-    },
-    "checks": {
-      "title": "Checks",
-      "unavailable": "Not available yet",
-      "running": "Running",
-      "done": "Done",
-      "waiting": "Waiting"
-    },
-    "copyId": {
-      "label": "Copy scan ID",
-      "error": "Couldn't copy. Select the ID and copy it manually."
-    },
-    "details": {
-      "title": "Details",
-      "finalUrl": "Final URL",
-      "httpStatus": "HTTP status",
-      "redirects": "Redirects",
-      "show": "Show",
-      "hide": "Hide",
-      "pageTitle": "Page title",
-      "loadTime": "Load time",
-      "dom": "(DOM {time})"
-    },
-    "evidence": {
-      "truncated": "Showing the first {count}. There may be more.",
-      "tabConsole": "Console ({count})",
-      "tabErrors": "Page errors ({count})",
-      "tabNetwork": "Network ({count})",
-      "emptyConsole": "No console errors or warnings.",
-      "emptyErrors": "No uncaught errors.",
-      "emptyNetwork": "No failed requests or error responses.",
-      "levelError": "error",
-      "levelWarning": "warning",
-      "failed": "failed",
-      "blocked": "Blocked for safety"
-    },
-    "failed": {
-      "title": "Otto couldn't test your app",
-      "footnote": "Nothing on your site was changed.",
-      "retry": "Try again",
-      "back": "Back to project",
-      "scanId": "Scan ID: <code>{id}</code>",
-      "support": {
-        "targetBlocked": "This isn't a bug in your app. For safety, Otto only visits public web addresses.",
-        "invalidTarget": "This isn't a bug in your app. Check the address saved in this project.",
-        "ourSide": "This is on our side, not a bug in your app."
-      }
-    },
-    "notTested": {
-      "title": "What Otto didn't test",
-      "none": "Otto ran every check it has.",
-      "reason": "Not available yet",
-      "footnote": "A clean report only means Otto found no problems in the checks it ran."
-    },
-    "progress": {
-      "stopping": "Stopping the scan…",
-      "breadcrumb": "Breadcrumb",
-      "dashboard": "Dashboard",
-      "scan": "Scan",
-      "heading": "Scan in progress",
-      "started": "Started <num>{time}</num>",
-      "offline": "Lost connection. Retrying…",
-      "leave": "You can leave this page. The report will be on your dashboard."
-    },
-    "prompt": {
-      "title": "Fix prompt",
-      "copy": "Copy prompt",
-      "copied": "Copied",
-      "copiedToast": "Copied. Paste it into Cursor or Claude Code.",
-      "error": "Couldn't copy. Select the text and copy it manually."
-    },
-    "report": {
-      "breadcrumb": "Breadcrumb",
-      "dashboard": "Dashboard",
-      "report": "Report",
-      "runAgain": "Run again",
-      "headline": {
-        "passed": "Your page loaded fine.",
-        "failed": "Your page returned an error.",
-        "inconclusive": "Otto couldn't check your page."
-      },
-      "meta": "<dateTag>{date}</dateTag> · {viewports}",
-      "metaWithDuration": "<dateTag>{date}</dateTag> · took {duration} · {viewports}",
-      "summary": {
-        "status": "Status",
-        "loadTime": "Load time",
-        "consoleErrors": "Console errors"
-      },
-      "disclaimer": "This report only covers the checks Otto ran. It's not a guarantee your app is bug-free. See what wasn't tested <link>below</link>.",
-      "checked": "What we checked: whether {url} opens in a real browser.",
-      "noResults": "Otto finished, but there are no check results to show.",
-      "what": {
-        "failedTitle": "Your page responded with an error ({status})",
-        "failedText": "The server answered with HTTP {status}{redirects, plural, =0 {} one { after # redirect} other { after # redirects}}.",
-        "passedText": "The page loaded with HTTP {status}{redirects, plural, =0 {} one { after # redirect} other { after # redirects}}.",
-        "inconclusiveTitle": "Otto couldn't check this page",
-        "notNecessarily": "This isn't necessarily a bug in your app.",
-        "blockedByPolicy": "Your site redirected Otto to an address it isn't allowed to visit (like a private network), so we stopped for safety."
-      }
-    },
-    "reportMenu": {
-      "copied": "Report link copied.",
-      "error": "Couldn't copy. Copy the address from your browser instead.",
-      "more": "More actions",
-      "copyLink": "Copy report link",
-      "back": "Back to project"
-    },
-    "resultLine": {
-      "active": "Otto is on it…",
-      "failed": "Otto couldn't test this app.",
-      "cancelled": "Scan cancelled.",
-      "checkPrefix": "Page loads:",
-      "consoleErrors": "{count, plural, one {# console error} other {# console errors}}"
-    },
-    "latest": {
-      "none": "Not scanned yet.",
-      "label": "Latest scan · <timeTag>{time}</timeTag>"
-    },
-    "run": {
-      "blockedHere": "Wait for the current scan to finish or cancel it.",
-      "blockedElsewhere": "You already have a scan running in another project.",
-      "running": "Scan running",
-      "starting": "Starting…",
-      "button": "Run scan"
-    },
-    "screenshot": {
-      "title": "Screenshot",
-      "desktop": "Desktop",
-      "open": "Open the screenshot in full size",
-      "alt": "Screenshot of the page on desktop",
-      "altWithUrl": "Screenshot of {url} on desktop",
-      "loadError": "Couldn't load the screenshot.",
-      "retry": "Retry",
-      "none": "No screenshot for this check.",
-      "retention": "Screenshots are deleted after 30 days.",
-      "masked": "Password, email and card fields are masked."
-    },
-    "steps": {
-      "label": "Scan steps",
-      "done": "(done)",
-      "current": "(in progress)"
+      "iconCredit": "Icons: <link>Solar</link> by 480 Design (<license>CC BY 4.0</license>).",
+      "privacy": "Privacy"
     }
   },
   "studio": {
@@ -938,7 +504,7 @@
     "landing": {
       "chip": "For content creators",
       "title1": "Your AI plans.",
-      "title2": "<dino>Otto</dino> organizes.",
+      "title2": "<otto>Otto</otto> organizes.",
       "subtitle": "Ask Claude to plan your week of videos. The cards show up on your board and calendar.",
       "start": "Get started",
       "networks": "For TikTok, YouTube, Instagram, X and LinkedIn.",
@@ -1338,6 +904,9 @@
       "replace": "Replace",
       "applied": "Template applied.",
       "undo": "Undo",
+      "undoNothing": "Nothing was undone: the text changed after the template was applied.",
+      "undoOnlyHook": "The hook is back. The script stayed, because it changed after the template was applied.",
+      "undoOnlyScript": "The script is back. The hook stayed, because it changed after the template was applied.",
       "delete": "Delete template",
       "deleteTitle": "Delete this template?",
       "deleteText": "Cards that used it don’t change. Series using it will create cards with no script.",
@@ -1413,7 +982,25 @@
       "failedBody": "Keep Otto open: it keeps trying.",
       "conflict": "“{title}” changed somewhere else",
       "conflictBody": "Open the card and choose which version to keep.",
-      "open": "Open card"
+      "open": "Open card",
+      "signedOut": "Your session ended and some text isn’t saved",
+      "signedOutBody": "“Sign in again” opens another tab, and your text stays in this one. Use the same account. New card, series or template: save it again when you come back.",
+      "signedOutBodyApp": "Copy your text before you sign in again: this screen will change, and anything unsaved will be lost. Then paste it back.",
+      "copyText": "Copy text",
+      "signInAgain": "Sign in again",
+      "textCopied": "Text copied.",
+      "copyFailed": "Couldn’t copy. Try again, or select the text on the screen and copy it."
+    },
+    "accessReset": {
+      "title": "You now sign in with {provider}",
+      "text": "The cards in this account are still here.",
+      "why": "So that only you have access, Otto turned off the old ways in:",
+      "password": "<b>Old password:</b> no longer works.",
+      "devices": "<b>Other devices:</b> sign in again with {provider}.",
+      "claude": "<b>Claude:</b> reconnect it so it can get back to your board.",
+      "connect": "Connect Claude",
+      "later": "Not now",
+      "done": "Got it"
     }
   }
 }

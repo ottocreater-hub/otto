@@ -7,7 +7,6 @@ import {
   PASSWORD_MIN_LENGTH,
   ResetPasswordSchema,
   SignUpSchema,
-  WaitlistSchema,
 } from "./auth";
 
 describe("SignUpSchema", () => {
@@ -68,18 +67,6 @@ describe("LoginSchema", () => {
   });
 });
 
-describe("WaitlistSchema", () => {
-  it("normaliza o e-mail como o cadastro", () => {
-    expect(WaitlistSchema.parse({ email: "  Ana@B16.TEST " }).email).toBe("ana@b16.test");
-  });
-  it.each(["", "x", "a@", "a@b"])("recusa %j", (email) => {
-    expect(WaitlistSchema.safeParse({ email }).success).toBe(false);
-  });
-  it("recusa e-mail com mais de 254 caracteres", () => {
-    expect(WaitlistSchema.safeParse({ email: `${"a".repeat(250)}@b16.test` }).success).toBe(false);
-  });
-});
-
 describe("ForgotPasswordSchema", () => {
   it("valida só o e-mail", () => {
     expect(ForgotPasswordSchema.safeParse({ email: "a@b.co" }).success).toBe(true);
@@ -121,7 +108,7 @@ describe("erros de campo saem como código estável (nunca frase)", () => {
         password: "x".repeat(100),
       }),
     () => LoginSchema.safeParse({ email: "", password: "" }),
-    () => WaitlistSchema.safeParse({ email: "nao-e-email" }),
+    () => ForgotPasswordSchema.safeParse({ email: "nao-e-email" }),
     () => ForgotPasswordSchema.safeParse({ email: "" }),
     () => ResetPasswordSchema.safeParse({ password: "12345678", confirmPassword: "outra-coisa" }),
     () => ResetPasswordSchema.safeParse({ password: "", confirmPassword: "" }),

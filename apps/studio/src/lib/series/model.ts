@@ -1,9 +1,9 @@
 /**
  * Séries e modelos no site: tipos, colunas e o formato de `template_ref`. O navegador lê e grava as duas tabelas
- * direto (RLS e grants por coluna). Limites: `SERIES_LIMITS` e `TEMPLATE_LIMITS` de `@dino/shared/creators`; o banco
+ * direto (RLS e grants por coluna). Limites: `SERIES_LIMITS` e `TEMPLATE_LIMITS` de `@otto/shared/creators`; o banco
  * responde `series_limit_reached` ou `template_limit_reached`.
  */
-import { isTemplateRef, type Platform, type ReadyTemplateId } from "@dino/shared/creators";
+import { isTemplateRef, type Platform, type ReadyTemplateId } from "@otto/shared/creators";
 import type { ContentCard, NewCard } from "@/lib/cards/model";
 
 /** Dias da semana como no banco: 1 = segunda ... 7 = domingo. */

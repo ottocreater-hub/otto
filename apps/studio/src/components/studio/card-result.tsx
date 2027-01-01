@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +46,7 @@ function ResultField<V>({
   parse,
   error,
   onValue,
-  onInvalid,
+  onRefused,
   onBlur,
   action,
   labelClassName,
@@ -60,7 +60,8 @@ function ResultField<V>({
   parse: (text: string) => Parsed<V>;
   error: string;
   onValue: (value: V | null) => void;
-  onInvalid: () => void;
+  /** `before`: o valor do cartão quando a pessoa começou a mexer no campo. */
+  onRefused: (before: V | null) => void;
   onBlur: () => void;
   /** Ao lado do campo; recebe o que está escrito nele. */
   action?: (text: string) => ReactNode;
@@ -68,6 +69,7 @@ function ResultField<V>({
 } & Omit<ComponentProps<typeof Input>, "value" | "onChange" | "onBlur">) {
   const [typing, setTyping] = useState<string | null>(null);
   const [left, setLeft] = useState(false);
+  const before = useRef(value);
   const text = typing ?? (value === null ? "" : format(value));
   const invalid = left && typing !== null && !parse(typing).ok;
 
@@ -86,10 +88,11 @@ function ResultField<V>({
           aria-describedby={invalid ? `${id}-error` : input["aria-describedby"]}
           onChange={(e) => {
             const next = e.target.value;
+            if (typing === null) before.current = value;
             setTyping(next);
             const parsed = parse(next);
             if (parsed.ok) onValue(parsed.value);
-            else onInvalid();
+            else onRefused(before.current);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") e.currentTarget.blur();
@@ -122,8 +125,8 @@ export function CardResult({
 }: {
   values: Pick<CardFields, ResultKey>;
   onChange: <K extends ResultKey>(key: K, value: CardFields[K]) => void;
-  /** O que está no campo não vale: tira da gravação o que ele tinha posto. */
-  onDiscard: (key: ResultKey) => void;
+  /** O que está no campo não vale: o cartão volta a ter `before`, mesmo que um pedaço já tenha salvado. */
+  onDiscard: <K extends ResultKey>(key: K, before: CardFields[K]) => void;
   flush: () => Promise<boolean>;
 }) {
   const t = useTranslations("studio.result");
@@ -150,7 +153,7 @@ export function CardResult({
         parse={parseLink}
         error={t("badLink")}
         onValue={(v) => onChange("result_url", v)}
-        onInvalid={() => onDiscard("result_url")}
+        onRefused={(before) => onDiscard("result_url", before)}
         onBlur={() => void flush()}
         action={(text) => {
           const url = httpsUrl(text);
@@ -181,7 +184,7 @@ export function CardResult({
             parse={parseResultNumber}
             error={t("badNumber")}
             onValue={(v) => onChange(key, v)}
-            onInvalid={() => onDiscard(key)}
+            onRefused={(before) => onDiscard(key, before)}
             onBlur={() => void flush()}
           />
         ))}

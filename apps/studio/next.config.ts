@@ -20,7 +20,7 @@ const DESKTOP_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@dino/shared", "@dino/mcp"],
+  transpilePackages: ["@otto/shared", "@otto/mcp"],
   cacheComponents: true,
   // O selo de desenvolvimento do Next cobria o item "Conectar ao Claude" da barra lateral.
   devIndicators: { position: "bottom-right" },

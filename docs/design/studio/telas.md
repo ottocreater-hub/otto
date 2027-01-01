@@ -1,8 +1,10 @@
-# Dino Studio · telas da demo (quadro, calendário, cartão, conexão com o Claude, landing)
+# Otto Studio · telas da demo (quadro, calendário, cartão, conexão com o Claude, landing)
+
+> O verificador de sites ("scanner") saiu do código em 01/01/2027. As citações a ele, a `apps/web` e às specs antigas ficam como histórico.
 
 **Status:** spec rápida da Marina (15/12/2026) para a demo local de amanhã. A prioridade é a velocidade. Na dúvida, siga o que já existe no app do scanner.
 **Nomes do schema** (Júlia, `feat/creators-db`): rede = `platform`, etapa = `status` (`idea`, `script`, `recording`, `editing`, `published`), data = `scheduled_date`, origem = `source` (`web` | `mcp`).
-**Base:** [marca-e-design-system.md](../marca-e-design-system.md) e [00-fundacao.md](../telas/00-fundacao.md). Use os mesmos tokens, fontes, `Button`, `Badge`, `Card`, `Sheet`, `Dialog`, `Tabs`, `ToggleGroup`, `PageHeader`, `EmptyState` e `DinoMascot`. A casca segue [03-dashboard.md §1](../telas/03-dashboard.md).
+**Base:** `marca-e-design-system.md` e `00-fundacao.md`. Use os mesmos tokens, fontes, `Button`, `Badge`, `Card`, `Sheet`, `Dialog`, `Tabs`, `ToggleGroup`, `PageHeader`, `EmptyState` e `OttoMascot`. A casca segue `03-dashboard.md §1`.
 **Rotas** (sugestão; quem decide é o plano da Helena): `/[locale]` landing · `/board` · `/calendar` · `/connect` · cartão aberto com `?card=<id>` sobre a página atual.
 **Ordem de corte** (do último para o primeiro, se faltar tempo): arrastar no calendário → contador da legenda → destaque "via Claude" → visão mensal no mobile.
 
@@ -11,7 +13,7 @@
 ## 0. Tokens novos
 
 ### 0.1 Etapas do cartão (`status`)
-Cada etapa tem um ponto colorido e um badge suave. O verde fica só para "Publicado". O roxo continua reservado (no scanner, ele significa falha do Dino) e o vermelho continua só para erro de campo.
+Cada etapa tem um ponto colorido e um badge suave. O verde fica só para "Publicado". O roxo continua reservado (no scanner, ele significa falha do Otto) e o vermelho continua só para erro de campo.
 
 | Valor | en | pt-BR | es | Claro (bg / fg) | Escuro (bg / fg) | Ponto |
 |---|---|---|---|---|---|---|
@@ -51,11 +53,11 @@ Use **nome em texto + ponto colorido**, sem logo oficial: é mais rápido e evit
 ```
 Desktop
 ┌───────────────────────────────────────────────────────────────────────────────┐
-│ [◉ dino]   Quadro   Calendário   Conectar ao Claude      [+ Novo cartão] (AN)▾│ h-16
+│ [◉ otto]   Quadro   Calendário   Conectar ao Claude      [+ Novo cartão] (AN)▾│ h-16
 └───────────────────────────────────────────────────────────────────────────────┘
 Mobile
 ┌─────────────────────────┐
-│ [◉ dino]        [+] (AN)│ h-14
+│ [◉ otto]        [+] (AN)│ h-14
 ├─────────────────────────┤
 │ conteúdo                │
 ├─────────────────────────┤
@@ -122,11 +124,11 @@ Desktop (≥ lg): 5 colunas lado a lado, rolagem horizontal se faltar espaço
 
 ### 2.5 Estados
 - **Quadro vazio (nenhum cartão):** `EmptyState` centralizado, ocupando a área das colunas.
-  - `DinoMascot pose="empty"` em 160 px.
+  - `OttoMascot pose="empty"` em 160 px.
   - Título: "Seu quadro está vazio".
   - Texto: "Peça ao Claude para planejar sua semana, ou crie o primeiro cartão você mesmo."
   - Ações: `Button` primário "Conectar ao Claude" → `/connect`, e `Button variant="outline"` "Novo cartão".
-  - Abaixo, um exemplo de pedido em `code`, com botão de copiar: `Claude, monta minha semana de vídeos no Dino.`
+  - Abaixo, um exemplo de pedido em `code`, com botão de copiar: `Claude, monta minha semana de vídeos no Otto.`
 - **Filtro sem resultado:** as colunas ficam, e cada uma mostra "Nada desta rede aqui". Acima, um link "Limpar filtro".
 - **Carregando:** 5 colunas com 3 `Skeleton h-20 rounded-xl` cada.
 - **Erro ao carregar:** `Alert` "Não foi possível carregar seus cartões." com botão "Tentar de novo".
@@ -173,7 +175,7 @@ Desktop (≥ lg): 5 colunas lado a lado, rolagem horizontal se faltar espaço
 - **Mês (corte se faltar tempo):** uma grade compacta só com pontos coloridos por rede, no máximo 3 por dia. Tocar num dia mostra a lista dele abaixo da grade.
 
 ### 3.5 Estados
-- A semana vazia mostra a grade vazia e, acima dela, uma faixa `Alert` neutra com `DinoMascot pose="empty"` em 48 px: "Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Dino”." (com botão de copiar o pedido).
+- A semana vazia mostra a grade vazia e, acima dela, uma faixa `Alert` neutra com `OttoMascot pose="empty"` em 48 px: "Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Otto”." (com botão de copiar o pedido).
 - Carregando e erro: iguais ao quadro.
 
 ---
@@ -262,14 +264,14 @@ Seu Claude passa a criar e organizar cartões direto no seu quadro.
 ① Gere um token pessoal
    [+ Gerar token]
    ┌ Nome          Começa com      Criado      Último uso      ┐
-   │ Mac de casa   dino_pat_4f2a…  15 dez.     há 3 min  ● ativo│ [Revogar]
+   │ Mac de casa   otto_pat_4f2a…  15 dez.     há 3 min  ● ativo│ [Revogar]
    └───────────────────────────────────────────────────────────┘
 ② Instale no Claude
    [Claude Desktop | Claude Code]
    ┌ código ────────────────────────────────────────── [Copiar] ┐
 ③ Teste
    Abra o Claude e peça:
-   [“Monta minha semana de vídeos no Dino: 5 TikToks sobre…”  ⧉]
+   [“Monta minha semana de vídeos no Otto: 5 TikToks sobre…”  ⧉]
    [“Move o vídeo de quarta para sexta.”                       ⧉]
    [“Quais cartões estão em roteiro?”                          ⧉]
 ```
@@ -287,7 +289,7 @@ Seu Claude passa a criar e organizar cartões direto no seu quadro.
   - um `Alert` âmbar (`--stage-idea`) com ícone `triangle-alert`: "Copie agora. Por segurança, você não vai ver este token de novo.";
   - o botão "Pronto".
   - Ao fechar, o token some da memória do cliente. **Não** salve em `localStorage`, na URL ou em log.
-- **Lista de tokens:** `Table` com Nome, Começa com (`font-mono`, só o prefixo público, por exemplo `dino_pat_4f2a…`), Criado, Último uso ("Nunca" ou relativo) e a ação "Revogar".
+- **Lista de tokens:** `Table` com Nome, Começa com (`font-mono`, só o prefixo público, por exemplo `otto_pat_4f2a…`), Criado, Último uso ("Nunca" ou relativo) e a ação "Revogar".
   - "Revogar" (`ghost`, `text-destructive`) abre um `AlertDialog` com o título "Revogar “{nome}”?", o texto "O Claude que usa este token perde o acesso na hora. Isso não pode ser desfeito." e o botão "Revogar".
   - Tokens revogados somem da lista (ou ficam `opacity-50` com o badge "Revogado", como a Helena preferir).
   - No mobile, a tabela vira uma lista de `Item`.
@@ -297,15 +299,15 @@ Seu Claude passa a criar e organizar cartões direto no seu quadro.
 ### 5.3 Passo 2: instalar
 - `Tabs` "Claude Desktop" | "Claude Code". Cada aba tem um texto curto e um bloco de código com o botão "Copiar" (reaproveite o `CopyPromptBlock` com outro título).
 - **O conteúdo exato vem do Caio** (comando, caminho do servidor e nome da variável). Abaixo está a forma da tela, com valores de exemplo:
-  - **Claude Code:** "Rode no terminal:" + `claude mcp add dino --env DINO_TOKEN=<seu token> -- <comando do Caio>`.
+  - **Claude Code:** "Rode no terminal:" + `claude mcp add otto --env OTTO_TOKEN=<seu token> -- <comando do Caio>`.
   - **Claude Desktop:** "Abra Configurações → Desenvolvedor → Editar configuração e cole dentro de `mcpServers`:" + o JSON. Depois: "Feche e abra o Claude Desktop de novo."
 - **Token no bloco:** por padrão, o bloco mostra `<seu token>` destacado em `bg-[var(--stage-idea)]`. Se a pessoa acabou de gerar um token nesta visita, aparece o botão "Copiar com meu token", que monta o comando com o token ainda em memória, sem exibi-lo na tela.
 
 ### 5.4 Passo 3: testar
 - Três pedidos de exemplo como `Button variant="outline"` em largura total e alinhados à esquerda, cada um com ícone `copy` e o toast "Copiado. Cole no Claude.":
-  1. "Monta minha semana de vídeos no Dino: 5 TikToks e 2 YouTubes sobre {tema}, um por dia, começando na segunda."
-  2. "Move o vídeo de quarta para sexta no Dino."
-  3. "Quais cartões do Dino estão em roteiro?"
+  1. "Monta minha semana de vídeos no Otto: 5 TikToks e 2 YouTubes sobre {tema}, um por dia, começando na segunda."
+  2. "Move o vídeo de quarta para sexta no Otto."
+  3. "Quais cartões do Otto estão em roteiro?"
 - Abaixo deles, um link "Abrir o quadro" → `/board`.
 
 ---
@@ -315,18 +317,18 @@ Seu Claude passa a criar e organizar cartões direto no seu quadro.
 Escura, como a do scanner. Reaproveite `components/marketing/*`: nav, seletor de idioma, `Section`, eyebrow, FAQ em accordion e rodapé. Troque só o conteúdo. **Sem lista de espera:** o CTA leva a "Criar conta" (`/signup`). Se o cadastro continuar fechado, a Helena decide o destino.
 
 ```
-[◉ dino]          Como funciona   Dúvidas          EN▾  Entrar  [Criar conta]
+[◉ otto]          Como funciona   Dúvidas          EN▾  Entrar  [Criar conta]
 
                      ● Para criadores de conteúdo
               Sua IA planeja.
-              O [◉]Dino organiza.
+              O [◉]Otto organiza.
    Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem
    no seu quadro e no seu calendário, prontos para gravar.
               [Começar →]   [Entrar]
 
   ┌────────── chat ──────────┐   →   ┌──────── quadro ─────────────────┐
   │ Você: Claude, monta minha │       │ Ideia   Roteiro  Gravação ...   │
-  │ semana de vídeos no Dino. │       │ [card] [card]   [card]          │
+  │ semana de vídeos no Otto. │       │ [card] [card]   [card]          │
   │ Claude: Criei 7 cartões ✓ │       │ (cartões entram um a um)        │
   └───────────────────────────┘       └─────────────────────────────────┘
 
@@ -341,14 +343,14 @@ Escura, como a do scanner. Reaproveite `components/marketing/*`: nav, seletor de
 
 ### 6.1 Herói
 - Chip: "● Para criadores de conteúdo".
-- H1 (2 linhas): "Sua IA planeja." / "O {mark}Dino organiza.". Use o mesmo tile do `DinoMark` colado antes da palavra Dino, como no scanner (rich text `<dino>`).
+- H1 (2 linhas): "Sua IA planeja." / "O {mark}Otto organiza.". Use o mesmo tile do `OttoMark` colado antes da palavra Otto, como no scanner (rich text `<otto>`).
 - Subtítulo: "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário, prontos para gravar."
 - Botões: primário "Começar" (`arrow-right`, `shadow-glow`) → `/signup` e `outline` "Entrar" → `/login`.
 - Linha de apoio `text-sm text-muted-foreground`: "Para TikTok, YouTube, Instagram e X." Os nomes ficam em texto, sem logos.
 
 ### 6.2 Demo animada (o "uau" da página)
 - Dois painéis lado a lado (`lg:grid-cols-[2fr_3fr]`, empilhados no mobile), feitos com HTML e não com imagem, para o texto ser traduzido.
-  - **Esquerda, um chat:** a bolha do usuário "Claude, monta minha semana de vídeos no Dino." (alinhada à direita, `bg-secondary`). Depois vem a resposta do Claude, "Pronto. Criei 7 cartões no seu quadro, de segunda a domingo.", com ícone `sparkles`. Não use a marca nem o logo do Claude: o nome fica só em texto.
+  - **Esquerda, um chat:** a bolha do usuário "Claude, monta minha semana de vídeos no Otto." (alinhada à direita, `bg-secondary`). Depois vem a resposta do Claude, "Pronto. Criei 7 cartões no seu quadro, de segunda a domingo.", com ícone `sparkles`. Não use a marca nem o logo do Claude: o nome fica só em texto.
   - **Direita, um mini quadro:** 3 colunas (Ideia, Roteiro, Gravação), com 7 `BoardCard` de exemplo que entram um a um (`fade-in slide-in-from-top-2`, 120 ms de intervalo), 400 ms depois de a resposta aparecer.
 - A animação começa quando o painel entra na tela (`IntersectionObserver`) e roda uma vez só. Com `prefers-reduced-motion`, tudo aparece pronto.
 - Badge "Exemplo" no canto, como no relatório de exemplo do scanner.
@@ -362,7 +364,7 @@ Escura, como a do scanner. Reaproveite `components/marketing/*`: nav, seletor de
   - "Collab com outro criador" (YouTube)
 
 ### 6.3 Como funciona (3 passos, mesmo componente do scanner)
-1. **Conecte o Claude:** "Gere um token no Dino e cole um comando no Claude. Leva dois minutos."
+1. **Conecte o Claude:** "Gere um token no Otto e cole um comando no Claude. Leva dois minutos."
 2. **Peça como você já pede:** "“Monta minha semana”, “move o vídeo de quarta para sexta”. O Claude escreve direto no seu quadro."
 3. **Grave e publique:** "Arraste cada cartão de ideia até publicado e veja tudo no calendário."
 
@@ -372,18 +374,18 @@ Escura, como a do scanner. Reaproveite `components/marketing/*`: nav, seletor de
 - **Cartão completo:** "Gancho, roteiro, legenda e notas no mesmo lugar."
 
 ### 6.5 Dúvidas (4)
-1. **"Que IA funciona com o Dino?"** "Por enquanto, o Claude (no Claude Desktop e no Claude Code), no seu computador."
-2. **"O Dino publica nas minhas redes?"** "Não. O Dino organiza o que você vai criar. A publicação continua com você."
+1. **"Que IA funciona com o Otto?"** "Por enquanto, o Claude (no Claude Desktop e no Claude Code), no seu computador."
+2. **"O Otto publica nas minhas redes?"** "Não. O Otto organiza o que você vai criar. A publicação continua com você."
 3. **"O Claude vê os cartões de outras pessoas?"** "Não. O token dá acesso só aos seus cartões, e você pode revogá-lo quando quiser."
 4. **"Preciso saber programar?"** "Não. Você só precisa copiar e colar um comando. A página Conectar ao Claude mostra o passo a passo."
 - **Não prometa:** ChatGPT, Gemini, publicação automática, preço ou "grátis". Nada disso está no escopo.
 
 ### 6.6 CTA final e rodapé
-- CTA: `DinoMascot pose="hero"` + H2 "Sua próxima semana de vídeos, planejada em um pedido." + botão "Começar".
+- CTA: `OttoMascot pose="hero"` + H2 "Sua próxima semana de vídeos, planejada em um pedido." + botão "Começar".
 - Rodapé: igual ao do scanner, com o tagline "Rotina de criação, organizada pela sua IA." e o seletor de idioma.
 
 ### 6.7 Metadados
-- title: "Dino · Sua IA planeja, o Dino organiza".
+- title: "Otto · Sua IA planeja, o Otto organiza".
 - description: o subtítulo do herói.
 - OG: reaproveite a OG atual do scanner na demo. **Não é prioridade para amanhã.** Faço a nova depois.
 
@@ -391,7 +393,7 @@ Escura, como a do scanner. Reaproveite `components/marketing/*`: nav, seletor de
 
 ## 7. Textos nos 3 idiomas (chaves principais)
 
-Siga o tom do scanner ([textos/i18n/glossario-e-tom.md](../textos/i18n/glossario-e-tom.md)): "você" no pt, "tú" no es, "Dino" sem artigo no es e com artigo no pt, e botões no infinitivo no pt.
+Siga o tom do scanner ([textos/i18n/glossario-e-tom.md](../textos/i18n/glossario-e-tom.md)): "você" no pt, "tú" no es, "Otto" sem artigo no es e com artigo no pt, e botões no infinitivo no pt.
 
 | Chave | en | pt-BR | es |
 |---|---|---|---|
@@ -431,7 +433,7 @@ Siga o tom do scanner ([textos/i18n/glossario-e-tom.md](../textos/i18n/glossario
 | board.addIn | New card in {status} | Novo cartão em {status} | Nueva tarjeta en {status} |
 | board.emptyTitle | Your board is empty | Seu quadro está vazio | Tu tablero está vacío |
 | board.emptyText | Ask Claude to plan your week, or create the first card yourself. | Peça ao Claude para planejar sua semana, ou crie o primeiro cartão você mesmo. | Pide a Claude que planifique tu semana, o crea la primera tarjeta tú mismo. |
-| board.examplePrompt | Claude, plan my week of videos in Dino. | Claude, monta minha semana de vídeos no Dino. | Claude, arma mi semana de videos en Dino. |
+| board.examplePrompt | Claude, plan my week of videos in Otto. | Claude, monta minha semana de vídeos no Otto. | Claude, arma mi semana de videos en Otto. |
 | board.noMatch | Nothing from this network here | Nada desta rede aqui | Nada de esta red aquí |
 | board.clearFilter | Clear filter | Limpar filtro | Quitar filtro |
 | board.loadError | Couldn't load your cards. | Não foi possível carregar seus cartões. | No se pudieron cargar tus tarjetas. |
@@ -449,7 +451,7 @@ Siga o tom do scanner ([textos/i18n/glossario-e-tom.md](../textos/i18n/glossario
 | cal.more | +{count} more | +{count} mais | +{count} más |
 | cal.nothing | Nothing planned | Nada planejado | Nada planificado |
 | cal.add | Add | Adicionar | Agregar |
-| cal.emptyWeek | Nothing this week. Ask Claude: “plan my week of videos in Dino”. | Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Dino”. | Nada esta semana. Pídele a Claude: “arma mi semana de videos en Dino”. |
+| cal.emptyWeek | Nothing this week. Ask Claude: “plan my week of videos in Otto”. | Nada nesta semana. Peça ao Claude: “monta minha semana de vídeos no Otto”. | Nada esta semana. Pídele a Claude: “arma mi semana de videos en Otto”. |
 | connect.title | Connect Claude | Conectar ao Claude | Conectar Claude |
 | connect.lead | Claude creates and organizes cards right on your board. | Seu Claude passa a criar e organizar cartões direto no seu quadro. | Claude crea y organiza tarjetas directamente en tu tablero. |
 | connect.connected | Connected | Conectado | Conectado |
@@ -475,11 +477,11 @@ Siga o tom do scanner ([textos/i18n/glossario-e-tom.md](../textos/i18n/glossario
 | connect.openBoard | Open the board | Abrir o quadro | Abrir el tablero |
 | landing.chip | For content creators | Para criadores de conteúdo | Para creadores de contenido |
 | landing.title1 | Your AI plans. | Sua IA planeja. | Tu IA planifica. |
-| landing.title2 | <dino>Dino</dino> organizes. | O <dino>Dino</dino> organiza. | <dino>Dino</dino> lo organiza. |
+| landing.title2 | <otto>Otto</otto> organizes. | O <otto>Otto</otto> organiza. | <otto>Otto</otto> lo organiza. |
 | landing.subtitle | Ask Claude to plan your week of videos. The cards show up on your board and calendar, ready to film. | Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário, prontos para gravar. | Pídele a Claude que arme tu semana de videos. Las tarjetas aparecen en tu tablero y en tu calendario, listas para grabar. |
 | landing.start | Get started | Começar | Empezar |
 | landing.networks | For TikTok, YouTube, Instagram and X. | Para TikTok, YouTube, Instagram e X. | Para TikTok, YouTube, Instagram y X. |
-| landing.demoUser | Claude, plan my week of videos in Dino. | Claude, monta minha semana de vídeos no Dino. | Claude, arma mi semana de videos en Dino. |
+| landing.demoUser | Claude, plan my week of videos in Otto. | Claude, monta minha semana de vídeos no Otto. | Claude, arma mi semana de videos en Otto. |
 | landing.demoClaude | Done. I created 7 cards on your board, Monday to Sunday. | Pronto. Criei 7 cartões no seu quadro, de segunda a domingo. | Listo. Creé 7 tarjetas en tu tablero, de lunes a domingo. |
 | landing.howTitle | Three steps. No spreadsheet. | Três passos. Nenhuma planilha. | Tres pasos. Sin hojas de cálculo. |
 | landing.footerTagline | Your creative routine, organized by your AI. | Rotina de criação, organizada pela sua IA. | Tu rutina de creación, organizada por tu IA. |

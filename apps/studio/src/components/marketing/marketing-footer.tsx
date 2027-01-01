@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { LanguageMenu } from "@/components/app/language-menu";
 import { Wordmark } from "@/components/wordmark";
-import { accountHref, landingHref } from "@/i18n/links";
+import { accountHref, landingHref, privacyHref } from "@/i18n/links";
 
 const linkClass =
   "inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground md:min-h-0 md:min-w-0";
@@ -33,6 +33,9 @@ export function MarketingFooter() {
             </Link>
             <a href={accountHref(locale, "/login")} className={linkClass}>
               {t("logIn")}
+            </a>
+            <a href={privacyHref(locale)} className={linkClass}>
+              {t("privacy")}
             </a>
           </nav>
         </div>

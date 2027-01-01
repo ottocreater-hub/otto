@@ -1,5 +1,12 @@
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  DESKTOP_NEXT_COOKIE,
+  DESKTOP_SEEN_COOKIE,
+  desktopCookie,
+  desktopSeenCookie,
+  pendingDesktopPath,
+} from "@/lib/auth/desktop";
 import { DEFAULT_AFTER_LOGIN, safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
 
@@ -65,5 +72,11 @@ export async function GET(request: NextRequest) {
   // Mantém o destino (ex.: a autorização do aplicativo), sempre pelo filtro de caminhos internos.
   const next = safeNextPath(request.nextUrl.searchParams.get("next"), "");
   if (next) url.searchParams.set("next", next);
-  return NextResponse.redirect(url, { headers: NO_STORE });
+  const response = NextResponse.redirect(url, { headers: NO_STORE });
+  // O pedido do aplicativo vai também para os cookies, para sobreviver à ida ao Google.
+  if (pendingDesktopPath(next)) {
+    response.cookies.set(DESKTOP_NEXT_COOKIE, next, desktopCookie());
+    response.cookies.set(DESKTOP_SEEN_COOKIE, "1", desktopSeenCookie());
+  }
+  return response;
 }

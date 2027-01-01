@@ -112,7 +112,8 @@ export function MarketingNav() {
       <noscript>
         <style>{"[data-needs-js]{display:none!important}"}</style>
       </noscript>
-      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-5">
+      {/* No aplicativo do Mac os três botões da janela ficam à esquerda; em janela larga o logo já está longe deles. */}
+      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-2 px-5 desktop:pl-[max(20px,calc(var(--win-left)-max(0px,(100vw-1160px)/2)))]">
         <div className="flex items-center gap-1 md:gap-2">
           <Wordmark className="min-h-11" />
           <GithubLink />

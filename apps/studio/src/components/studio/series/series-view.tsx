@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { PlusIcon } from "@/components/icons";
+import { showUrl } from "@/components/studio/card-url";
 import { ScreenBody } from "@/components/studio/frame";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +28,6 @@ export function SeriesView({ onUseTemplate }: { onUseTemplate?: (draft: Template
   const tt = useTranslations("studio.templates");
   const search = useSearchParams();
   const pathname = usePathname();
-  const router = useRouter();
   const tab = search.get("tab") === "templates" ? "templates" : "series";
   const series = useSeriesList();
   const templates = useTemplateList();
@@ -40,10 +40,9 @@ export function SeriesView({ onUseTemplate }: { onUseTemplate?: (draft: Template
   return (
     <Tabs
       value={tab}
+      // Só o endereço: pedir a tela ao servidor levaria ao login com a sessão encerrada.
       onValueChange={(v) =>
-        router.replace(v === "templates" ? `${pathname}?tab=templates` : pathname, {
-          scroll: false,
-        })
+        showUrl(v === "templates" ? `${pathname}?tab=templates` : pathname, { replace: true })
       }
       className="gap-0 desktop:sm:min-h-0 desktop:sm:flex-1"
     >

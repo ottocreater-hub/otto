@@ -205,14 +205,14 @@ function TemplateCard({
   return (
     <li className="flex min-w-0 flex-col items-start rounded-xl border bg-card p-4">
       <div className="flex w-full items-start gap-2">
-        <h3 className="min-w-0 flex-1 text-[15px] leading-6 font-semibold break-words">{name}</h3>
+        <h3 className="min-w-0 flex-1 text-[15px] leading-6 font-semibold wrap-anywhere">{name}</h3>
         {menu}
       </div>
       {line ? (
-        <p className="mt-1.5 line-clamp-2 text-sm leading-[21px] break-words">{line}</p>
+        <p className="mt-1.5 line-clamp-2 text-sm leading-[21px] wrap-anywhere">{line}</p>
       ) : null}
       {structure ? (
-        <p className="mt-1.5 text-[13px] leading-[18px] break-words text-muted-foreground">
+        <p className="mt-1.5 text-[13px] leading-[18px] wrap-anywhere text-muted-foreground">
           {structure}
         </p>
       ) : null}

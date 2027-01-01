@@ -72,3 +72,20 @@ describe("GET /auth/session-expired", () => {
     expect(auth.signOut).not.toHaveBeenCalled();
   });
 });
+
+describe("GET /auth/session-expired com pedido do aplicativo", () => {
+  const pending = `/desktop/authorize?state=${"s".repeat(43)}&code_challenge=${"c".repeat(43)}`;
+
+  it("guarda o pedido nos cookies, para sobreviver à ida ao provedor", async () => {
+    auth.getUser.mockReset().mockResolvedValue({ data: { user: null }, error: null });
+    auth.signOut.mockReset().mockResolvedValue({ error: null });
+    const response = await GET(
+      new NextRequest(
+        `http://localhost:3000/auth/session-expired?next=${encodeURIComponent(pending)}`,
+      ),
+    );
+    const cookies = response.headers.get("set-cookie");
+    expect(cookies).toContain("otto-desktop-next=");
+    expect(cookies).toContain("otto-desktop-seen=1");
+  });
+});

@@ -1,4 +1,4 @@
-import { isFieldErrorCode, type FieldErrorCode } from "@dino/shared/schemas";
+import { isFieldErrorCode, type FieldErrorCode } from "@otto/shared/schemas";
 
 /**
  * Códigos estáveis que as Server Actions devolvem em `FormState.code`. A UI escolhe o texto pelo
@@ -17,6 +17,7 @@ export const FORM_CODES = [
   "reset_link_invalid",
   "confirm_link_invalid",
   "same_password",
+  "account_changed",
   "generic",
 ] as const;
 export type FormCode = (typeof FORM_CODES)[number];

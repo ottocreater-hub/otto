@@ -13,6 +13,7 @@ import { NewCardFab } from "@/components/studio/new-card-button";
 import { RemindersDialogProvider } from "@/components/studio/reminders-dialog";
 import { RemindersHost } from "@/components/studio/reminders-host";
 import { SearchProvider } from "@/components/studio/search";
+import { SessionGoneNotice } from "@/components/studio/session-gone-notice";
 import { UnsavedNotice } from "@/components/studio/unsaved-notice";
 
 /**
@@ -42,6 +43,8 @@ export function StudioShell({ email, children }: { email: string; children: Reac
             <Suspense fallback={null}>
               <UnsavedNotice />
             </Suspense>
+            {/* Sessão encerrada no banco: sai para o login, ou segura na tela o texto que não salvou. */}
+            <SessionGoneNotice />
             {/* Confirma a troca de senha e limpa o "?updated=1" do endereço. */}
             <Suspense fallback={null}>
               <PasswordUpdatedToast />

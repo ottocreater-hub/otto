@@ -1,10 +1,10 @@
 /**
  * Resultado do post: o que a pessoa digita e o formato da comparação. Vazio é "não informado" (`null`) em todo
- * lugar, nunca zero. O link é validado por `httpsUrl()` de `@dino/shared/creators`.
+ * lugar, nunca zero. O link é validado por `httpsUrl()` de `@otto/shared/creators`.
  */
-import { RESULT_LIMITS } from "@dino/shared/creators";
+import { RESULT_LIMITS } from "@otto/shared/creators";
 
-export { httpsUrl, RESULT_METRICS, type ResultMetric } from "@dino/shared/creators";
+export { httpsUrl, RESULT_METRICS, type ResultMetric } from "@otto/shared/creators";
 
 export type ResultInput = { ok: true; value: number | null } | { ok: false };
 

@@ -8,7 +8,7 @@ import {
   pngChunk,
   pngChunks,
   SECRET,
-} from "@dino/shared/test-support/images";
+} from "@otto/shared/test-support/images";
 import { describe, expect, it, vi } from "vitest";
 import { classifyRpcError } from "./errors";
 import {
@@ -18,7 +18,7 @@ import {
   type McpImageDeps,
 } from "./images";
 
-const TOKEN = `dino_${"ab12".repeat(16)}`;
+const TOKEN = `otto_${"ab12".repeat(16)}`;
 const ID = "11111111-2222-4333-8444-555555555555";
 const RES_ID = "99999999-2222-4333-8444-555555555555";
 const SECRET_PATH = "uuid-user/uuid-card/001797474803650-1f8922dc.png";
@@ -140,7 +140,7 @@ describe("cleanFileName", () => {
 describe("handleAddCardImage", () => {
   it("sem Bearer válido: 401 sem tocar no banco nem no Storage", async () => {
     const { deps, calls, uploads } = setup();
-    for (const token of [null, "dino_curto"]) {
+    for (const token of [null, "otto_curto"]) {
       const res = await handleAddCardImage(req(PNG, {}, token), deps, ID);
       expect(res.status).toBe(401);
     }
@@ -158,7 +158,7 @@ describe("handleAddCardImage", () => {
   it("caminho feliz: reserva, sobe, confirma; responde só name, mime_type, size_bytes, is_cover", async () => {
     const { deps, calls, uploads, order } = setup();
     const res = await handleAddCardImage(
-      req(PNG, { "x-dino-file-name": "foto%20um.png" }),
+      req(PNG, { "x-otto-file-name": "foto%20um.png" }),
       deps,
       ID,
     );
@@ -316,7 +316,7 @@ describe("handleAddCardImage", () => {
 
   it("nome com % malformado não vira erro 500: usa 'image'", async () => {
     const { deps, calls } = setup();
-    const res = await handleAddCardImage(req(PNG, { "x-dino-file-name": "%E0%A4%A" }), deps, ID);
+    const res = await handleAddCardImage(req(PNG, { "x-otto-file-name": "%E0%A4%A" }), deps, ID);
     expect(res.status).toBe(200);
     expect(calls[0]?.args.p_name).toBe("image");
   });
@@ -359,7 +359,7 @@ describe("handleAddCardImage", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const { deps } = setup();
-    await handleAddCardImage(req(PNG, { "x-dino-file-name": "segredo-pessoal.png" }), deps, ID);
+    await handleAddCardImage(req(PNG, { "x-otto-file-name": "segredo-pessoal.png" }), deps, ID);
     await handleAddCardImage(req(PNG, { "content-type": "image/jpeg" }), deps, ID);
     const logged = [...info.mock.calls, ...err.mock.calls].flat().join(" ");
     expect(logged).toContain("mcp-api");

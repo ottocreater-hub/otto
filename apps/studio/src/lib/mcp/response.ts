@@ -1,5 +1,5 @@
-import type { McpErrorBody, McpErrorCode } from "@dino/shared";
-import { MCP_MAX_BODY_BYTES } from "@dino/shared";
+import type { McpErrorBody, McpErrorCode } from "@otto/shared";
+import { MCP_MAX_BODY_BYTES } from "@otto/shared";
 
 /** Status HTTP de cada código estável da API do conector. */
 const STATUS: Record<McpErrorCode, number> = {

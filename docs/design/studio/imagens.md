@@ -1,7 +1,7 @@
-# Dino Studio · imagens dos posts (spec visual)
+# Otto Studio · imagens dos posts (spec visual)
 
 **Status:** spec da Marina (16/12/2026), para o Pedro implementar, com review da Helena.
-**Pedido do dono:** "permita o Dino guardar imagens dos posts também".
+**Pedido do dono:** "permita o Otto guardar imagens dos posts também".
 
 **Regras de produto (Fernando).** A arquitetura é da Helena, no plano `docs/planos/criadores-imagens.md`.
 - Até **10 imagens por cartão** e até **10 MB** por imagem.

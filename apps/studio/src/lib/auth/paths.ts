@@ -8,6 +8,7 @@ const PROTECTED_PREFIXES = [
   "/cards",
   "/connect",
   "/welcome",
+  "/create-password",
 ] as const;
 
 /** Rotas só para quem NÃO tem sessão (quem já entrou vai para o dashboard). */
@@ -17,6 +18,9 @@ export const DEFAULT_AFTER_LOGIN = "/today";
 
 /** Página do navegador que autoriza o aplicativo. Exige sessão; vale só este caminho, sem subrotas. */
 export const DESKTOP_AUTHORIZE_PATH = "/desktop/authorize";
+
+/** "O pedido do aplicativo venceu". Abre com ou sem sessão: não é protegida nem só para visitante. */
+export const DESKTOP_EXPIRED_PATH = "/desktop/expired";
 
 /** Route handler que limpa uma sessão inválida e manda para /login (ver app/auth/session-expired). */
 export const SESSION_EXPIRED_PATH = "/auth/session-expired";
@@ -46,11 +50,11 @@ export function safeNextPath(next: unknown, fallback: string = DEFAULT_AFTER_LOG
 
   let url: URL;
   try {
-    url = new URL(next, "http://dino.invalid");
+    url = new URL(next, "http://otto.invalid");
   } catch {
     return fallback;
   }
-  if (url.origin !== "http://dino.invalid") return fallback;
+  if (url.origin !== "http://otto.invalid") return fallback;
   if (!isProtectedPath(url.pathname) && url.pathname !== "/reset-password") return fallback;
   return `${url.pathname}${url.search}`;
 }

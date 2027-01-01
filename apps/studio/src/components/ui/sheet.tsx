@@ -7,6 +7,7 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { CloseIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
+import { keepOnNotice } from "@/lib/ui/keep-on-notice";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -46,6 +47,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   overlayClassName,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
@@ -64,6 +66,7 @@ function SheetContent({
           className,
         )}
         {...props}
+        onInteractOutside={keepOnNotice(onInteractOutside)}
       >
         {children}
         {showCloseButton && (

@@ -4,8 +4,7 @@
       "newProject": "Novo cartão"
     },
     "nav": {
-      "label": "Principal",
-      "dashboard": "Painel"
+      "label": "Principal"
     },
     "notFound": {
       "title": "Não encontramos isso",
@@ -14,21 +13,6 @@
     },
     "passwordUpdated": {
       "message": "Senha atualizada."
-    },
-    "loadError": {
-      "projects": {
-        "title": "Não conseguimos carregar seus projetos",
-        "description": "O problema foi do nosso lado. Seus projetos e análises estão seguros."
-      },
-      "project": {
-        "title": "Não conseguimos carregar este projeto",
-        "description": "O problema foi do nosso lado. Seus projetos e análises estão seguros."
-      },
-      "report": {
-        "title": "Não conseguimos carregar este relatório",
-        "description": "O problema foi do nosso lado. Seus projetos e análises estão seguros."
-      },
-      "retry": "Tentar de novo"
     },
     "userMenu": {
       "account": "Menu da conta",
@@ -44,125 +28,13 @@
         "body": "Há mudanças que ainda não foram salvas. Se você sair agora, elas serão perdidas.",
         "stay": "Continuar aqui",
         "leave": "Sair mesmo assim"
-      }
-    }
-  },
-  "dashboard": {
-    "title": "Painel",
-    "description": "Seus projetos e as últimas análises.",
-    "newProject": "Novo projeto",
-    "projects": "Projetos ({count})",
-    "empty": {
-      "title": "Ainda não há análises",
-      "description": "Dê uma URL ao Otto para ele farejar.",
-      "cta": "Adicione seu primeiro app",
-      "note": "Teste só apps seus ou que você tenha permissão para testar."
-    },
-    "card": {
-      "progress": "Ver progresso",
-      "report": "Ver relatório",
-      "details": "Ver detalhes"
-    },
-    "menu": {
-      "options": "Opções do projeto",
-      "open": "Abrir projeto",
-      "copyUrl": "Copiar URL",
-      "copied": "URL copiada.",
-      "error": "Não foi possível copiar a URL."
-    },
-    "running": {
-      "message": "A análise de <strong>{name}</strong> está em andamento. Começou {time}.",
-      "view": "Ver progresso"
-    }
-  },
-  "project": {
-    "breadcrumb": "Trilha de navegação",
-    "dashboard": "Painel",
-    "added": "Adicionado em {date}",
-    "viewIt": "Ver",
-    "latest": "Última análise",
-    "viewProgress": "Ver progresso",
-    "viewReport": "Ver relatório",
-    "viewDetails": "Ver detalhes",
-    "took": "levou {duration}",
-    "historyTitle": "Histórico de análises",
-    "showMore": "Mostrar mais",
-    "empty": {
-      "title": "Ainda não analisado",
-      "description": "Faça a primeira análise para ver o que o Otto encontra."
-    },
-    "httpWarning": {
-      "title": "Este endereço não é seguro (HTTP)",
-      "description": "O Otto ainda consegue testar, mas os navegadores dos seus usuários vão avisar sobre isso. Use https:// se o seu app tiver suporte."
-    },
-    "history": {
-      "started": "Início",
-      "status": "Status",
-      "result": "Resultado",
-      "duration": "Duração",
-      "openScan": "Abrir análise",
-      "couldntTest": "O Otto não conseguiu testar"
-    },
-    "notice": {
-      "dismiss": "Dispensar",
-      "viewRunning": "Ver análise em andamento"
-    }
-  },
-  "newProject": {
-    "breadcrumb": "Trilha de navegação",
-    "dashboard": "Painel",
-    "crumb": "Novo projeto",
-    "title": "Verifique um app novo",
-    "description": "O Otto abre seu app num navegador de verdade e conta o que encontra.",
-    "errors": {
-      "urlRequired": "Digite o endereço do seu app.",
-      "nameRequired": "Dê um nome ao projeto (até 100 caracteres).",
-      "rateLimitedWait": "Muitas tentativas. Aguarde {seconds} segundos e tente de novo.",
-      "rateLimited": "Muitas tentativas. Aguarde um momento e tente de novo."
-    },
-    "url": {
-      "label": "URL do app",
-      "placeholder": "https://my-app.lovable.app",
-      "hint": "O endereço público do seu app, como https://my-app.lovable.app."
-    },
-    "name": {
-      "label": "Nome do projeto",
-      "hint": "Só você vê isto."
-    },
-    "lockNote": "A URL não pode ser alterada depois. Para testar outro endereço, crie um projeto novo.",
-    "cancel": "Cancelar",
-    "starting": "Iniciando…",
-    "start": "Iniciar análise"
-  },
-  "authorization": {
-    "label": "Este app é meu ou tenho permissão explícita para testá-lo.",
-    "description": "O Otto encontra bugs, mas não garante que seu app esteja livre deles e não é uma auditoria de segurança.",
-    "error": "Confirme que você tem permissão para testar este app.",
-    "trigger": "Saiba mais",
-    "more": {
-      "title": "Antes de o Otto testar seu app",
-      "description": "O que você confirma ao marcar a caixa.",
-      "items": {
-        "permission": {
-          "lead": "Teste só o que você tem permissão para testar.",
-          "body": "Confirme que o app é seu ou que você tem permissão explícita do dono. Não teste sites de outras pessoas."
-        },
-        "visitor": {
-          "lead": "O Otto age como um visitante cuidadoso.",
-          "body": "Ele abre seu app num navegador de verdade, clica pelas páginas e usa dados falsos. Ele nunca faz pagamentos reais, não envia mensagens reais nem apaga dados, mas, se puder, use uma versão de teste do seu app."
-        },
-        "guarantee": {
-          "lead": "Não é garantia.",
-          "body": "O relatório mostra o que o Otto encontrou nas verificações que fez. Um relatório sem problemas não quer dizer que seu app não tem bugs."
-        },
-        "audit": {
-          "lead": "Não é auditoria de segurança.",
-          "body": "O Otto não faz teste de invasão (pentest) nem certifica segurança, privacidade ou acessibilidade."
-        }
       },
-      "footer": "Ao marcar a caixa, você confirma isso para a URL deste projeto. Uma URL nova precisa de uma nova confirmação.",
-      "courtesy": "Tradução de cortesia. Em caso de diferença, vale a versão em inglês. <link>Ver em inglês</link>",
-      "englishShown": "<link>Voltar para a tradução</link>"
+      "createPassword": "Criar senha",
+      "privacy": "Privacidade"
+    },
+    "passwordCreated": {
+      "message": "Senha criada.",
+      "connect": "Conectar ao Claude"
     }
   },
   "auth": {
@@ -254,7 +126,31 @@
       "rateLimited": "Muitas tentativas. Espere alguns minutos e tente de novo.",
       "failed": "Não deu para entrar no aplicativo. Tente de novo.",
       "brokenTitle": "Pedido incompleto",
-      "brokenDescription": "Volte ao aplicativo do Otto e clique em Entrar pelo navegador de novo."
+      "brokenDescription": "Volte ao aplicativo do Otto e clique em Entrar pelo navegador de novo.",
+      "expiredTitle": "O pedido do aplicativo venceu",
+      "expiredText": "Volte ao aplicativo do Otto e clique em Entrar pelo navegador de novo.",
+      "expiredStay": "Continuar no navegador"
+    },
+    "social": {
+      "google": "Continuar com o Google",
+      "opening": "Abrindo…",
+      "or": "ou com e-mail e senha",
+      "appHint": "Google ou e-mail: você escolhe no navegador.",
+      "cancelled": "Você saiu antes de terminar. Tente de novo ou use e-mail e senha.",
+      "failed": "Não deu para entrar com o {provider} agora. Tente de novo ou use e-mail e senha.",
+      "forgotNote": "Entra com o Google? Você não precisa de senha.",
+      "refused": "Não deu para entrar com o {provider}. Se você já tem conta, entre do jeito que usou antes. Se não tem, confira se seu e-mail está confirmado no {provider}."
+    },
+    "privacy": "Veja a <link>política de privacidade</link>.",
+    "createPassword": {
+      "title": "Crie uma senha",
+      "description": "Com ela, você também entra com e-mail e senha. O Google continua funcionando.",
+      "warning": "Por segurança, criar a senha desliga o Claude e os outros aparelhos. Depois, entre neles de novo e conecte o Claude outra vez.",
+      "password": "Senha",
+      "confirm": "Confirme a senha",
+      "button": "Criar senha",
+      "pending": "Criando…",
+      "back": "Voltar sem criar"
     }
   },
   "forms": {
@@ -283,29 +179,14 @@
       "reset_unavailable": "A recuperação de senha por e-mail ainda não está disponível.",
       "reset_link_invalid": "Este link de redefinição é inválido ou expirou. Peça um novo.",
       "same_password": "Escolha uma senha que você ainda não usou.",
+      "account_changed": "Você entrou com outra conta neste navegador. Nenhuma senha foi mudada. <link>Ir para o Otto</link>",
       "generic": "Algo deu errado. Tente de novo.",
       "confirm_link_invalid": "Este link de confirmação é inválido ou expirou. Tente entrar com sua senha."
+    },
+    "socialMessage": {
+      "signup_try_login": "Não foi possível criar a conta. Se você já tem uma, <link>entre</link> com o Google ou com sua senha.",
+      "invalid_credentials": "E-mail ou senha incorretos. Se você costuma entrar com o Google, entre do mesmo jeito."
     }
-  },
-  "waitlist": {
-    "metaTitle": "Entre na lista de espera",
-    "title": "Entre na lista de espera",
-    "description": "O Otto está em beta fechado. Deixe seu e-mail e vamos te avisar quando abrir uma vaga para você.",
-    "emailLabel": "E-mail",
-    "emailPlaceholder": "voce@example.com",
-    "button": "Entrar na lista de espera",
-    "pending": "Enviando…",
-    "done": "Você está na lista. Vamos te avisar por e-mail quando abrir uma vaga para você.",
-    "note": {
-      "privacy": "Só vamos usar seu e-mail para avisar quando sua vaga estiver liberada.",
-      "landing": "O Otto está em beta fechado. Vamos te avisar por e-mail quando abrir uma vaga."
-    },
-    "error": {
-      "rate_limited": "Muitas tentativas. Espere alguns minutos e tente de novo.",
-      "waitlist_failed": "Não conseguimos colocar você na lista. Tente de novo."
-    },
-    "invite": "Recebeu um convite? <link>Criar conta</link>",
-    "haveAccount": "Já tem conta? <link>Entrar</link>"
   },
   "lang": {
     "label": "Idioma"
@@ -315,10 +196,6 @@
     "signup": "Criar conta",
     "forgotPassword": "Redefinir senha",
     "resetPassword": "Escolha uma nova senha",
-    "dashboard": "Quadro",
-    "newProject": "Novo projeto",
-    "project": "Projeto",
-    "scan": "Análise",
     "board": "Quadro",
     "calendar": "Calendário",
     "connect": "Conectar o Claude",
@@ -327,7 +204,9 @@
     "confirmLink": "Abrir link",
     "desktopAuthorize": "Entrar no aplicativo",
     "series": "Séries",
-    "numbers": "Números"
+    "numbers": "Números",
+    "privacy": "Política de privacidade",
+    "createPassword": "Criar senha"
   },
   "pageNotFound": {
     "title": "Página não encontrada",
@@ -341,67 +220,6 @@
       "dashboard": "Quadro do Otto"
     },
     "initialLoad": "Carregamento da página",
-    "scanStatus": {
-      "queued": "Na fila",
-      "validating": "Verificando a URL",
-      "running": "Em andamento",
-      "analyzing": "Analisando",
-      "completed": "Concluída",
-      "failed": "Não deu para testar",
-      "cancelled": "Cancelada"
-    },
-    "scanPhrase": {
-      "queued": "Na fila. O Otto está colocando os óculos.",
-      "validating": "Verificando a URL e o que podemos testar.",
-      "running": "O Otto está farejando seu app…",
-      "analyzing": "Organizando o que encontramos. Primeiro os fatos, nunca palpites."
-    },
-    "testStatus": {
-      "passed": "Passou",
-      "failed": "Falhou",
-      "skipped": "Não rodou",
-      "inconclusive": "Não deu para verificar"
-    },
-    "severity": {
-      "critical": "Crítico",
-      "high": "Alto",
-      "medium": "Médio",
-      "low": "Baixo",
-      "info": "Info"
-    },
-    "category": {
-      "navigation": "Navegação",
-      "auth": "Cadastro e login",
-      "form": "Formulários",
-      "responsive": "Layout no celular",
-      "ux": "Usabilidade",
-      "console_network": "Erros e rede"
-    },
-    "findingStatus": {
-      "resolved": "Resolvido",
-      "ignored": "Ignorado",
-      "unconfirmed": "Não confirmado"
-    },
-    "findingSource": {
-      "rule": {
-        "label": "Observado",
-        "tooltip": "O Otto viu isso acontecer durante o teste."
-      },
-      "ai": {
-        "label": "Sugestão da IA",
-        "tooltip": "Uma IA leu as evidências e sugeriu isso. Confira antes de corrigir."
-      }
-    },
-    "confidence": {
-      "high": "Confiança alta",
-      "medium": "Confiança média",
-      "low": "Confiança baixa"
-    },
-    "viewport": {
-      "desktop": "Desktop",
-      "tablet": "Tablet",
-      "mobile": "Celular"
-    },
     "mascot": {
       "hero": "Otto piscando e acenando",
       "idea": "Otto animado, com uma lâmpada acesa",
@@ -412,85 +230,6 @@
       "done": "Otto sorrindo com um sinal de concluído",
       "empty": "Otto espiando de dentro de uma caixa vazia",
       "lost": "Otto confuso, com pontos de interrogação"
-    }
-  },
-  "errors": {
-    "scan": {
-      "target_blocked": "O endereço que você informou aponta para um lugar que o Otto não pode testar.",
-      "invalid_target": "O endereço que você informou não é um endereço web que o Otto consegue testar.",
-      "timeout": "O tempo do Otto acabou antes de o teste terminar.",
-      "worker_lost": "O teste do Otto parou de forma inesperada antes de terminar.",
-      "internal_error": "Algo deu errado do lado do Otto durante o teste."
-    },
-    "api": {
-      "unauthenticated": "Sua sessão terminou. Entre de novo.",
-      "invalid_request": "Algo nessa solicitação não estava certo. Confira o que você digitou e tente de novo.",
-      "authorization_required": "Confirme que você tem permissão para testar este app.",
-      "invalid_url": "Isso não parece um endereço de site. Use a URL completa, como https://myapp.com.",
-      "target_blocked": "O Otto não pode testar este endereço. Endereços locais, privados e internos são bloqueados por segurança.",
-      "scan_already_active": "Você já tem uma análise em andamento. Espere até ela terminar ou cancele-a antes.",
-      "daily_scan_limit": "Você chegou ao limite de 10 análises em 24 horas. Tente de novo mais tarde.",
-      "scan_not_cancellable": "Esta análise já terminou, então não há nada para cancelar.",
-      "not_found": "Não encontramos isso. Pode ter sido apagado.",
-      "rate_limited": "Muitas tentativas. Espere um momento e tente de novo.",
-      "method_not_allowed": "Essa ação não está disponível. Tente de novo.",
-      "internal_error": "Algo deu errado do nosso lado. Tente de novo.",
-      "network_error": "Não foi possível falar com o Otto. Confira sua conexão e tente de novo."
-    }
-  },
-  "scope": {
-    "check": {
-      "pageLoads": "Carregamento da página",
-      "links": "Links para outras páginas",
-      "signupLogin": "Cadastro e login",
-      "forms": "Formulários",
-      "mobile": "Layout no celular",
-      "usability": "Usabilidade"
-    },
-    "panelTitle": "O que o Otto vai fazer",
-    "collapsibleTitle": "O que o Otto vai testar?",
-    "heading": {
-      "inScan": "Verificações desta análise",
-      "comingSoon": "Em breve",
-      "never": "O Otto nunca"
-    },
-    "inScan": {
-      "openPage": "Abrir sua página num navegador Chrome de verdade",
-      "record": "Registrar o código de status, os redirecionamentos e o tempo de carregamento",
-      "collect": "Coletar os erros do console e as requisições que falharam",
-      "screenshot": "Salvar uma captura de tela com campos de senha, e-mail e cartão mascarados"
-    },
-    "comingSoon": {
-      "links": "Seguir links para outras páginas",
-      "forms": "Cadastro, login e formulários",
-      "layouts": "Layouts no celular e no tablet"
-    },
-    "never": {
-      "payments": "Faz pagamentos nem envia mensagens reais",
-      "delete": "Apaga nem altera seus dados",
-      "login": "Entra em contas reais ou de produção"
-    },
-    "footnote": {
-      "dinobot": "O Otto se identifica como OttoBot, para você poder liberá-lo no seu firewall.",
-      "retention": "As capturas de tela são apagadas depois de 30 dias."
-    }
-  },
-  "report": {
-    "inconclusive": {
-      "dns_not_found": "O Otto não conseguiu encontrar o endereço deste site (a consulta de DNS falhou).",
-      "connection_refused": "O servidor recusou a conexão.",
-      "connection_reset": "A conexão foi encerrada antes de a página terminar de carregar.",
-      "connection_timeout": "O servidor não respondeu a tempo.",
-      "tls_error": "Não foi possível estabelecer a conexão segura (HTTPS). O certificado pode estar inválido.",
-      "navigation_timeout": "A página demorou demais para carregar, então o Otto parou de esperar.",
-      "too_many_redirects": "A página redirecionou vezes demais.",
-      "empty_response": "O servidor encerrou a conexão sem enviar uma resposta.",
-      "blocked_by_policy": "A página mandou o Otto para um endereço que ele não pode visitar (como uma rede privada), então o Otto parou por segurança.",
-      "tunnel_failed": "Não foi possível abrir a conexão segura do Otto com o site.",
-      "denial_log_incomplete": "A conexão segura do Otto com o site foi recusada, mas o registro de recusas estava incompleto, então não foi possível confirmar o motivo.",
-      "page_crashed": "A página travou durante o carregamento.",
-      "request_limit": "A página fez mais requisições do que o Otto permite em um teste.",
-      "navigation_failed": "Não foi possível carregar a página."
     }
   },
   "metadata": {
@@ -518,181 +257,8 @@
       "faq": "Dúvidas",
       "logIn": "Entrar",
       "copyright": "© 2026 Otto.",
-      "iconCredit": "Ícones: <link>Solar</link>, de 480 Design (<license>CC BY 4.0</license>)."
-    }
-  },
-  "faq": {
-    "eyebrow": "Dúvidas",
-    "title": "Perguntas, respondidas.",
-    "q1": "Que tipo de app o Otto consegue testar?",
-    "a1": "Qualquer app web com URL pública. Ele foi feito para apps criados com ferramentas como Lovable, Bolt, Replit, Cursor e Claude Code, mas funciona igual em apps escritos à mão.",
-    "q2": "O Otto vai mudar alguma coisa no meu site?",
-    "a2": "O Otto usa dados falsos e evita tudo o que não tem volta: nada de pagamentos reais, mensagens reais ou apagar dados. Mesmo assim, se puder, use uma versão de teste do seu app.",
-    "q3": "Relatório sem problemas quer dizer que meu app não tem bugs?",
-    "a3": "Não. Quer dizer que o Otto não encontrou problemas nas verificações que fez. Todo relatório lista o que não foi testado, para você saber onde olhar depois.",
-    "q4": "O Otto é uma auditoria de segurança?",
-    "a4": "Não. O Otto não faz teste de invasão (pentest) nem certifica segurança, privacidade ou acessibilidade. Ele encontra os bugs que um usuário de verdade encontraria.",
-    "q5": "Preciso dar minha senha para o Otto?",
-    "a5": "Não. Nunca passe para o Otto o login de uma conta real ou de produção. Se quiser testar o login, use uma conta de teste descartável.",
-    "q6": "O que acontece com as capturas de tela?",
-    "a6": "Os campos de senha, e-mail e cartão são mascarados antes de a captura ser salva, e as capturas são apagadas depois de 30 dias.",
-    "q7": "Posso testar um site que não é meu?",
-    "a7": "Só com a permissão explícita do dono. O Otto pede essa confirmação antes de cada projeto novo."
-  },
-  "scan": {
-    "cancel": {
-      "pending": "Cancelando…",
-      "button": "Cancelar análise",
-      "title": "Cancelar esta análise?",
-      "description": "O Otto vai parar de testar. Nada no seu site será alterado.",
-      "keep": "Continuar analisando"
-    },
-    "cancelled": {
-      "title": "Análise cancelada",
-      "description": "Nada no seu site foi alterado.",
-      "again": "Analisar de novo",
-      "back": "Voltar ao projeto"
-    },
-    "checks": {
-      "title": "Verificações",
-      "unavailable": "Ainda não disponível",
-      "running": "Em andamento",
-      "done": "Concluída",
-      "waiting": "Aguardando"
-    },
-    "copyId": {
-      "label": "Copiar ID da análise",
-      "error": "Não foi possível copiar. Selecione o ID e copie manualmente."
-    },
-    "details": {
-      "title": "Detalhes",
-      "finalUrl": "URL final",
-      "httpStatus": "Status HTTP",
-      "redirects": "Redirecionamentos",
-      "show": "Mostrar",
-      "hide": "Ocultar",
-      "pageTitle": "Título da página",
-      "loadTime": "Tempo de carregamento",
-      "dom": "(DOM {time})"
-    },
-    "evidence": {
-      "truncated": "Mostrando os primeiros {count}. Pode haver mais.",
-      "tabConsole": "Console ({count})",
-      "tabErrors": "Erros da página ({count})",
-      "tabNetwork": "Rede ({count})",
-      "emptyConsole": "Nenhum erro ou aviso no console.",
-      "emptyErrors": "Nenhum erro não tratado.",
-      "emptyNetwork": "Nenhuma requisição falhou nem respondeu com erro.",
-      "levelError": "erro",
-      "levelWarning": "aviso",
-      "failed": "falhou",
-      "blocked": "Bloqueada por segurança"
-    },
-    "failed": {
-      "title": "O Otto não conseguiu testar seu app",
-      "footnote": "Nada no seu site foi alterado.",
-      "retry": "Tentar de novo",
-      "back": "Voltar ao projeto",
-      "scanId": "ID da análise: <code>{id}</code>",
-      "support": {
-        "targetBlocked": "Isso não é um bug no seu app. Por segurança, o Otto só visita endereços públicos.",
-        "invalidTarget": "Isso não é um bug no seu app. Confira o endereço salvo neste projeto.",
-        "ourSide": "O problema foi do nosso lado, não é um bug no seu app."
-      }
-    },
-    "notTested": {
-      "title": "O que o Otto não testou",
-      "none": "O Otto fez todas as verificações que tem.",
-      "reason": "Ainda não disponível",
-      "footnote": "Um relatório sem problemas só quer dizer que o Otto não encontrou problemas nas verificações que fez."
-    },
-    "progress": {
-      "stopping": "Parando a análise…",
-      "breadcrumb": "Trilha de navegação",
-      "dashboard": "Painel",
-      "scan": "Análise",
-      "heading": "Análise em andamento",
-      "started": "Começou <num>{time}</num>",
-      "offline": "Conexão perdida. Tentando de novo…",
-      "leave": "Você pode sair desta página. O relatório estará no seu painel."
-    },
-    "prompt": {
-      "title": "Prompt de correção",
-      "copy": "Copiar prompt",
-      "copied": "Copiado",
-      "copiedToast": "Copiado. Cole no Cursor ou no Claude Code.",
-      "error": "Não foi possível copiar. Selecione o texto e copie manualmente."
-    },
-    "report": {
-      "breadcrumb": "Trilha de navegação",
-      "dashboard": "Painel",
-      "report": "Relatório",
-      "runAgain": "Analisar de novo",
-      "headline": {
-        "passed": "Sua página carregou bem.",
-        "failed": "Sua página retornou um erro.",
-        "inconclusive": "O Otto não conseguiu verificar sua página."
-      },
-      "meta": "<dateTag>{date}</dateTag> · {viewports}",
-      "metaWithDuration": "<dateTag>{date}</dateTag> · levou {duration} · {viewports}",
-      "summary": {
-        "status": "Status",
-        "loadTime": "Tempo de carregamento",
-        "consoleErrors": "Erros do console"
-      },
-      "disclaimer": "Este relatório cobre só as verificações que o Otto fez. Ele não garante que seu app esteja livre de bugs. Veja o que não foi testado <link>mais abaixo</link>.",
-      "checked": "O que verificamos: se {url} abre num navegador de verdade.",
-      "noResults": "O Otto terminou, mas não há resultados de verificações para mostrar.",
-      "what": {
-        "failedTitle": "Sua página respondeu com um erro ({status})",
-        "failedText": "O servidor respondeu com HTTP {status}{redirects, plural, =0 {} one { após # redirecionamento} other { após # redirecionamentos}}.",
-        "passedText": "A página carregou com HTTP {status}{redirects, plural, =0 {} one { após # redirecionamento} other { após # redirecionamentos}}.",
-        "inconclusiveTitle": "O Otto não conseguiu verificar esta página",
-        "notNecessarily": "Isso não é necessariamente um bug no seu app.",
-        "blockedByPolicy": "Seu site redirecionou o Otto para um endereço que ele não pode visitar (como uma rede privada), então paramos por segurança."
-      }
-    },
-    "reportMenu": {
-      "copied": "Link do relatório copiado.",
-      "error": "Não foi possível copiar. Copie o endereço pelo seu navegador.",
-      "more": "Mais ações",
-      "copyLink": "Copiar link do relatório",
-      "back": "Voltar ao projeto"
-    },
-    "resultLine": {
-      "active": "O Otto está nessa…",
-      "failed": "O Otto não conseguiu testar este app.",
-      "cancelled": "Análise cancelada.",
-      "checkPrefix": "Carregamento da página:",
-      "consoleErrors": "{count, plural, one {# erro no console} other {# erros no console}}"
-    },
-    "latest": {
-      "none": "Ainda não analisado.",
-      "label": "Última análise · <timeTag>{time}</timeTag>"
-    },
-    "run": {
-      "blockedHere": "Espere a análise atual terminar ou cancele-a.",
-      "blockedElsewhere": "Você já tem uma análise em andamento em outro projeto.",
-      "running": "Análise em andamento",
-      "starting": "Iniciando…",
-      "button": "Iniciar análise"
-    },
-    "screenshot": {
-      "title": "Captura de tela",
-      "desktop": "Desktop",
-      "open": "Abrir a captura em tamanho real",
-      "alt": "Captura de tela da página no desktop",
-      "altWithUrl": "Captura de tela de {url} no desktop",
-      "loadError": "Não foi possível carregar a captura de tela.",
-      "retry": "Tentar de novo",
-      "none": "Não há captura de tela para esta verificação.",
-      "retention": "As capturas de tela são apagadas depois de 30 dias.",
-      "masked": "Os campos de senha, e-mail e cartão são mascarados."
-    },
-    "steps": {
-      "label": "Etapas da análise",
-      "done": "(concluída)",
-      "current": "(em andamento)"
+      "iconCredit": "Ícones: <link>Solar</link>, de 480 Design (<license>CC BY 4.0</license>).",
+      "privacy": "Privacidade"
     }
   },
   "studio": {
@@ -938,7 +504,7 @@
     "landing": {
       "chip": "Para criadores de conteúdo",
       "title1": "Sua IA planeja.",
-      "title2": "O <dino>Otto</dino> organiza.",
+      "title2": "O <otto>Otto</otto> organiza.",
       "subtitle": "Peça ao Claude para montar sua semana de vídeos. Os cartões aparecem no seu quadro e no seu calendário.",
       "start": "Começar",
       "networks": "Para TikTok, YouTube, Instagram, X e LinkedIn.",
@@ -1338,6 +904,9 @@
       "replace": "Trocar",
       "applied": "Modelo aplicado.",
       "undo": "Desfazer",
+      "undoNothing": "Nada foi desfeito: o texto mudou depois do modelo.",
+      "undoOnlyHook": "O gancho voltou. O roteiro ficou, porque mudou depois do modelo.",
+      "undoOnlyScript": "O roteiro voltou. O gancho ficou, porque mudou depois do modelo.",
       "delete": "Excluir modelo",
       "deleteTitle": "Excluir este modelo?",
       "deleteText": "Os cartões que usaram este modelo não mudam. Séries com ele passam a criar cartões sem roteiro.",
@@ -1413,7 +982,25 @@
       "failedBody": "Deixe o Otto aberto: ele continua tentando.",
       "conflict": "“{title}” mudou em outro lugar",
       "conflictBody": "Abra o cartão e escolha qual versão fica.",
-      "open": "Abrir cartão"
+      "open": "Abrir cartão",
+      "signedOut": "Sua sessão terminou e há texto sem salvar",
+      "signedOutBody": "“Entrar de novo” abre outra aba, e o texto continua nesta. Use a mesma conta. Cartão novo, série ou modelo: ao voltar, salve de novo.",
+      "signedOutBodyApp": "Copie o texto antes de entrar de novo: esta tela vai trocar, e o que não foi salvo se perde. Depois, cole de volta.",
+      "copyText": "Copiar texto",
+      "signInAgain": "Entrar de novo",
+      "textCopied": "Texto copiado.",
+      "copyFailed": "Não deu para copiar. Tente de novo ou selecione o texto na tela e copie."
+    },
+    "accessReset": {
+      "title": "Agora você entra com o {provider}",
+      "text": "Os cartões desta conta continuam aqui.",
+      "why": "Para que só você tenha acesso, o Otto desligou as entradas antigas:",
+      "password": "<b>Senha antiga:</b> não vale mais.",
+      "devices": "<b>Outros aparelhos:</b> entre de novo com o {provider}.",
+      "claude": "<b>Claude:</b> conecte de novo para ele voltar ao seu quadro.",
+      "connect": "Conectar ao Claude",
+      "later": "Agora não",
+      "done": "Entendi"
     }
   }
 }

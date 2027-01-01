@@ -47,7 +47,7 @@ export function localToday(now: Date = new Date()): string {
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
-export class DinoApi {
+export class OttoApi {
   constructor(
     private readonly config: Config,
     private readonly fetchImpl: Fetch = fetch,
@@ -119,7 +119,7 @@ export class DinoApi {
           authorization: `Bearer ${this.config.token}`,
           accept: "application/json",
           ...(binary
-            ? { "content-type": binary.contentType, "x-dino-file-name": binary.fileName }
+            ? { "content-type": binary.contentType, "x-otto-file-name": binary.fileName }
             : body === undefined
               ? {}
               : { "content-type": "application/json" }),

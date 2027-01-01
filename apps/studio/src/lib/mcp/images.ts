@@ -1,5 +1,5 @@
-import { IMAGE_LIMITS, IMAGE_MIME_TYPES, type ImageMimeType } from "@dino/shared";
-import { stripImageMetadata } from "@dino/shared/image-metadata";
+import { IMAGE_LIMITS, IMAGE_MIME_TYPES, type ImageMimeType } from "@otto/shared";
+import { stripImageMetadata } from "@otto/shared/image-metadata";
 import { callRpc, run, UUID, type McpDeps } from "./handlers";
 import { mcpError, mcpJson } from "./response";
 
@@ -132,7 +132,7 @@ export function handleAddCardImage(
         p_card_id: id,
         p_mime: mime,
         p_size: clean.bytes.byteLength,
-        p_name: cleanFileName(request.headers.get("x-dino-file-name")),
+        p_name: cleanFileName(request.headers.get("x-otto-file-name")),
       },
       "none",
     );

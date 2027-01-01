@@ -10,6 +10,7 @@ import { LinkErrorNotice } from "@/components/auth/link-error-notice";
 import { Button } from "@/components/ui/button";
 import { pageTitle, resolveLocale } from "@/i18n/server";
 import { isEmailDeliveryOn } from "@/lib/auth/email-delivery";
+import { enabledSocialProviders } from "@/lib/auth/social";
 import type { Locale } from "@/i18n/locales";
 
 export async function generateMetadata({
@@ -29,25 +30,36 @@ async function ForgotContent({
   searchParams: PageProps<"/[locale]/forgot-password">["searchParams"];
 }) {
   await connection();
-  if (!(await isEmailDeliveryOn())) {
+  const [canSend, providers] = await Promise.all([isEmailDeliveryOn(), enabledSocialProviders()]);
+  const tSocial = await getTranslations({ locale, namespace: "auth.social" });
+  // Quem entra com o Google não precisa de senha, com ou sem envio de e-mail.
+  const socialNote =
+    providers.length > 0 ? (
+      <p className="mt-6 text-center text-[13px] text-muted-foreground">{tSocial("forgotNote")}</p>
+    ) : null;
+  if (!canSend) {
     const t = await getTranslations({ locale, namespace: "auth.forgot" });
     const tMessage = await getTranslations({ locale, namespace: "forms.message" });
     return (
       <>
         {top}
         <AuthHeading title={t("title")} description={tMessage("reset_unavailable")} />
+        {socialNote}
       </>
     );
   }
   return (
-    <ForgotPasswordForm
-      top={top}
-      notice={
-        <Suspense fallback={null}>
-          <LinkErrorNotice searchParams={searchParams} />
-        </Suspense>
-      }
-    />
+    <>
+      <ForgotPasswordForm
+        top={top}
+        notice={
+          <Suspense fallback={null}>
+            <LinkErrorNotice searchParams={searchParams} />
+          </Suspense>
+        }
+      />
+      {socialNote}
+    </>
   );
 }
 

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { getCardsClient } from "@/lib/cards/client";
 import { isConnected, TOKEN_COLUMNS, type ApiTokenRow } from "@/lib/cards/tokens";
 
-const TOKENS_CHANGED = "dino:tokens-changed";
+const TOKENS_CHANGED = "otto:tokens-changed";
 
 /** O /connect chama isto depois de criar ou revogar um token: a barra lateral relê na hora. */
 export function notifyTokensChanged(): void {

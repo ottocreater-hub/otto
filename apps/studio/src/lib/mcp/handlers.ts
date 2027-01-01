@@ -6,7 +6,7 @@ import {
   isIsoDate,
   type Card,
   type McpErrorCode,
-} from "@dino/shared";
+} from "@otto/shared";
 import { bearerToken } from "./auth";
 import { rpcErrorResponse, type FieldScope, type RpcError } from "./errors";
 import { logMcp } from "./log";

@@ -1,8 +1,8 @@
-import { isApiToken } from "@dino/shared";
+import { isApiToken } from "@otto/shared";
 
 /**
  * Extrai o token do cabeçalho `Authorization: Bearer <token>`. Só esse cabeçalho autentica: cookie de sessão é
- * ignorado. Devolve `null` quando falta ou o formato não é `dino_` + 64 hex (aí a rota responde 401 sem tocar no banco).
+ * ignorado. Devolve `null` quando falta ou o formato não é `otto_` + 64 hex (aí a rota responde 401 sem tocar no banco).
  */
 export function bearerToken(request: Request): string | null {
   const header = request.headers.get("authorization");

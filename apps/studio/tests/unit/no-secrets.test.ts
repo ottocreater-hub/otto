@@ -21,7 +21,7 @@ const FORBIDDEN = [
   ["SERVICE", "ROLE"].join("_"),
 ];
 
-describe("apps/web não usa secret key do Supabase", () => {
+describe("apps/studio não usa secret key do Supabase", () => {
   it("nenhum arquivo de src/ menciona service role ou secret key", () => {
     const offenders = sourceFiles(SRC).filter((file) => {
       const text = readFileSync(file, "utf8");

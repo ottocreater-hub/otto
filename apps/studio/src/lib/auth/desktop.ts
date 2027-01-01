@@ -1,5 +1,5 @@
 /** Login do aplicativo pelo navegador: formatos aceitos e endereços. Sem segredo nenhum aqui. */
-import { DESKTOP_AUTHORIZE_PATH, safeNextPath } from "@/lib/auth/paths";
+import { DESKTOP_AUTHORIZE_PATH, DESKTOP_EXPIRED_PATH, safeNextPath } from "@/lib/auth/paths";
 
 /** Cookie curto com o pedido do aplicativo (o mesmo prazo que o app espera: 10 min). */
 export const DESKTOP_NEXT_COOKIE = "otto-desktop-next";
@@ -12,6 +12,16 @@ export function desktopCookie() {
     path: "/",
     maxAge: 10 * 60,
   };
+}
+
+/**
+ * Segundo cookie, de 1 hora, que guarda só "veio do aplicativo". Sobrando sem o pedido de 10 minutos, o pedido
+ * venceu: a pessoa vê isso em vez do quadro. Como o outro, só escolhe destino, nunca libera nada.
+ */
+export const DESKTOP_SEEN_COOKIE = "otto-desktop-seen";
+
+export function desktopSeenCookie() {
+  return { ...desktopCookie(), maxAge: 60 * 60 };
 }
 
 const STATE = /^[A-Za-z0-9_-]{16,128}$/;
@@ -51,4 +61,19 @@ export function isDesktopApp(userAgent: string | null): boolean {
 /** Versão do aplicativo que o user agent anuncia, ou `null` no navegador. Como `isDesktopApp`, só muda texto e aparência. */
 export function desktopVersion(userAgent: string | null): string | null {
   return /\bOttoDesktop\/(\d+(?:\.\d+){0,2})/.exec(userAgent ?? "")?.[1] ?? null;
+}
+
+/**
+ * Para onde ir depois de entrar. `asked` é o `next` do endereço ou do formulário; `pending`, o pedido do aplicativo
+ * ainda no prazo. Um `next` para o aplicativo sem o pedido no prazo também venceu: o app já não aceita essa volta.
+ */
+export function afterSignInPath(
+  asked: string | null | undefined,
+  pending: string | null,
+  fromApp: boolean,
+  fallback: string,
+): string {
+  const wanted = asked || pending;
+  if (fromApp && !pending && (!wanted || pendingDesktopPath(wanted))) return DESKTOP_EXPIRED_PATH;
+  return asked ? safeNextPath(asked) : (pending ?? fallback);
 }

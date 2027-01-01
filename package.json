@@ -10,9 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter studio dev",
-    "dev:web": "pnpm --filter web dev",
     "build": "pnpm --filter studio build",
-    "build:web": "pnpm --filter web build",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
@@ -25,11 +23,7 @@
     "env:local": "node scripts/env-local.mjs",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "mcp:build": "pnpm --filter @dino/mcp build",
-    "infra:build": "pnpm --filter @dino/egress-proxy build && pnpm --filter @dino/worker build:browser && pnpm --filter @dino/worker build:orchestrator",
-    "lab:up": "node infra/lab-env.mjs && pnpm infra:build && docker compose -f infra/docker-compose.test.yml up -d --build --wait",
-    "lab:down": "docker compose -f infra/docker-compose.test.yml down -v && node infra/lab-env.mjs --remove",
-    "lab:smoke": "DINO_TEST_COMPOSE=1 pnpm --filter @dino/egress-proxy test:smoke && DINO_TEST_COMPOSE=1 pnpm --filter @dino/worker test:smoke"
+    "mcp:build": "pnpm --filter @otto/mcp build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

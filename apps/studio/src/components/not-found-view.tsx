@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -24,7 +24,7 @@ export function NotFoundView() {
       <Empty className="flex-none">
         <EmptyHeader>
           <EmptyMedia>
-            <DinoMascot pose="lost" className="size-36 md:size-44" sizes="176px" priority />
+            <OttoMascot pose="lost" className="size-36 md:size-44" sizes="176px" priority />
           </EmptyMedia>
           <EmptyTitle>
             <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">{t("title")}</h1>

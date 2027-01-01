@@ -1,8 +1,8 @@
 "use client";
 
-import { TEMPLATE_LIMITS } from "@dino/shared/creators";
+import { TEMPLATE_LIMITS } from "@otto/shared/creators";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { toast } from "sonner";
 import { LayersIcon } from "@/components/icons";
 import { ConfirmDialog } from "@/components/studio/series/confirm-dialog";
@@ -31,6 +31,7 @@ import { cardTemplateSaver } from "@/lib/series/card-template-save";
 import { ownTemplateRef } from "@/lib/series/model";
 import { settleClosed } from "@/lib/series/retry-safe";
 import { templatesTable } from "@/lib/series/store";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 type Picked = TemplateDraft & { name: string };
 
@@ -44,7 +45,7 @@ function TemplateOptions({ onPick }: { onPick: (picked: Picked) => void }) {
 
   const option = (key: string, name: string, draft: TemplateDraft) => (
     <DropdownMenuItem key={key} className={ITEM} onSelect={() => onPick({ ...draft, name })}>
-      <span className="min-w-0 break-words">{name}</span>
+      <span className="min-w-0 wrap-anywhere">{name}</span>
     </DropdownMenuItem>
   );
 
@@ -170,14 +171,24 @@ export function SaveTemplateDialog({
   open,
   onOpenChange,
   card,
+  returnTo,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   card: CardText;
+  /** Aberto por um menu, que já fechou: sem isto o foco do teclado se perde ao sair. */
+  returnTo?: RefObject<HTMLElement | null>;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-sm:p-4 motion-reduce:animate-none! *:min-w-0">
+      <DialogContent
+        className="max-sm:p-4 motion-reduce:animate-none! *:min-w-0"
+        onCloseAutoFocus={(e) => {
+          if (!returnTo?.current) return;
+          e.preventDefault();
+          returnTo.current.focus();
+        }}
+      >
         {/* Desmonta ao fechar: cada abertura começa do cartão como ele está. */}
         <SaveTemplateForm card={card} onClose={() => onOpenChange(false)} />
       </DialogContent>
@@ -204,6 +215,11 @@ function SaveTemplateForm({ card, onClose }: { card: CardText; onClose: () => vo
   }, []);
   const input = useRef<HTMLInputElement>(null);
   const noName = name.trim() === "";
+  // Nome trocado, ou um envio que falhou: ainda não está salvo.
+  useUnsavedWork({
+    pending: () => name !== card.title.slice(0, TEMPLATE_LIMITS.name) || error !== null,
+    text: () => (name.trim() ? `${t("name")}: ${name.trim()}` : ""),
+  });
 
   async function submit(e: FormEvent) {
     e.preventDefault();

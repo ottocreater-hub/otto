@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LanguageMenu } from "@/components/app/language-menu";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import { resolveLocale } from "@/i18n/server";
 import { Wordmark } from "@/components/wordmark";
 
@@ -34,7 +34,7 @@ async function BrandPanel() {
   return (
     <aside aria-hidden="true" className="hidden p-3 lg:block desktop:hidden">
       <div className="flex h-full flex-col items-center justify-center rounded-[20px] bg-accent px-10 py-12 text-center">
-        <DinoMascot pose="hero" className="w-80" sizes="320px" priority />
+        <OttoMascot pose="hero" className="w-80" sizes="320px" priority />
         <p className="mt-6 max-w-[14ch] text-[40px] leading-[46px] font-semibold tracking-[-0.022em] text-balance">
           {t("tagline")}
         </p>

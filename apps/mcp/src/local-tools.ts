@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DinoApi } from "./api-client.js";
+import type { OttoApi } from "./api-client.js";
 import { readImageFile } from "./image-file.js";
 import type { Logger } from "./logger.js";
 import { buildCardTools, guard, type ToolDefinition } from "./tools.js";
@@ -15,7 +15,7 @@ const addImageInput = {
     ),
 };
 
-function addCardImageTool(api: DinoApi, logger: Logger): ToolDefinition {
+function addCardImageTool(api: OttoApi, logger: Logger): ToolDefinition {
   return {
     name: "add_card_image",
     title: "Attach an image file to a card",
@@ -42,7 +42,7 @@ function addCardImageTool(api: DinoApi, logger: Logger): ToolDefinition {
 }
 
 /** Ferramentas do conector local: as de cartões mais o envio de imagem do computador. */
-export function buildTools(api: DinoApi, logger: Logger): ToolDefinition[] {
+export function buildTools(api: OttoApi, logger: Logger): ToolDefinition[] {
   const cards = buildCardTools(api, logger, "local");
   const move = cards.findIndex((tool) => tool.name === "move_card");
   return [...cards.slice(0, move), addCardImageTool(api, logger), ...cards.slice(move)];

@@ -28,6 +28,8 @@ export { LayersIcon as LayersDuotoneIcon } from "@solar-icons/react/bold-duotone
 export { ChartIcon } from "@solar-icons/react/linear/chart";
 export { ChartIcon as ChartDuotoneIcon } from "@solar-icons/react/bold-duotone/chart";
 export { PlugIcon } from "@solar-icons/react/linear/plug";
+export { LockKeyholeIcon as LockIcon } from "@solar-icons/react/linear/lock-keyhole";
+export { ShieldCheckIcon as ShieldIcon } from "@solar-icons/react/linear/shield-check";
 export { PlugIcon as PlugDuotoneIcon } from "@solar-icons/react/bold-duotone/plug";
 export { DocumentTextIcon as DocumentIcon } from "@solar-icons/react/linear/document-text";
 export { DocumentTextIcon as DocumentDuotoneIcon } from "@solar-icons/react/bold-duotone/document-text";

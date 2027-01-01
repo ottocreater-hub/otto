@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApiError, type DinoApi } from "./api-client";
+import { ApiError, type OttoApi } from "./api-client";
 import {
   LIMITS,
   MAX_BULK,
@@ -142,7 +142,7 @@ export type ConnectorKind = "local" | "remote";
  * Este arquivo não pode importar nada do Node: o studio o usa na conexão remota.
  */
 export function buildCardTools(
-  api: DinoApi,
+  api: OttoApi,
   logger: Logger,
   kind: ConnectorKind,
 ): ToolDefinition[] {

@@ -1,6 +1,6 @@
 "use client";
 
-import { TEMPLATE_LIMITS } from "@dino/shared/creators";
+import { TEMPLATE_LIMITS } from "@otto/shared/creators";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { CloseIcon } from "@/components/icons";
@@ -14,10 +14,11 @@ import type { ScriptTemplate, TemplateFields } from "@/lib/series/model";
 import { retrySafeCreate, settleClosed } from "@/lib/series/retry-safe";
 import { templatesTable } from "@/lib/series/store";
 import { ConfirmDialog } from "./confirm-dialog";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 /** O mesmo painel solto da ficha do cartão (`card-sheet.tsx`). */
 const PANEL =
-  "outline-none gap-0 duration-[250ms] ease-[var(--ease-dino)] motion-reduce:animate-none! data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
+  "outline-none gap-0 duration-[250ms] ease-[var(--ease-otto)] motion-reduce:animate-none! data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
 
 export const sameTemplate = (row: ScriptTemplate, fields: TemplateFields) =>
   row.name === fields.name && row.hook === fields.hook && row.script === fields.script;
@@ -68,6 +69,17 @@ export function TemplateSheet({
   const writingAt = useRef<Element | null>(null);
 
   const dirty = name !== start.name || hook !== start.hook || script !== start.script;
+  useUnsavedWork({
+    pending: () => open && dirty,
+    text: () =>
+      [
+        name.trim() ? `${t("name")}: ${name.trim()}` : "",
+        hook.trim() ? `${tc("hook")}:\n${hook}` : "",
+        script.trim() ? `${tc("script")}:\n${script}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+  });
   const noName = name.trim() === "";
   const noText = hook.trim() === "" && script.trim() === "";
 

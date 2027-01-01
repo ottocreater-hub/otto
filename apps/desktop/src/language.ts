@@ -1,11 +1,11 @@
 /**
- * O idioma do app é o do site, guardado no cookie `dino_locale`. Na primeira abertura, o app grava
+ * O idioma do app é o do site, guardado no cookie `otto_locale`. Na primeira abertura, o app grava
  * o do computador, para a primeira tela e o menu não saírem em idiomas diferentes. É o único cookie
  * que o app lê, sempre pelo nome: os de sessão nunca são listados nem lidos.
  */
 import type { Locale } from "./i18n";
 
-export const LOCALE_COOKIE = "dino_locale";
+export const LOCALE_COOKIE = "otto_locale";
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 export interface CookieJar {

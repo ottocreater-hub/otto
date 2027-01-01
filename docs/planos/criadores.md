@@ -1,5 +1,7 @@
 # Plano: plataforma de criadores (demo local, 16/12 às 7h)
 
+> O verificador de sites ("scanner") saiu do código em 01/01/2027. As citações a ele, a `apps/web` e às specs antigas ficam como histórico.
+
 **Autora:** Helena (Tech Lead), 16/12/2026, 01h20. **Pedido:** Fernando (msg 52e65bee). **Design:** Marina, `docs/design/studio/telas.md`.
 **Meta:** o dono abre `http://localhost:3000`, cria conta, gera um token, liga o Claude e pede "monta minha semana de vídeos". Os cartões aparecem no quadro e no calendário em até 5 segundos, sem recarregar.
 
@@ -14,7 +16,7 @@
 ```
 apps/studio   Next 16 (cópia enxuta do apps/web: auth, i18n en/es/pt-BR, shadcn, marca). Porta 3000.  Pedro
   src/app/api/mcp/*      API do conector, autenticada pelo token pessoal                         Júlia
-apps/mcp      servidor MCP stdio (@dino/mcp), build único em dist/dino-mcp.mjs                         Caio
+apps/mcp      servidor MCP stdio (@otto/mcp), build único em dist/otto-mcp.mjs                         Caio
 supabase/migrations/20261216000100_creators_cards_tokens.sql  + supabase/tests/creators.test.sql      Júlia
 ```
 
@@ -23,7 +25,7 @@ supabase/migrations/20261216000100_creators_cards_tokens.sql  + supabase/tests/c
 - Fluxo de dados:
 
 ```
-Claude (Desktop/Code) --stdio--> apps/mcp --HTTP localhost, Authorization: Bearer dino_...-->
+Claude (Desktop/Code) --stdio--> apps/mcp --HTTP localhost, Authorization: Bearer otto_...-->
   apps/studio /api/mcp/* --RPC com a chave publishable (anon)--> funções mcp_* (security definer, validam o hash)
 Navegador --sessão Supabase + RLS--> content_cards / api_tokens (create_api_token, revoke_api_token)
 ```
@@ -76,7 +78,7 @@ Base: `http://localhost:3000/api/mcp`. Cada rota chama a RPC correspondente com 
 - `CardInput` exige `title` e `platform`; os outros campos são opcionais. Uma chave desconhecida é recusada.
 
 **Regras da rota:**
-- **Autenticação:** só `Authorization: Bearer <token>`. Cookie de sessão é ignorado e nunca autentica estas rotas. Sem o cabeçalho, ou com formato fora de `^dino_[0-9a-f]{64}$`: 401, sem chamar o banco.
+- **Autenticação:** só `Authorization: Bearer <token>`. Cookie de sessão é ignorado e nunca autentica estas rotas. Sem o cabeçalho, ou com formato fora de `^otto_[0-9a-f]{64}$`: 401, sem chamar o banco.
 - **Validação de entrada:** o corpo vai até 1 MB (`content-length` e leitura limitada). JSON inválido dá 400. Um `{id}` que não é UUID dá 404.
 - **Erros:** o corpo é sempre `{ error: { code, message, field? } }`. Postgres → HTTP:
   - `28000` → 401 `invalid_token`;
@@ -92,7 +94,7 @@ Base: `http://localhost:3000/api/mcp`. Cada rota chama a RPC correspondente com 
 
 ## 4. Conector MCP (Caio, `apps/mcp`)
 
-- **Configuração:** stdio; `DINO_TOKEN` é obrigatório; `DINO_API_URL` tem padrão `http://localhost:3000`. HTTP só para loopback, https para o resto, `redirect: "error"`. O rascunho já faz isso.
+- **Configuração:** stdio; `OTTO_TOKEN` é obrigatório; `OTTO_API_URL` tem padrão `http://localhost:3000`. HTTP só para loopback, https para o resto, `redirect: "error"`. O rascunho já faz isso.
 - **Log e erros:** log só em stderr, com o token mascarado. A mensagem de erro para o Claude nunca traz o token nem o corpo cru do servidor.
 - **Ferramentas (contrato):**
 
@@ -108,10 +110,10 @@ Base: `http://localhost:3000/api/mcp`. Cada rota chama a RPC correspondente com 
   - dizem os valores aceitos de rede e de status, o formato de data e o limite de 50 por lote;
   - dizem que o conteúdo (gancho, roteiro, legenda) deve ser escrito no idioma do usuário;
   - para "monte minha semana", o Claude deve usar `create_cards` com uma data por cartão.
-- **Limites por campo:** os mesmos de `@dino/shared`, não um `MAX_TEXT` único.
+- **Limites por campo:** os mesmos de `@otto/shared`, não um `MAX_TEXT` único.
 - **Instalação** (README em `apps/mcp/README.md`, mais o texto que o Pedro mostra na `/connect`). Confira a sintaxe real no Mac com `claude mcp add --help`.
-  - Claude Code: `claude mcp add dino -e DINO_TOKEN=<token> -e DINO_API_URL=http://localhost:3000 -- <node> <repo>/apps/mcp/dist/dino-mcp.mjs`
-  - Claude Desktop: `~/Library/Application Support/Claude/claude_desktop_config.json` → `mcpServers.dino = { command: <node>, args: [<arquivo>], env: { DINO_TOKEN, DINO_API_URL } }`. Reiniciar o app.
+  - Claude Code: `claude mcp add otto -e OTTO_TOKEN=<token> -e OTTO_API_URL=http://localhost:3000 -- <node> <repo>/apps/mcp/dist/otto-mcp.mjs`
+  - Claude Desktop: `~/Library/Application Support/Claude/claude_desktop_config.json` → `mcpServers.otto = { command: <node>, args: [<arquivo>], env: { OTTO_TOKEN, OTTO_API_URL } }`. Reiniciar o app.
   - `<node>` é o caminho **absoluto** do node: o Claude Desktop aberto pelo Finder não vê o PATH do terminal (nvm).
   - Avisar na tela que o token fica gravado nesse arquivo de configuração local.
 - **Testes:** um teste de stdio com `initialize`, `tools/list` e `tools/call` contra uma API falsa. Também verificar que o token não aparece em stderr nem em mensagens de erro.
@@ -135,24 +137,24 @@ Base: `http://localhost:3000/api/mcp`. Cada rota chama a RPC correspondente com 
 - **Datas:** `scheduled_date` é uma string `YYYY-MM-DD`. **Nunca** `new Date("YYYY-MM-DD")`, que lê como UTC e cai um dia antes no Brasil. Montar o calendário com aritmética de data local ou de strings. A semana começa na segunda.
 - **`/connect`:**
   - **Gerar o token:** pelo `create_api_token` via RPC. O token fica só em memória do componente, com um botão de copiar.
-  - **Instruções prontas:** os comandos do §4 já preenchidos com o token. O caminho do arquivo e o caminho do node vêm do servidor (`path.resolve(process.cwd(), "../mcp/dist/dino-mcp.mjs")` e `process.execPath`); não são segredo.
+  - **Instruções prontas:** os comandos do §4 já preenchidos com o token. O caminho do arquivo e o caminho do node vêm do servidor (`path.resolve(process.cwd(), "../mcp/dist/otto-mcp.mjs")` e `process.execPath`); não são segredo.
   - **Lista de tokens:** só prefixo e datas, com a ação de revogar.
   - **"Testar conexão":** opcional; corte se faltar tempo.
 - **Proteção do token:** ele nunca vai para URL, localStorage, sessionStorage, rascunho de troca de idioma (`data-no-draft`), log ou analytics.
 - **Conteúdo do cartão:** sempre texto (React escapa), nunca `dangerouslySetInnerHTML` nem markdown renderizado.
-- **Landing (`/{en|es|pt}`):** "Sua IA planeja. O Dino organiza.", com um CTA para `/signup`. Só promessas verdadeiras: nada de "publica nas redes" nem "ChatGPT e Gemini" como prontos; no máximo "em breve".
+- **Landing (`/{en|es|pt}`):** "Sua IA planeja. O Otto organiza.", com um CTA para `/signup`. Só promessas verdadeiras: nada de "publica nas redes" nem "ChatGPT e Gemini" como prontos; no máximo "em breve".
 - **Textos:** remover dos `messages/*.json` as chaves do scanner que a UI nova não usa. Os 3 idiomas precisam estar completos (o teste de mensagens já cobre).
 - **Dependência nova:** `@dnd-kit/core` (e `@dnd-kit/sortable`, se usar) com versão **exata**, só no `apps/studio`.
 
 ## 6. Divisão, branches e ordem de merge
 
-Cada um trabalha no próprio worktree em `../Dino-wt/<branch>`, sem push. Eu reviso e junto na `main` local nesta ordem:
+Cada um trabalha no próprio worktree em `../Otto-wt/<branch>`, sem push. Eu reviso e junto na `main` local nesta ordem:
 
 | # | Branch | Quem | Base | Entrega |
 |---|---|---|---|---|
 | 1 | `feat/studio-base` (628cc72) | Pedro | main | esqueleto (já pronto; junto agora) |
 | 2 | `docs/design-studio` | Marina | main | spec (junto agora) |
-| 3 | `feat/creators-db` | Júlia | main | migration + pgTAP + `@dino/shared/creators` + db types |
+| 3 | `feat/creators-db` | Júlia | main | migration + pgTAP + `@otto/shared/creators` + db types |
 | 4 | `feat/creators-api` | Júlia | main depois do #1 | `/api/mcp/*` + testes |
 | 5 | `feat/mcp-server` | Caio | main | servidor + README + testes |
 | 6 | `feat/studio-ui` | Pedro | main depois do #1 | quadro, calendário, cartão, `/connect`, landing |
@@ -181,7 +183,7 @@ Cada um trabalha no próprio worktree em `../Dino-wt/<branch>`, sem push. Eu rev
    - `/api/mcp/whoami`, `GET /api/mcp/cards`, `POST /api/mcp/cards/bulk`, `PATCH /api/mcp/cards/{id}`.
    As rotas da API podem receber um Bearer inválido: o 401 já compila a rota, sem criar dados.
 5. Conferir `curl -s -o /dev/null -w "%{http_code} %{num_redirects}" -L --max-redirs 5 http://localhost:3000/login`: tem que dar `200 0`.
-6. O conector tem timeout padrão de 30 s (Caio), configurável por `DINO_TIMEOUT_MS`.
+6. O conector tem timeout padrão de 30 s (Caio), configurável por `OTTO_TIMEOUT_MS`.
 
 **Corte se atrasar (nesta ordem):**
 1. arrastar no calendário;

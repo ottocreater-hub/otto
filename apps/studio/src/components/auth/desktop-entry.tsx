@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LoginForm } from "@/components/auth/login-form";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +14,18 @@ import { cn } from "@/lib/utils";
 export function DesktopEntry({
   next,
   canRecover,
+  social,
   notice,
 }: {
   next?: string;
   canRecover: boolean;
+  /** O site tem entrada com o Google: no aplicativo não há botão de marca, só a frase que manda ao navegador. */
+  social?: boolean;
   /** Aviso de link vencido: entre a frase e o botão. */
   notice: ReactNode;
 }) {
   const t = useTranslations("auth.desktop");
+  const tSocial = useTranslations("auth.social");
   const [withPassword, setWithPassword] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const used = useRef(false);
@@ -33,7 +37,7 @@ export function DesktopEntry({
 
   return (
     <div className="flex flex-col items-center text-center">
-      <DinoMascot
+      <OttoMascot
         pose="hero"
         className={withPassword ? "size-22" : "size-30"}
         sizes="120px"
@@ -52,7 +56,13 @@ export function DesktopEntry({
         )}
       >
         {withPassword ? (
-          <LoginForm next={next} canRecover={canRecover} autoFocus className="gap-3.5" />
+          <LoginForm
+            next={next}
+            canRecover={canRecover}
+            social={social}
+            autoFocus
+            className="gap-3.5"
+          />
         ) : (
           <Button asChild size="xl" className="w-full">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- não é página: o app intercepta */}
@@ -60,6 +70,9 @@ export function DesktopEntry({
           </Button>
         )}
       </div>
+      {social && !withPassword ? (
+        <p className="mt-2 text-[13px] text-muted-foreground">{tSocial("appHint")}</p>
+      ) : null}
       <Button
         ref={toggle}
         type="button"

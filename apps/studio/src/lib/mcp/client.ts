@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@dino/shared";
+import type { Database } from "@otto/shared";
 import { getSupabaseConfig } from "@/lib/env";
 
 /**

@@ -1,16 +1,14 @@
 {
-  "name": "@dino/shared",
+  "name": "@otto/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Pol\u00edticas e tipos compartilhados entre web e worker (URL/IP, sanitiza\u00e7\u00e3o, schemas, status).",
+  "description": "Tipos, schemas e regras compartilhados entre o site e o conector do Claude.",
   "exports": {
     ".": "./src/index.ts",
     "./schemas": "./src/schemas/index.ts",
     "./creators": "./src/creators.ts",
-    "./evidence": "./src/evidence.ts",
     "./image-metadata": "./src/image-metadata.ts",
-    "./server": "./src/server/index.ts",
     "./test-support/images": "./src/test-support/images.ts"
   },
   "scripts": {
@@ -24,7 +22,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "ipaddr.js": "^2.5.0",
     "zod": "^4.6.7"
   }
 }

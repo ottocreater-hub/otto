@@ -7,20 +7,26 @@ export default [
   ...base,
   {
     files: ["src/**/*.ts"],
-    ignores: ["src/server/**", "src/test-support/**", "src/**/*.test.ts"],
+    ignores: ["src/test-support/**", "src/**/*.test.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           paths: NODE_ONLY_MODULES.flatMap((name) => [
-            { name, message: "Módulo só de Node: mova o código para src/server/**." },
+            {
+              name,
+              message: "Módulo só de Node: não entra no código compartilhado com o navegador.",
+            },
             {
               name: `${name}/promises`,
-              message: "Módulo só de Node: mova o código para src/server/**.",
+              message: "Módulo só de Node: não entra no código compartilhado com o navegador.",
             },
           ]),
           patterns: [
-            { group: ["node:*"], message: "Imports node:* só são permitidos em src/server/**." },
+            {
+              group: ["node:*"],
+              message: "Imports node:* não entram no código compartilhado com o navegador.",
+            },
           ],
         },
       ],

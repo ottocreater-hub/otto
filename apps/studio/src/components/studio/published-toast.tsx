@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 
 /** Publicar comemora: o aviso traz o Otto contente. As outras etapas seguem com o aviso simples. */
 export function usePublishedToast() {
@@ -16,7 +16,7 @@ export function usePublishedToast() {
         duration: 6000,
         icon: (
           <span className="flex size-11 items-center justify-center rounded-full bg-accent">
-            <DinoMascot pose="done" className="size-9" sizes="36px" />
+            <OttoMascot pose="done" className="size-9" sizes="36px" />
           </span>
         ),
         action: { label: t("undo"), onClick: undo },

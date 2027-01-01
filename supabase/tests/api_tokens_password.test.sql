@@ -9,10 +9,12 @@ insert into auth.users (id, instance_id, aud, role, email, encrypted_password, r
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', k || '@pwrevoke.example.test',
        'hash-antigo-' || k, '{}', '{}', now(), now()
 from _u;
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at) select id, id, now(), now() from _u;
 create temp table _t (k text primary key, id uuid, token text);
 grant select, insert on _t to authenticated, anon;
 create function pg_temp.as_user(p_k text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated')::text, true)
+  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated','session_id',(select id from _u where k=p_k))::text, true)
 $$;
 grant execute on function pg_temp.as_user(text) to authenticated, anon;
 create function pg_temp.new_token(p_k text, p_name text) returns void language plpgsql as $$

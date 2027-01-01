@@ -11,6 +11,10 @@ function useTableList<R extends { id: string }>(table: { list: () => Promise<R[]
   const [state, setState] = useState<ListState>("loading");
   // a leitura mais antiga que uma gravação desta aba é descartada
   const turn = useRef(0);
+  const stateNow = useRef(state);
+  useEffect(() => {
+    stateNow.current = state;
+  }, [state]);
 
   /** `strict`: se a leitura falhar, mostra o erro de carga em vez de manter uma lista que pode estar velha. */
   const reload = useCallback(
@@ -46,14 +50,19 @@ function useTableList<R extends { id: string }>(table: { list: () => Promise<R[]
   }, [reload]);
 
   /** Depois de gravar aqui: põe (ou troca) a linha sem esperar a releitura. */
-  const put = useCallback((row: R) => {
-    turn.current++;
-    setRows((prev) =>
-      prev.some((r) => r.id === row.id)
-        ? prev.map((r) => (r.id === row.id ? row : r))
-        : [...prev, row],
-    );
-  }, []);
+  const put = useCallback(
+    (row: R) => {
+      turn.current++;
+      setRows((prev) =>
+        prev.some((r) => r.id === row.id)
+          ? prev.map((r) => (r.id === row.id ? row : r))
+          : [...prev, row],
+      );
+      // Gravou, então a rede voltou. Com a lista em erro (ou uma leitura que acabou de ser descartada), relê.
+      if (stateNow.current !== "ready") void reload();
+    },
+    [reload],
+  );
 
   const drop = useCallback((id: string) => {
     turn.current++;

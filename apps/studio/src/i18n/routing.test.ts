@@ -86,8 +86,14 @@ describe("hasScreen", () => {
     expect(screens.filter((screen) => !hasScreen(screen))).toEqual([]);
   });
 
-  it.each(["/nada", "/today/nada", "/cards", "/cards/a/b", "/login/x", "/waitlist", "/desktop"])(
-    "%s não é tela",
-    (path) => expect(hasScreen(path)).toBe(false),
-  );
+  it.each([
+    "/nada",
+    "/today/nada",
+    "/cards",
+    "/cards/a/b",
+    "/login/x",
+    "/waitlist",
+    "/desktop",
+    "/privacy/x",
+  ])("%s não é tela", (path) => expect(hasScreen(path)).toBe(false));
 });

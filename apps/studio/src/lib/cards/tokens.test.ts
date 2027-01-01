@@ -14,7 +14,7 @@ import {
 const row = (over: Partial<ApiTokenRow>): ApiTokenRow => ({
   id: "1",
   name: "n",
-  prefix: "dino_abcd1234",
+  prefix: "otto_abcd1234",
   created_at: "2026-12-16T09:00:00Z",
   last_used_at: null,
   revoked_at: null,

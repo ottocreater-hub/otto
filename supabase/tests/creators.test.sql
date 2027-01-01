@@ -9,12 +9,14 @@ grant select on _u to authenticated, anon;
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', k || '@creators.example.test', '{}', '{}', now(), now()
 from _u;
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at) select id, id, now(), now() from _u;
 create temp table _t (k text primary key, id uuid, token text);
 grant select, insert, update on _t to authenticated, anon;
 create temp table _c (k text primary key, id uuid);
 grant select, insert on _c to authenticated, anon;
 create function pg_temp.as_user(p_k text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated')::text, true)
+  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated','session_id',(select id from _u where k=p_k))::text, true)
 $$;
 grant execute on function pg_temp.as_user(text) to authenticated, anon;
 create function pg_temp.tok(p_k text) returns text language sql as $$ select token from _t where k = p_k $$;
@@ -73,7 +75,7 @@ set local role authenticated;
 select pg_temp.as_user('a');
 insert into _t select 'a', (r->>'id')::uuid, r->>'token' from (select public.create_api_token('Claude Desktop') as r) s;
 reset role;
-select ok(pg_temp.tok('a') ~ '^dino_[0-9a-f]{64}$', 'token novo: dino_ + 64 hex');
+select ok(pg_temp.tok('a') ~ '^otto_[0-9a-f]{64}$', 'token novo: otto_ + 64 hex');
 select is((select count(*)::int from public.api_tokens t join _u on _u.id = t.user_id where _u.k = 'a'
             and t.token_hash = sha256(convert_to(pg_temp.tok('a'), 'UTF8'))), 1, 'guarda o sha256 do token');
 select is((select prefix from public.api_tokens where id = (select id from _t where k = 'a')), left(pg_temp.tok('a'), 13), 'guarda só o prefixo para reconhecer');
@@ -84,7 +86,7 @@ select pg_temp.as_user('b');
 insert into _t select 'b', (r->>'id')::uuid, r->>'token' from (select public.create_api_token('Claude Code') as r) s;
 select is((select count(*)::int from public.api_tokens), 1, 'b vê só o token dele');
 select throws_ok($$select token_hash from public.api_tokens$$, '42501', null, 'b não lê token_hash');
-select throws_ok($$insert into public.api_tokens (name, token_hash, prefix) values ('x', sha256('x'::bytea), 'dino_12345678')$$, '42501', null, 'b não insere token direto');
+select throws_ok($$insert into public.api_tokens (name, token_hash, prefix) values ('x', sha256('x'::bytea), 'otto_12345678')$$, '42501', null, 'b não insere token direto');
 select throws_ok($$update public.api_tokens set revoked_at = null$$, '42501', null, 'b não altera token direto');
 select throws_ok($$select public.create_api_token('   ')$$, '22023', 'invalid_name', 'nome vazio é recusado');
 select throws_ok($$select public.create_api_token(repeat('x', 61))$$, '22023', 'invalid_name', 'nome com 61 caracteres é recusado');
@@ -146,8 +148,8 @@ select throws_ok($$insert into public.content_cards (user_id, title, platform) s
 set local role anon;
 select is((public.mcp_whoami(pg_temp.tok('a')))->>'ok', 'true', 'whoami com token válido');
 select throws_ok($$select public.mcp_whoami(null)$$, '28000', 'invalid_token', 'token nulo: invalid_token');
-select throws_ok($$select public.mcp_whoami('dino_abc')$$, '28000', 'invalid_token', 'token mal formado: invalid_token');
-select throws_ok($$select public.mcp_whoami('dino_' || repeat('0', 64))$$, '28000', 'invalid_token', 'token desconhecido: invalid_token');
+select throws_ok($$select public.mcp_whoami('otto_abc')$$, '28000', 'invalid_token', 'token mal formado: invalid_token');
+select throws_ok($$select public.mcp_whoami('otto_' || repeat('0', 64))$$, '28000', 'invalid_token', 'token desconhecido: invalid_token');
 select throws_ok($$select public.mcp_list_cards('x')$$, '28000', 'invalid_token', 'list sem token válido');
 select throws_ok($$select public.mcp_create_cards('x', '[]')$$, '28000', 'invalid_token', 'create sem token válido');
 select throws_ok($$select public.mcp_update_card('x', gen_random_uuid(), '{}')$$, '28000', 'invalid_token', 'update sem token válido');

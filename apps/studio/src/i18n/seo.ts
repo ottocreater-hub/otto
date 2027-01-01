@@ -10,13 +10,18 @@ const OG_ALTERNATES: Record<Locale, string[]> = {
 };
 
 /**
- * Metadados das páginas indexáveis (landing e lista de espera): canonical do próprio idioma,
+ * Metadados das páginas indexáveis (landing, lista de espera e privacidade): canonical do próprio idioma,
  * hreflang para os três, `x-default` na raiz (que negocia o idioma), og:image e twitter:image
  * por idioma com o texto alternativo traduzido. As URLs são relativas: `metadataBase` as completa.
  */
 export async function localizedMetadata(
   locale: Locale,
-  options: { path: "" | "/waitlist"; title: string; description: string; absoluteTitle?: boolean },
+  options: {
+    path: "" | "/waitlist" | "/privacy";
+    title: string;
+    description: string;
+    absoluteTitle?: boolean;
+  },
 ): Promise<Metadata> {
   const { path, title, description } = options;
   const t = await getTranslations({ locale, namespace: "metadata" });

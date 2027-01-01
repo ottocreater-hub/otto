@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { DinoMark } from "@/components/brand/dino-mark";
+import { OttoMark } from "@/components/brand/otto-mark";
 import { landingHref } from "@/i18n/links";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,7 @@ const SIZES = {
   lg: { mark: "size-10", text: "text-[32px]" },
 } as const;
 
-/** Ícone do Otto + "dino" em Fredoka. Decorativo no ícone; o link tem nome acessível próprio. */
+/** Ícone do Otto + o nome em Fredoka. Decorativo no ícone; o link tem nome acessível próprio. */
 export function Wordmark({
   className,
   href,
@@ -32,7 +32,7 @@ export function Wordmark({
   const Anchor = href ? Link : "a";
   const brand = (
     <>
-      <DinoMark className={s.mark} />
+      <OttoMark className={s.mark} />
       <span
         className={cn(
           "font-logo leading-none font-semibold tracking-[-0.01em] text-foreground",

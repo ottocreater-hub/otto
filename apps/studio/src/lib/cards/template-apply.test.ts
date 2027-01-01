@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeScript } from "./script-markdown";
-import { templatePatch, templateUndo, type TemplateFields } from "./template-apply";
+import { templatePatch, templateUndo, type TemplateFields, undoNotice } from "./template-apply";
 
 const empty: TemplateFields = { hook: "", script: "", template_ref: null };
 const full = {
@@ -63,5 +63,25 @@ describe("Desfazer", () => {
   });
   it("cartão que não existe mais: nada", () => {
     expect(templateUndo(empty, full, [])).toEqual({});
+  });
+});
+
+describe("undoNotice", () => {
+  const both = { hook: "g", script: "r" };
+
+  it("avisa quando nada voltou", () => {
+    expect(undoNotice(both, {})).toBe("undoNothing");
+    expect(undoNotice({ hook: "g" }, { template_ref: null })).toBe("undoNothing");
+  });
+
+  it("diz qual dos dois ficou", () => {
+    expect(undoNotice(both, { hook: "" })).toBe("undoOnlyHook");
+    expect(undoNotice(both, { script: "" })).toBe("undoOnlyScript");
+  });
+
+  it("não avisa quando tudo o que o modelo pôs voltou", () => {
+    expect(undoNotice(both, { hook: "", script: "" })).toBeNull();
+    expect(undoNotice({ hook: "g" }, { hook: "" })).toBeNull();
+    expect(undoNotice({ script: "r" }, { script: "" })).toBeNull();
   });
 });

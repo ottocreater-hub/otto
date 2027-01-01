@@ -102,11 +102,13 @@ export function SeriesList({
               <div className="min-w-0 flex-1">
                 <h2 className="flex min-w-0 items-center gap-2 text-[15px] leading-6 font-semibold">
                   <PlatformIcon platform={row.platform} className="size-[18px] shrink-0" />
-                  <span className="min-w-0 break-words">{row.name}</span>
+                  <span className="min-w-0 wrap-anywhere">{row.name}</span>
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-[18px] text-muted-foreground">{when}</p>
                 {templateLine ? (
-                  <p className="text-[13px] leading-[18px] text-muted-foreground">{templateLine}</p>
+                  <p className="text-[13px] leading-[18px] wrap-anywhere text-muted-foreground">
+                    {templateLine}
+                  </p>
                 ) : null}
               </div>
               <DropdownMenu>

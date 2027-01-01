@@ -14,6 +14,10 @@ export function waitlistHref(locale: Locale): string {
   return `/${segmentOf(locale)}/waitlist`;
 }
 
+export function privacyHref(locale: Locale): string {
+  return `/${segmentOf(locale)}/privacy`;
+}
+
 export type AccountPath = "/login" | "/signup" | "/board";
 
 export function accountHref(locale: Locale, path: AccountPath): string {

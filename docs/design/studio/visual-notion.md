@@ -1,4 +1,4 @@
-# Dino Studio · ajuste visual "calmo, tipo caderno"
+# Otto Studio · ajuste visual "calmo, tipo caderno"
 
 **Status:** spec da Marina (16/12/2026). Ela vira tarefa do Pedro **depois** que o dono vir a demo atual, numa branch própria a partir da main e com review da Helena. **Não mexa na demo de agora.**
 **Pedido do dono:** "se inspire um pouco no visual do Notion".
@@ -19,7 +19,7 @@
 - nomes de funções dele, como "database", "peek" ou "page".
 
 Tudo usa a nossa marca:
-- as cores do Dino;
+- as cores do Otto;
 - a fonte Figtree (SIL OFL);
 - ícones lucide (ISC);
 - o mascote.
@@ -105,7 +105,7 @@ Valem só para o app e a auth do studio. A landing escura continua com os tokens
 
 ```
 ┌───────────────────────┬──────────────────────────────────────────────────────────┐
-│ [◉] Dino           «  │                                                          │
+│ [◉] Otto           «  │                                                          │
 │ andy@example.test  ▾  │   (conteúdo da página)                                   │
 │                       │                                                          │
 │ 🔍 Buscar      ⌘K     │                                                          │
@@ -131,7 +131,7 @@ Valem só para o app e a auth do studio. A landing escura continua com os tokens
 - Recolher: o botão `«` (`Button variant="ghost" size="icon-sm"`, `chevrons-left`, aria "Recolher barra lateral") alterna para `w-0` (com `overflow-hidden`). Quando recolhida, um botão `»` fica no topo esquerdo do `main`. Guarde o estado em `localStorage("studio.sidebar")`. **(corte se faltar tempo)**
 
 ### 2.2 Itens
-- **Topo (conta):** um botão de largura total `h-12 px-3 flex items-center gap-2 rounded-sm hover:bg-sidebar-accent`, com `DinoMark size-6`, "Dino" (`text-sm font-semibold`) e, abaixo, o e-mail (`text-xs text-muted-foreground truncate`). Ele abre o mesmo `DropdownMenu` do `UserMenu` de hoje (Tema, Idioma, Sair).
+- **Topo (conta):** um botão de largura total `h-12 px-3 flex items-center gap-2 rounded-sm hover:bg-sidebar-accent`, com `OttoMark size-6`, "Otto" (`text-sm font-semibold`) e, abaixo, o e-mail (`text-xs text-muted-foreground truncate`). Ele abre o mesmo `DropdownMenu` do `UserMenu` de hoje (Tema, Idioma, Sair).
 - **Ações rápidas** (`px-2 space-y-0.5`):
   - "Buscar" (`search`): abre um `CommandDialog` que filtra os cartões pelo título (busca local na lista já carregada) e tem o atalho `⌘K`/`Ctrl K`. **(corte: se faltar tempo, o item não aparece)**
   - "Novo cartão" (`plus`): a mesma ação do `NewCardButton`.
@@ -139,7 +139,7 @@ Valem só para o app e a auth do studio. A landing escura continua com os tokens
   - "Conteúdos" (`square-kanban`), com dois subitens recuados (`pl-8`): "Quadro" → `/board` e "Calendário" → `/calendar`.
   - "Conectar ao Claude" (`plug`) → `/connect`. À direita, um ponto `size-1.5 rounded-full bg-stage-published-dot` quando algum token foi usado há menos de 10 min (o mesmo dado do badge "Conectado").
 - **Item da barra:** `flex h-8 items-center gap-2 rounded-sm px-3 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent`. O ativo tem `bg-sidebar-accent font-medium text-sidebar-accent-foreground` e `aria-current="page"`. Os ícones são lucide `size-4 text-muted-foreground`, nunca emoji na navegação.
-- **Rodapé** (`mt-auto px-2 pb-3 space-y-0.5`): o seletor de idioma (o mesmo `LanguageMenu`, no formato de item) e o Tema. Abaixo, o `DinoMascot pose="empty"` em 56 px com `opacity-90`. Ele é decorativo (`alt=""`) e some com `max-h-[640px]:hidden`.
+- **Rodapé** (`mt-auto px-2 pb-3 space-y-0.5`): o seletor de idioma (o mesmo `LanguageMenu`, no formato de item) e o Tema. Abaixo, o `OttoMascot pose="empty"` em 56 px com `opacity-90`. Ele é decorativo (`alt=""`) e some com `max-h-[640px]:hidden`.
 
 ### 2.3 Chaves novas (`studio.nav`)
 
@@ -173,7 +173,7 @@ O topo de `/board` e `/calendar` passa a ser **o mesmo componente** (`ContentsHe
 ```
 
 - Contêiner: `mx-auto w-full max-w-[1400px] px-6 pt-10 md:px-12 md:pt-14`. É o "muito espaço em branco".
-- **Ícone da base:** o `DinoMark` em 40 px, acima do título (`mb-3`). O mascote faz o papel do ícone da página.
+- **Ícone da base:** o `OttoMark` em 40 px, acima do título (`mb-3`). O mascote faz o papel do ícone da página.
 - **Título:** "Conteúdos" (h1 da §1.2). **Descrição:** `text-sm text-muted-foreground mt-1`.
 - **Linha de visões** (`mt-6 flex items-center gap-1 border-b`):
   - As abas são `Link`s com `role="tab"`, dentro de `role="tablist"` e com `aria-label` "Visões". Cada aba é `relative h-9 px-2 text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5`, com o ícone `square-kanban` / `calendar-days` `size-4`. A ativa fica `text-foreground font-medium` com um traço `after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:bg-foreground`.
@@ -383,7 +383,7 @@ Até a E5, o ícone sai da rede. São emojis do sistema, não logos:
 
 ## 9. E6 · Conectar ao Claude e auth
 
-- `/connect`: o mesmo cabeçalho de página da §3, com o ícone `plug` em 40 px no lugar do `DinoMark`. A largura de leitura fica em `max-w-[720px]`.
+- `/connect`: o mesmo cabeçalho de página da §3, com o ícone `plug` em 40 px no lugar do `OttoMark`. A largura de leitura fica em `max-w-[720px]`.
   - Os passos perdem o círculo verde e viram um número `text-sm font-semibold text-muted-foreground` + o título de bloco.
   - A tabela de tokens fica sem bordas verticais, com o cabeçalho em `text-xs text-muted-foreground font-medium` e as linhas `h-11 hover:bg-muted`.
   - Os blocos de código ficam `bg-muted rounded-md` sem borda.

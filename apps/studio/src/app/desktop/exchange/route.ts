@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
 
   // IP do usuário para o limite de tentativas. Só o cabeçalho que a hospedagem garante (nunca o x-forwarded-for
   // escrito pelo cliente); sem a variável, a função conta só o IP de quem a chamou.
-  const ipHeader = process.env.DINO_TRUSTED_IP_HEADER?.trim();
+  const ipHeader = process.env.OTTO_TRUSTED_IP_HEADER?.trim();
   const clientIp = ipHeader ? request.headers.get(ipHeader)?.trim() : undefined;
 
   const { url, publishableKey } = getSupabaseConfig();

@@ -1,4 +1,5 @@
-import { stripImageMetadata } from "@dino/shared/image-metadata";
+import { stripImageMetadata } from "@otto/shared/image-metadata";
+import { sessionWatch } from "@/lib/auth/session-gone";
 import { getCardsClient } from "@/lib/cards/client";
 import {
   extensionOf,
@@ -35,6 +36,11 @@ async function userId(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
+/** Sem usuário, o Storage responde `[]` sem erro: isso não vale como "sem fotos". */
+async function stillSignedIn(uid: string): Promise<boolean> {
+  return !sessionWatch.gone() && (await userId()) === uid;
+}
+
 function toImages(cardId: string, entries: StorageEntry[]): CardImage[] {
   return entries
     .filter((e) => e.id !== null && e.name !== ".emptyFolderPlaceholder")
@@ -60,7 +66,8 @@ async function listCard(uid: string, cardId: string): Promise<CardImage[] | null
 export async function listCardImages(cardId: string): Promise<CardImage[] | null> {
   const uid = await userId();
   if (!uid) return null;
-  return listCard(uid, cardId);
+  const list = await listCard(uid, cardId);
+  return (await stillSignedIn(uid)) ? list : null;
 }
 
 /** Todas as imagens da pessoa (uma pasta por cartão). `null` se a leitura falhou. */
@@ -81,7 +88,8 @@ export async function listImages(): Promise<CardImage[] | null> {
       else failed = true;
     }
   }
-  return failed && out.length === 0 ? null : out;
+  if (failed && (out.length === 0 || sessionWatch.gone())) return null;
+  return (await stillSignedIn(uid)) ? out : null;
 }
 
 /** URLs assinadas em lote. O que não der para assinar fica de fora. */

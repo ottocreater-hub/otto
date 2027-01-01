@@ -2,9 +2,10 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
 import { ChartDuotoneIcon, InfoIcon, LayersIcon } from "@/components/icons";
+import { showUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
 import { ScreenBody } from "@/components/studio/frame";
 import { PlatformIcon } from "@/components/studio/platform-icon";
@@ -102,7 +103,6 @@ function Group({
 /** Tela "Números": o que foi melhor, por rede, série e modelo, com os números anotados nos cartões. */
 export function NumbersView() {
   const t = useTranslations("studio");
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const { cards, state, refresh } = useCards();
@@ -156,7 +156,8 @@ export function NumbersView() {
             onValueChange={(value) => {
               const next = new URLSearchParams(params.toString());
               next.set("by", metricParam(value));
-              router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+              // Só o endereço: pedir a tela ao servidor levaria ao login com a sessão encerrada.
+              showUrl(`${pathname}?${next.toString()}`, { replace: true });
             }}
           >
             <SelectTrigger

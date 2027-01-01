@@ -30,6 +30,7 @@ import {
   signImages,
   uploadImage,
 } from "@/lib/cards/images-backend";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 /** Quantos envios sobem ao mesmo tempo. */
 const UPLOAD_CONCURRENCY = 2;
@@ -133,6 +134,14 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
       mounted.current = false;
     };
   }, []);
+
+  // Envio por terminar (ou que dá para tentar de novo) segura a pessoa na tela se a sessão acabar.
+  useUnsavedWork({
+    pending: () =>
+      [...entries.current.values()].some(
+        (e) => e.item.phase !== "failed" || e.item.failure?.retryable === true,
+      ),
+  });
 
   // --- leitura -------------------------------------------------------------------------------
 

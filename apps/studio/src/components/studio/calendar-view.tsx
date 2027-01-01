@@ -194,7 +194,7 @@ function WeekCard({
           </span>
         ) : null}
       </span>
-      <span className="line-clamp-3 text-[13px] leading-[18px] font-medium break-words">
+      <span className="line-clamp-3 text-[13px] leading-[18px] font-medium wrap-anywhere">
         {card.title}
       </span>
     </button>

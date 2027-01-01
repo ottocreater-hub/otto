@@ -2,30 +2,27 @@
 
 **Status:** proposta da Marina (15/12/2026), para o Pedro executar junto com o plano de i18n da Helena.
 **Pedido:** o dono quer o site em inglês, espanhol e português, escolhido pelo país (decisão de 15/12). Ver o pedido do Fernando e o plano técnico da Helena ([docs/planos/i18n.md](../../../planos/i18n.md)).
+**Atenção:** o glossário nasceu com o verificador de sites, que saiu do código em 01/01/2027 (fica no histórico do Git). Valem as regras de tom; os termos de análise e relatório não são mais usados.
 **Arquivos desta pasta:**
 
 | Arquivo | O que tem |
 |---|---|
 | `glossario-e-tom.md` (este) | regras de tom, glossário, comprimento, formatos |
-| [landing.md](landing.md) | todos os textos da landing nos 3 idiomas, com metadados e imagem de compartilhamento |
-| [beta-e-lista.md](beta-e-lista.md) | recusa do cadastro, lista de espera e e-mail de aprovação |
-| [autorizacao.md](autorizacao.md) | texto de autorização v1 nos 3 idiomas, com a proposta jurídica (**pendência para o advogado**) |
-| [erros-de-scan.md](erros-de-scan.md) | mapa `SCAN_ERROR_MESSAGES`, o novo texto de `worker_lost` e a frase de apoio de cada código (**pendência para a Júlia**) |
 | [seletor-de-idioma.md](seletor-de-idioma.md) | visual do seletor de idioma |
 
-O inglês continua sendo o **texto de origem**: os textos em inglês dos outros documentos (`textos/*.md`, `telas/*.md`) seguem valendo. Esta pasta só acrescenta es e pt-BR. Quando um texto em inglês mudar, os três mudam juntos.
+O inglês continua sendo o **texto de origem**. Quando um texto em inglês mudar, os três mudam juntos.
 
 ---
 
 ## 1. Regras que valem nos 3 idiomas
 
 1. **Não se traduzem:**
-   - os nomes do produto e do mascote: **Dino**, a marca `dino`;
+   - os nomes do produto e do mascote: **Otto**, a marca `otto`;
    - os nomes de terceiros: Lovable, Bolt, Replit, Cursor, Claude Code, Chrome, Supabase;
    - URLs, caminhos (`/signup`), códigos (`500`, `POST`), IDs e e-mails de exemplo (`@example.com`, que é um domínio reservado; **nunca** `@exemplo.com`).
-2. **O Dino é "ele".** Em pt-BR, o nome leva artigo: "**o** Dino encontra…", "deixe **o** Dino…". Em es, o nome vai sem artigo: "Dino encuentra…".
+2. **O Otto é "ele".** Em pt-BR, o nome leva artigo: "**o** Otto encontra…", "deixe **o** Otto…". Em es, o nome vai sem artigo: "Otto encuentra…".
 3. **A mesma honestidade.** Nenhuma tradução pode prometer mais que o inglês. Atenção a "garantia", "seguro", "certificado", "aprovado" e "pronto para produção".
-4. **Fiel, não literal.** Traduza o sentido, no tom do Dino. Expressões que só fazem sentido em inglês mudam. Por exemplo, "in plain English" vira "em linguagem simples" / "en palabras simples", **nunca** "em inglês".
+4. **Fiel, não literal.** Traduza o sentido, no tom do Otto. Expressões que só fazem sentido em inglês mudam. Por exemplo, "in plain English" vira "em linguagem simples" / "en palabras simples", **nunca** "em inglês".
 5. **A frase do mascaramento é fiel palavra por palavra:** fala de **campos** de senha, e-mail e cartão, não de "senhas e e-mails" em geral. Um e-mail escrito como texto na página **não** é mascarado. Ver o glossário, linha "masked fields".
 6. **Sem bandeiras** para idioma (país ≠ idioma). Use o nome do idioma na própria língua: English, Español, Português.
 7. **`<html lang>`:** `en`, `es`, `pt-BR`.
@@ -51,11 +48,11 @@ O inglês continua sendo o **texto de origem**: os textos em inglês dos outros 
 
 | Conceito (en) | pt-BR | es | Nota |
 |---|---|---|---|
-| Dino | Dino (o Dino) | Dino | não traduzir |
+| Otto | Otto (o Otto) | Otto | não traduzir |
 | app | app (o app) | app (la app) | |
 | bug | bug (o bug) | bug (el bug) | |
 | scan (o objeto: "Run scan", histórico) | análise | análisis | "Run scan" → "Rodar análise" / "Ejecutar análisis" |
-| test (o ato: "Dino tested") | teste / testar | prueba / probar | |
+| test (o ato: "Otto tested") | teste / testar | prueba / probar | |
 | check (cada verificação) | verificação | comprobación | "38 checks" → "38 verificações" / "38 comprobaciones" |
 | report | relatório | informe | |
 | finding / issue | problema | problema | na UI em inglês é "issue"; "finding" é só interno |
@@ -100,7 +97,7 @@ O inglês continua sendo o **texto de origem**: os textos em inglês dos outros 
   - **Botão da pílula** "Entrar na lista de espera" / "Únete a la lista de espera": cabe no desktop. Abaixo de `sm` ele já vai para a linha de baixo.
   - **Nav:** "Comprobaciones" é o item mais longo. Confira 768 px (`md`).
   - **Contadores do relatório** e **badges** de gravidade e de status: confira que não quebram linha em 375 px.
-- **Não monte frase por concatenação.** Use mensagens com variáveis (`{count}`, `{app}`) e partes ricas (`<link>…</link>`, `<dino>…</dino>`), porque a ordem das palavras muda.
+- **Não monte frase por concatenação.** Use mensagens com variáveis (`{count}`, `{app}`) e partes ricas (`<link>…</link>`, `<otto>…</otto>`), porque a ordem das palavras muda.
 - **Plural** pelo formatador (`Intl.PluralRules` ou o da biblioteca): "1 problema / 2 problemas" (pt e es), "1 verificação pulada / 3 verificações puladas".
 - **Números, datas e duração** pelo `Intl` com o idioma da página: "2m 14s" vira "2 min 14 s" em pt e es.
 - **Listas** ("A, B ou C") por `Intl.ListFormat` com `type: "disjunction"` quando for uma lista de verdade.
@@ -116,4 +113,4 @@ O inglês continua sendo o **texto de origem**: os textos em inglês dos outros 
   Recomendo (a) para os textos lidos pela pessoa. O prompt de correção pode ficar em inglês, porque as ferramentas de IA o entendem melhor; aí o rótulo diz "Prompt de correção (em inglês)".
 
   **Decisão da Helena (15/12):** (a), e **tudo** no idioma do scan (`scans.locale`, plano de i18n §3.7), inclusive o prompt de correção. Uma tela fica num idioma só, e as ferramentas de IA (Lovable, Bolt, Cursor, Claude Code) aceitam prompt em pt e es. O rótulo fica "Prompt de correção", sem "(em inglês)". Se o beta mostrar correções piores fora do inglês, revemos.
-- O e-mail de aprovação do beta tem versão nos 3 idiomas em [beta-e-lista.md](beta-e-lista.md) §3. É simples: o dono copia e cola o modelo certo.
+- O e-mail de aprovação do beta tem versão nos 3 idiomas em beta-e-lista.md §3. É simples: o dono copia e cola o modelo certo.

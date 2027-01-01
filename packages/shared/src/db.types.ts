@@ -3,6 +3,22 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      access_cuts: {
+        Row: {
+          cut_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cut_at: string;
+          user_id: string;
+        };
+        Update: {
+          cut_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       api_tokens: {
         Row: {
           created_at: string;
@@ -470,17 +486,23 @@ export type Database = {
       };
       profiles: {
         Row: {
+          access_reset_at: string | null;
+          access_reset_provider: string | null;
           created_at: string;
           display_name: string | null;
           id: string;
         };
         ComputedFields: never;
         Insert: {
+          access_reset_at?: string | null;
+          access_reset_provider?: string | null;
           created_at?: string;
           display_name?: string | null;
           id: string;
         };
         Update: {
+          access_reset_at?: string | null;
+          access_reset_provider?: string | null;
           created_at?: string;
           display_name?: string | null;
           id?: string;
@@ -572,20 +594,20 @@ export type Database = {
       scan_usage: {
         Row: {
           created_at: string;
-          dino_fault: boolean;
+          otto_fault: boolean;
           scan_id: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          dino_fault?: boolean;
+          otto_fault?: boolean;
           scan_id: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
-          dino_fault?: boolean;
+          otto_fault?: boolean;
           scan_id?: string;
           user_id?: string;
         };
@@ -766,6 +788,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      account_access: { Args: Record<PropertyKey, never>; Returns: Json };
+      assert_live_session: { Args: Record<PropertyKey, never>; Returns: boolean };
       before_user_created_hook: { Args: { event: Json }; Returns: Json };
       cancel_scan: { Args: { p_scan_id: string }; Returns: undefined };
       card_image_upload_allowed: { Args: { p_name: string }; Returns: boolean };
@@ -829,6 +853,7 @@ export type Database = {
       create_api_token: { Args: { p_name: string }; Returns: Json };
       create_desktop_login_code: { Args: { p_challenge: string }; Returns: Json };
       delete_card_image: { Args: { p_id: string }; Returns: boolean };
+      dismiss_access_reset: { Args: Record<PropertyKey, never>; Returns: undefined };
       extend_scan_lease: {
         Args: { p_lease_seconds?: number; p_scan_id: string; p_worker_id: string };
         Returns: boolean;
@@ -879,11 +904,13 @@ export type Database = {
         Returns: Json;
       };
       mcp_whoami: { Args: { p_token: string }; Returns: Json };
+      recently_cut: { Args: { p_user: string }; Returns: boolean };
       redeem_desktop_login_code: {
         Args: { p_client_ip: string; p_code: string; p_platform_ip: string; p_verifier: string };
         Returns: Json;
       };
       request_scan: { Args: { p_locale?: string; p_project_id: string }; Returns: string };
+      require_live_session: { Args: Record<PropertyKey, never>; Returns: undefined };
       reserve_card_image: {
         Args: {
           p_card_id: string;
@@ -896,7 +923,12 @@ export type Database = {
         Returns: Json;
       };
       revoke_api_token: { Args: { p_id: string }; Returns: boolean };
+      session_alive: { Args: Record<PropertyKey, never>; Returns: boolean };
       set_card_cover: { Args: { p_id: string }; Returns: boolean };
+      social_identity_proof: {
+        Args: { p_data: Json; p_email: string; p_provider: string };
+        Returns: boolean;
+      };
       sweep_stale_scans: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {

@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import type { Database } from "@dino/shared";
+import type { Database } from "@otto/shared";
 import { getSupabaseConfig } from "@/lib/env";
 
 /**

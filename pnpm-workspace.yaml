@@ -3,7 +3,6 @@ packages:
   # O app de computador instala sozinho (lockfile próprio): o site e a Vercel nunca veem o Electron.
   - "!apps/desktop"
   - packages/*
-  - infra/*
 
 # pnpm bloqueia scripts de build de dependências por padrão; liberar só com decisão explícita.
 allowBuilds:

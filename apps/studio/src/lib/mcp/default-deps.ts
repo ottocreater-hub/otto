@@ -1,4 +1,4 @@
-import { IMAGE_BUCKET } from "@dino/shared";
+import { IMAGE_BUCKET } from "@otto/shared";
 import { getSupabaseConfig } from "@/lib/env";
 import { createMcpClient } from "./client";
 import type { McpDeps } from "./handlers";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MCP_MAX_BODY_BYTES } from "@dino/shared";
+import { MCP_MAX_BODY_BYTES } from "@otto/shared";
 import { bearerToken } from "./auth";
 import { classifyRpcError, fieldFromDetail } from "./errors";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./handlers";
 import { mcpMethodNotAllowed } from "./response";
 
-const TOKEN = `dino_${"ab12".repeat(16)}`;
+const TOKEN = `otto_${"ab12".repeat(16)}`;
 const ID = "11111111-2222-4333-8444-555555555555";
 const BASE = "http://localhost:3000/api/mcp";
 
@@ -54,7 +54,7 @@ const post = (path: string, body: unknown, token: string | null = TOKEN) =>
 afterEach(() => vi.restoreAllMocks());
 
 describe("bearerToken", () => {
-  it("aceita só Bearer com dino_ + 64 hex", () => {
+  it("aceita só Bearer com otto_ + 64 hex", () => {
     expect(bearerToken(req("/x"))).toBe(TOKEN);
     expect(bearerToken(new Request(BASE, { headers: { authorization: `bearer ${TOKEN}` } }))).toBe(
       TOKEN,
@@ -64,7 +64,7 @@ describe("bearerToken", () => {
     ["sem cabeçalho", null],
     ["Basic", `Basic ${TOKEN}`],
     ["sem esquema", TOKEN],
-    ["token curto", "Bearer dino_abc"],
+    ["token curto", "Bearer otto_abc"],
     ["dois espaços", `Bearer  ${TOKEN}`],
     ["token extra", `Bearer ${TOKEN} x`],
   ])("recusa %s", (_n, header) => {
@@ -94,7 +94,7 @@ describe("autenticação das rotas: 401 sem chamar o banco", () => {
     () =>
       handleUpdateCard(req(`/cards/${ID}`, { method: "PATCH", body: "{}", token: null }), deps, ID),
   ]);
-  cases.push(["token malformado", () => handleWhoami(req("/whoami", { token: "dino_abc" }), deps)]);
+  cases.push(["token malformado", () => handleWhoami(req("/whoami", { token: "otto_abc" }), deps)]);
   it.each(cases)("%s", async (_n, call) => {
     const res = await call();
     expect(res.status).toBe(401);
@@ -405,7 +405,7 @@ describe("log nunca traz o token", () => {
     const { deps } = fakeDeps({ error: { code: "XX000", message: `falhou com ${TOKEN}` } });
     await handleWhoami(req("/whoami"), deps);
     await handleCreateCard(post("/cards", { title: "SEGREDO-NO-CORPO", platform: "x" }), deps);
-    await handleListCards(req("/cards", { token: "dino_ruim" }), deps);
+    await handleListCards(req("/cards", { token: "otto_ruim" }), deps);
     const logged = spies.flatMap((s) => s.mock.calls.flat()).join("\n");
     expect(logged).toContain("mcp-api");
     expect(logged).not.toContain(TOKEN);

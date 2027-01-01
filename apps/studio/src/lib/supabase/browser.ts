@@ -1,5 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import type { Database } from "@dino/shared";
+import type { Database } from "@otto/shared";
 import { getSupabaseConfig } from "@/lib/env";
 
 /** Cliente Supabase para Client Components. Só a chave publishable; tudo sujeito a RLS. */

@@ -8,7 +8,7 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
 /** Cookie com a escolha manual de idioma (não é segredo). */
-export const LOCALE_COOKIE = "dino_locale";
+export const LOCALE_COOKIE = "otto_locale";
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const SEGMENT_BY_LOCALE: Record<Locale, string> = { en: "en", es: "es", "pt-BR": "pt" };

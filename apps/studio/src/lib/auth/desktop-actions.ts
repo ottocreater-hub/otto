@@ -4,9 +4,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   DESKTOP_NEXT_COOKIE,
+  DESKTOP_SEEN_COOKIE,
   desktopAuthorizePath,
   desktopCallbackUrl,
   desktopCookie,
+  desktopSeenCookie,
   parseDesktopRequest,
   type DesktopRequest,
 } from "@/lib/auth/desktop";
@@ -28,6 +30,7 @@ async function signInAgain(request: DesktopRequest): Promise<never> {
   const path = desktopAuthorizePath(request);
   const cookieStore = await cookies();
   cookieStore.set(DESKTOP_NEXT_COOKIE, path, desktopCookie());
+  cookieStore.set(DESKTOP_SEEN_COOKIE, "1", desktopSeenCookie());
   redirect(`/login?next=${encodeURIComponent(path)}`);
 }
 
@@ -53,6 +56,7 @@ export async function authorizeDesktop(
 
   const cookieStore = await cookies();
   cookieStore.delete(DESKTOP_NEXT_COOKIE);
+  cookieStore.delete(DESKTOP_SEEN_COOKIE);
   return { status: "ready", url: desktopCallbackUrl(result.code, request.state) };
 }
 
