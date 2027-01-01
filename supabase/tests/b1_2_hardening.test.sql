@@ -5,6 +5,9 @@ select plan(29);
 
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'a@example.test', '{}', '{}', now(), now());
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at)
+select id, id, now(), now() from auth.users where id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 insert into public.projects (id, user_id, name, base_url, authorization_statement_version)
 values ('a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Proj A', 'https://example.com/a?x=1#f', 'v1');
 -- scan em execução, com pedido de cancelamento antigo (1 hora atrás)
@@ -16,7 +19,7 @@ values ('c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1', 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a
 create temp table _before as
   select cancel_requested_at as t from public.scans where id = 'c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1';
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated","session_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}', true);
 select lives_ok($$select public.cancel_scan('c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1')$$, 'cancel_scan em scan running com pedido anterior');
 reset role;
 select is((select cancel_requested_at from public.scans where id = 'c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1'),
@@ -67,7 +70,7 @@ select is((select count(*)::int from unnest(array['anon','authenticated']) r
 select is(has_function_privilege('public', 'public.set_updated_at()', 'execute'), false, 'PUBLIC não executa set_updated_at');
 -- e o trigger continua funcionando para quem atualiza a linha
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated","session_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}', true);
 select lives_ok($$update public.projects set name = 'Renomeado' where id = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1'$$, 'trigger set_updated_at segue funcionando');
 reset role;
 

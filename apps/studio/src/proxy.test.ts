@@ -32,7 +32,7 @@ function rewrittenTo(response: Response): string | null {
 
 beforeEach(() => {
   session.isAuthenticated = false;
-  delete process.env.DINO_TRUSTED_COUNTRY_HEADER;
+  delete process.env.OTTO_TRUSTED_COUNTRY_HEADER;
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -41,7 +41,7 @@ afterEach(() => {
 describe("proxy: raiz /", () => {
   it("307 para o idioma do cookie, nunca cacheável", async () => {
     const response = await proxy(
-      request("/", { cookie: "dino_locale=es", "accept-language": "pt-BR" }),
+      request("/", { cookie: "otto_locale=es", "accept-language": "pt-BR" }),
     );
     expect(response.status).toBe(307);
     expect(location(response)).toBe("/es");
@@ -56,7 +56,7 @@ describe("proxy: raiz /", () => {
 
   it("cookie com valor fora da lista é ignorado", async () => {
     const response = await proxy(
-      request("/", { cookie: "dino_locale=fr", "accept-language": "es" }),
+      request("/", { cookie: "otto_locale=fr", "accept-language": "es" }),
     );
     expect(location(response)).toBe("/es");
   });
@@ -65,18 +65,18 @@ describe("proxy: raiz /", () => {
     expect(location(await proxy(request("/")))).toBe("/en");
   });
 
-  it("cabeçalho de país só vale com DINO_TRUSTED_COUNTRY_HEADER definido", async () => {
+  it("cabeçalho de país só vale com OTTO_TRUSTED_COUNTRY_HEADER definido", async () => {
     const sem = await proxy(request("/", { "x-test-country": "BR", "accept-language": "en" }));
     expect(location(sem)).toBe("/en");
 
-    vi.stubEnv("DINO_TRUSTED_COUNTRY_HEADER", "x-test-country");
+    vi.stubEnv("OTTO_TRUSTED_COUNTRY_HEADER", "x-test-country");
     const com = await proxy(request("/", { "x-test-country": "BR", "accept-language": "en" }));
     expect(location(com)).toBe("/pt");
     expect(com.headers.get("vary")).toBe("Cookie, Accept-Language, x-test-country");
   });
 
   it("país forjado fora do formato AA é ignorado", async () => {
-    vi.stubEnv("DINO_TRUSTED_COUNTRY_HEADER", "x-test-country");
+    vi.stubEnv("OTTO_TRUSTED_COUNTRY_HEADER", "x-test-country");
     const response = await proxy(
       request("/", { "x-test-country": "br; x", "accept-language": "es" }),
     );
@@ -84,7 +84,7 @@ describe("proxy: raiz /", () => {
   });
 
   it("nome de cabeçalho inválido na env é descartado", async () => {
-    vi.stubEnv("DINO_TRUSTED_COUNTRY_HEADER", "x test\ncountry");
+    vi.stubEnv("OTTO_TRUSTED_COUNTRY_HEADER", "x test\ncountry");
     const response = await proxy(request("/", { "accept-language": "es" }));
     expect(location(response)).toBe("/es");
   });
@@ -122,7 +122,7 @@ describe("proxy: páginas com prefixo", () => {
     const response = await proxy(request("/pt/signup"));
     expect(response.status).toBe(308);
     expect(location(response)).toBe("/signup");
-    const cookie = response.cookies.get("dino_locale");
+    const cookie = response.cookies.get("otto_locale");
     expect(cookie?.value).toBe("pt-BR");
     expect(cookie?.path).toBe("/");
     expect(cookie?.sameSite).toBe("lax");
@@ -136,11 +136,11 @@ describe("proxy: páginas com prefixo", () => {
     { "sec-fetch-mode": "same-origin" },
     { "sec-fetch-dest": "empty" },
   ])("prefetch %j não grava o cookie de idioma (só navegação real ou seletor)", async (headers) => {
-    const response = await proxy(request("/pt/login", { ...headers, cookie: "dino_locale=es" }));
+    const response = await proxy(request("/pt/login", { ...headers, cookie: "otto_locale=es" }));
     expect(response.status).toBe(308);
     expect(location(response)).toBe("/login");
-    expect(response.cookies.get("dino_locale")).toBeUndefined();
-    expect(response.headers.getSetCookie().join(";")).not.toContain("dino_locale");
+    expect(response.cookies.get("otto_locale")).toBeUndefined();
+    expect(response.headers.getSetCookie().join(";")).not.toContain("otto_locale");
   });
 
   it.each<Record<string, string>>([
@@ -148,20 +148,20 @@ describe("proxy: páginas com prefixo", () => {
     { "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" },
     { "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none" },
   ])("navegação real em /pt/login %j grava o cookie", async (headers) => {
-    const response = await proxy(request("/pt/login", { ...headers, cookie: "dino_locale=es" }));
-    expect(response.cookies.get("dino_locale")?.value).toBe("pt-BR");
+    const response = await proxy(request("/pt/login", { ...headers, cookie: "otto_locale=es" }));
+    expect(response.cookies.get("otto_locale")?.value).toBe("pt-BR");
   });
 
   it("/es/board mantém a query ao tirar o prefixo", async () => {
     const response = await proxy(request("/es/board?updated=1"));
     expect(location(response)).toBe("/board?updated=1");
-    expect(response.cookies.get("dino_locale")?.value).toBe("es");
+    expect(response.cookies.get("otto_locale")?.value).toBe("es");
   });
 });
 
 describe("proxy: auth e app sem prefixo", () => {
   it("/login faz rewrite interno para o idioma do cookie, privado", async () => {
-    const response = await proxy(request("/login", { cookie: "dino_locale=pt-BR" }));
+    const response = await proxy(request("/login", { cookie: "otto_locale=pt-BR" }));
     expect(rewrittenTo(response)).toBe("/pt/login");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("vary")).toContain("Cookie");
@@ -226,7 +226,7 @@ async function follow(path: string, headers: Record<string, string> = {}) {
     for (const c of response.headers.getSetCookie()) {
       const [pair] = c.split(";");
       const [name, value] = pair!.split("=");
-      if (name === "dino_locale") jar.set(name, value ?? "");
+      if (name === "otto_locale") jar.set(name, value ?? "");
     }
     const next = location(response);
     if (!next) return { hops, final: rewrittenTo(response) ?? current };
@@ -241,7 +241,7 @@ describe("proxy: sem loop de redirects (guarda do 308 /login -> /login)", () => 
     async (path) => {
       const variants: Record<string, string>[] = [
         {},
-        { cookie: "dino_locale=pt-BR" },
+        { cookie: "otto_locale=pt-BR" },
         { "accept-language": "es" },
       ];
       for (const headers of variants) {
@@ -253,14 +253,14 @@ describe("proxy: sem loop de redirects (guarda do 308 /login -> /login)", () => 
   );
 
   it("/board sem sessão vai uma vez para /login e para ali", async () => {
-    const { hops, final } = await follow("/board", { cookie: "dino_locale=es" });
+    const { hops, final } = await follow("/board", { cookie: "otto_locale=es" });
     expect(hops).toEqual(["/board", "/login?next=%2Fboard"]);
     expect(final).toBe("/es/login");
   });
 
   it("/board com sessão termina em rewrite, sem redirect", async () => {
     session.isAuthenticated = true;
-    const { hops, final } = await follow("/board", { cookie: "dino_locale=pt-BR" });
+    const { hops, final } = await follow("/board", { cookie: "otto_locale=pt-BR" });
     expect(hops).toEqual(["/board"]);
     expect(final).toBe("/pt/board");
   });
@@ -296,6 +296,8 @@ describe("proxy: pedido do aplicativo abandonado", () => {
     ["recuperar senha digitado", "/forgot-password", "none"],
     ["login com outro destino", "/login?next=%2Fboard", "none"],
     ["início do site", "/pt", "same-origin"],
+    ["início do site em inglês", "/en", "none"],
+    ["início do site em espanhol", "/es", "cross-site"],
     ["raiz", "/", "none"],
     ["tela do app", "/today", "none"],
     ["tela do app por link interno", "/board", "same-origin"],
@@ -312,9 +314,22 @@ describe("proxy: pedido do aplicativo abandonado", () => {
     ["link de e-mail que pede Continuar", "/confirm", "cross-site"],
     ["nova senha", "/reset-password", "same-origin"],
     ["volta do e-mail", "/auth/callback?code=x", "cross-site"],
+    ["política em português", "/pt/privacy", "same-origin"],
+    ["política em inglês", "/en/privacy", "none"],
+    ["política em espanhol", "/es/privacy", "cross-site"],
+    ["política no endereço curto", "/privacy", "none"],
   ])("guarda o pedido: %s", async (_name, path, site) => {
     expect(forgot(await proxy(request(path, navigation(site))))).toBe(false);
   });
+
+  it.each(["/pt/privacy", "/en/privacy", "/es/privacy", "/privacy"])(
+    "ler %s não apaga nenhum dos dois cookies",
+    async (path) => {
+      const both = { ...navigation("none"), cookie: `${cookie}; otto-desktop-seen=1` };
+      const response = await proxy(request(path, both));
+      expect(response.headers.get("set-cookie") ?? "").not.toMatch(/otto-desktop/);
+    },
+  );
 
   it("pré-carregamento, chamada de dados e POST não esquecem nada", async () => {
     const fetched = { ...navigation("same-origin"), "sec-fetch-mode": "cors" };
@@ -338,5 +353,77 @@ describe("proxy: pedido do aplicativo abandonado", () => {
   it("sem pedido guardado não mexe em cookie", async () => {
     const response = await proxy(request("/login", { ...navigation("none"), cookie: "" }));
     expect(forgot(response)).toBe(false);
+  });
+});
+
+describe("proxy: volta do provedor que caiu na página inicial", () => {
+  it("vai para Entrar com o aviso, sem levar o que o Auth mandou", async () => {
+    const response = await proxy(
+      request(
+        "/?error=server_error&error_code=unexpected_failure&error_description=ana%40example.test",
+        { cookie: "otto-social=google" },
+      ),
+    );
+    expect(response.status).toBe(307);
+    expect(location(response)).toBe("/login?error=social_failed&provider=google");
+    expect(response.headers.get("set-cookie")).toContain("otto-social=;");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("um ?error= qualquer, sem os campos do Auth, segue a raiz normal", async () => {
+    const response = await proxy(request("/?error=x", { "accept-language": "es" }));
+    expect(location(response)).toBe("/es?error=x");
+  });
+});
+
+describe("proxy: privacidade", () => {
+  it("/privacy escolhe o idioma (307, sem cache) e a página com prefixo abre sem sessão", async () => {
+    const bare = await proxy(request("/privacy", { "accept-language": "pt-BR" }));
+    expect(bare.status).toBe(307);
+    expect(location(bare)).toBe("/pt/privacy");
+    const page = await proxy(request("/es/privacy"));
+    expect(location(page)).toBeNull();
+    expect(rewrittenTo(page)).toBeNull();
+  });
+});
+
+describe("proxy: senha e pedido vencido", () => {
+  it("/create-password pede sessão", async () => {
+    expect(location(await proxy(request("/create-password")))).toBe(
+      "/login?next=%2Fcreate-password",
+    );
+  });
+
+  it("o aviso de pedido vencido abre sem sessão", async () => {
+    const response = await proxy(request("/desktop/expired"));
+    expect(location(response)).toBeNull();
+  });
+});
+
+describe("proxy: pedido do aplicativo depois de muito tempo no provedor", () => {
+  const error = "?error=invalid_request&error_code=bad_oauth_state";
+
+  it("a volta que cai na raiz segue para o callback, sem largar o pedido", async () => {
+    const response = await proxy(
+      request(`/${error}`, {
+        cookie: "otto-desktop-seen=1",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-dest": "document",
+        "sec-fetch-site": "cross-site",
+      }),
+    );
+    expect(location(response)).toBe(`/auth/callback${error}`);
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("o pedido grava os dois cookies e tela do app apaga os dois", async () => {
+    const pending = `/desktop/authorize?state=${"s".repeat(32)}&code_challenge=${"c".repeat(43)}`;
+    const asked = (await proxy(request(pending))).headers.get("set-cookie");
+    expect(asked).toContain("otto-desktop-next=");
+    expect(asked).toMatch(/otto-desktop-seen=1;.{0,80}Max-Age=3600/);
+    const left = await proxy(
+      request("/today", { cookie: "otto-desktop-seen=1", "sec-fetch-site": "none" }),
+    );
+    expect(left.headers.get("set-cookie")).toContain("otto-desktop-seen=;");
   });
 });

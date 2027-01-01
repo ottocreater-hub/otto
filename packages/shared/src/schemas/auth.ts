@@ -11,7 +11,7 @@ export const PASSWORD_MAX_LENGTH = 72;
 
 /**
  * Os erros de campo saem como CÓDIGO estável (nunca frase): a web escolhe o texto no idioma da pessoa
- * (`forms.fieldError.<código>` em apps/web/messages). Os limites de tamanho são constantes exportadas
+ * (`forms.fieldError.<código>` em apps/studio/messages). Os limites de tamanho são constantes exportadas
  * acima; a tela os passa como argumento da mensagem.
  */
 export const FIELD_ERROR_CODES = [
@@ -49,7 +49,7 @@ const COMMON_PASSWORDS = new Set(
    a123456789 123456789a 123456789q 1234567890a a1234567890 iloveyou123 welcome1234 welcome12345
    admin12345 admin123456 letmein1234 monkey12345 dragon12345 football123 superman123 princess123
    senha12345 senha123456 minhasenha1 minhasenha123 mudar12345 mudar123456 brasil12345 flamengo123
-   contrasena1 contrasena123 contraseña123 micontraseña1 otto123456 dino123456`.split(/\s+/),
+   contrasena1 contrasena123 contraseña123 micontraseña1 otto123456`.split(/\s+/),
 );
 
 const newPassword = z
@@ -75,10 +75,6 @@ export const LoginSchema = z.object({
     .max(PASSWORD_MAX_LENGTH, "wrong_password" satisfies FieldErrorCode),
 });
 export type LoginInput = z.infer<typeof LoginSchema>;
-
-/** Lista de espera do beta: só o e-mail, com a mesma regra do cadastro. */
-export const WaitlistSchema = z.object({ email });
-export type WaitlistInput = z.infer<typeof WaitlistSchema>;
 
 export const ForgotPasswordSchema = z.object({ email });
 export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;

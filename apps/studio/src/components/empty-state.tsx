@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DinoMascot, type MascotPose } from "@/components/brand/dino-mascot";
+import { OttoMascot, type MascotPose } from "@/components/brand/otto-mascot";
 import {
   Empty,
   EmptyContent,
@@ -24,7 +24,7 @@ export function EmptyState({
     <Empty className="rounded-xl border border-dashed py-12 md:py-16">
       <EmptyHeader>
         <EmptyMedia>
-          <DinoMascot pose={pose} className="size-36 md:size-44" sizes="176px" />
+          <OttoMascot pose={pose} className="size-36 md:size-44" sizes="176px" />
         </EmptyMedia>
         <EmptyTitle className="font-display text-xl font-semibold tracking-[-0.02em]">
           {title}

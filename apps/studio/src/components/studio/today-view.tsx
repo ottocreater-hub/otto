@@ -4,7 +4,7 @@ import { CalendarIcon, CheckIcon, ChevronDownIcon, ClockIcon, PlusIcon } from "@
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import { FirstSteps } from "@/components/onboarding/first-steps";
 import { useOnboarding } from "@/components/onboarding/onboarding-provider";
 import { useCardUrl } from "@/components/studio/card-url";
@@ -259,7 +259,7 @@ function Row({ item, today, onRecord }: { item: TodayItem; today: string; onReco
           >
             <span
               className={cn(
-                "flex size-[22px] items-center justify-center rounded-full border transition-colors duration-180 ease-dino motion-reduce:transition-none",
+                "flex size-[22px] items-center justify-center rounded-full border transition-colors duration-180 ease-otto motion-reduce:transition-none",
                 filled
                   ? "border-primary bg-primary"
                   : "border-muted-foreground/80 group-hover/check:border-primary",
@@ -268,7 +268,7 @@ function Row({ item, today, onRecord }: { item: TodayItem; today: string; onReco
               <CheckIcon
                 aria-hidden="true"
                 className={cn(
-                  "size-3 transition-opacity duration-180 ease-dino motion-reduce:transition-none",
+                  "size-3 transition-opacity duration-180 ease-otto motion-reduce:transition-none",
                   filled
                     ? "text-primary-foreground opacity-100"
                     : "text-primary opacity-0 group-hover/check:opacity-100",
@@ -386,7 +386,7 @@ function DayProgress({ done, total }: { done: number; total: number }) {
       <span aria-hidden="true">{text}</span>
       <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-border">
         <span
-          className="block h-full rounded-full bg-primary transition-[width] duration-180 ease-dino motion-reduce:transition-none"
+          className="block h-full rounded-full bg-primary transition-[width] duration-180 ease-otto motion-reduce:transition-none"
           style={{ width: `${(done / total) * 100}%` }}
         />
       </span>
@@ -549,7 +549,7 @@ export function TodayView() {
 
           {allClear ? (
             <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <DinoMascot pose="done" decorative className="size-24" sizes="96px" />
+              <OttoMascot pose="done" decorative className="size-24" sizes="96px" />
               <h2
                 id="today-clear"
                 tabIndex={-1}

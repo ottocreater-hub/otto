@@ -7,12 +7,12 @@ import {
   STATUSES,
   isIsoDate,
   type CardResults,
-} from "@dino/shared/creators";
+} from "@otto/shared/creators";
 import { z } from "zod";
 
 /**
  * Formato do cartão na fronteira do conector (plano docs/planos/criadores.md §2-§4): nomes de campo e limites iguais
- * aos do banco. Constantes e limites vêm de `@dino/shared/creators`.
+ * aos do banco. Constantes e limites vêm de `@otto/shared/creators`.
  */
 export const platformSchema = z.enum(PLATFORMS);
 /** Redes aceitas em texto, tiradas da constante compartilhada para as mensagens nunca ficarem desatualizadas. */

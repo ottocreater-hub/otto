@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
+import { useCardText } from "@/lib/cards/use-card-text";
 import { cardSaves } from "@/lib/cards/card-saves";
 import { addDeleted, dropDeleted, type DeletedHere } from "@/lib/cards/deletions";
 import { getCardsClient } from "@/lib/cards/client";
@@ -32,6 +34,8 @@ const READ_TIMEOUT_MS = 15_000;
 /** Intervalo da checagem de mudanças (aba visível). Realtime está desligado no stack local. */
 const POLL_MS = 4000;
 const FRESH_MS = 3000;
+/** Quanto uma ação espera a releitura de um cartão antes de seguir com o que a tela tem. */
+const REREAD_WAIT_MS = 2500;
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -67,8 +71,11 @@ type CardsContextValue = {
   ) => Promise<boolean>;
   /** Tenta já o que falta salvar do cartão. `true` quando não sobra nada. */
   flushSaves: (id: string) => Promise<boolean>;
-  /** O cartão como está agora, com a fila por cima. Para quem responde depois de a tela ter fechado. */
-  latest: (id: string) => ContentCard | undefined;
+  /**
+   * O cartão como está agora, relido do banco (o Claude pode ter acabado de escrever) e com a fila por cima. Sem
+   * rede, o que há aqui. Para quem responde depois de a tela ter fechado.
+   */
+  reread: (id: string) => Promise<ContentCard | undefined>;
   /** Estado da fila por cartão. */
   saves: ReadonlyMap<string, CardSave>;
   /** Campo parado porque mudou por fora: fica a versão de fora (devolve) ou a da pessoa (grava). */
@@ -89,6 +96,17 @@ export function useCards(): CardsContextValue {
 }
 
 type Signature = string;
+/**
+ * Lista vazia só vale depois de o banco confirmar a sessão: sessão encerrada responde erro em `account_access`, e
+ * o `fetch` dos cartões marca. Só pesa para conta sem cartões.
+ */
+async function emptyIsReal(): Promise<boolean> {
+  const { error } = await getCardsClient()
+    .rpc("account_access")
+    .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
+  return !error;
+}
+
 function signatureOf(rows: { id: string; updated_at: string }[]): Signature {
   let max = "";
   for (const r of rows) if (r.updated_at > max) max = r.updated_at;
@@ -97,6 +115,7 @@ function signatureOf(rows: { id: string; updated_at: string }[]): Signature {
 
 export function CardsProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("studio");
+  const cardText = useCardText();
   const [rows, setCards] = useState<ContentCard[]>([]);
   const [saves, setSaves] = useState(() => cardSaves.snapshot());
   const [state, setState] = useState<LoadState>("loading");
@@ -142,7 +161,9 @@ export function CardsProvider({ children }: { children: ReactNode }) {
             .order("created_at", { ascending: true })
             .limit(2000)
             .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
-          return error || !data ? null : (data as unknown as ContentCard[]);
+          if (error || !data) return null;
+          if (data.length === 0 && !(await emptyIsReal())) return null;
+          return data as unknown as ContentCard[];
         },
         queue: cardSaves,
         writes,
@@ -166,7 +187,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
             .from("content_cards")
             .select("id,updated_at")
             .limit(2000);
-          if (error || !data) {
+          if (error || !data || (data.length === 0 && !(await emptyIsReal()))) {
             setLive(false);
             return;
           }
@@ -245,6 +266,22 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     })();
     return unsubscribe;
   }, []);
+
+  // Com a sessão encerrada, a fila segura a pessoa na tela e entra no "Copiar texto".
+  const rowsRef = useRef(rows);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
+  useUnsavedWork({
+    pending: () => cardSaves.hasUnsaved(),
+    text: () =>
+      [...cardSaves.snapshot()]
+        .map(([id, save]) =>
+          cardText(rowsRef.current.find((c) => c.id === id)?.title ?? "", save.unsaved),
+        )
+        .filter(Boolean)
+        .join("\n\n"),
+  });
 
   // O que ainda não salvou vale por cima do servidor: reabrir o cartão mostra o texto da pessoa.
   const cards = useMemo(() => withUnsaved(rows, saves), [rows, saves]);
@@ -371,17 +408,29 @@ export function CardsProvider({ children }: { children: ReactNode }) {
     [writes],
   );
 
-  const rowsRef = useRef(rows);
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
-  const latest: CardsContextValue["latest"] = useCallback(
-    (id) =>
+  const latest = useCallback(
+    (id: string) =>
       withUnsaved(
         rowsRef.current.filter((c) => c.id === id),
         cardSaves.snapshot(),
       )[0],
     [],
+  );
+
+  const reread: CardsContextValue["reread"] = useCallback(
+    async (id) => {
+      // só depois de gravar o que falta, senão a releitura mostraria o valor de antes
+      const rows = await Promise.race([
+        cardSaves.flush(id).then((ok) => (ok ? reload() : null)),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), REREAD_WAIT_MS)),
+      ]);
+      if (!rows) return latest(id);
+      return withUnsaved(
+        rows.filter((c) => c.id === id),
+        cardSaves.snapshot(),
+      )[0];
+    },
+    [reload, latest],
   );
 
   const value = useMemo(
@@ -399,7 +448,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       update,
       save,
       flushSaves,
-      latest,
+      reread,
       saves,
       takeTheirs,
       keepMine,
@@ -421,7 +470,7 @@ export function CardsProvider({ children }: { children: ReactNode }) {
       update,
       save,
       flushSaves,
-      latest,
+      reread,
       saves,
       takeTheirs,
       keepMine,

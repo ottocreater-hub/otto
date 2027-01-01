@@ -7,7 +7,7 @@
  * Campo com `data-no-draft` (ex.: a caixa de autorização do projeto) também fica de fora: um
  * consentimento tem que ser um ato da pessoa sobre o texto que está na tela, nunca restaurado.
  */
-export const DRAFT_KEY = "dino:form-draft";
+export const DRAFT_KEY = "otto:form-draft";
 export const DRAFT_TTL_MS = 15_000;
 /** Marca (`data-no-draft`) o campo que nunca entra no rascunho nem é restaurado. */
 export const NO_DRAFT_ATTRIBUTE = "data-no-draft";

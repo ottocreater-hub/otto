@@ -1,4 +1,4 @@
-import type { McpErrorCode } from "@dino/shared";
+import type { McpErrorCode } from "@otto/shared";
 import { mcpError } from "./response";
 
 /** O que o supabase-js devolve quando o PostgREST responde erro (só o que usamos). */

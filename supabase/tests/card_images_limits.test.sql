@@ -6,12 +6,14 @@ begin;
 select plan(24);
 
 create temp table _u (k text primary key, id uuid not null, token text not null);
-insert into _u select k, gen_random_uuid(), 'dino_' || md5('q1' || k) || md5('q2' || k)
+insert into _u select k, gen_random_uuid(), 'otto_' || md5('q1' || k) || md5('q2' || k)
 from unnest(array['a','b','q','over']) as k;
 grant select on _u to authenticated, anon;
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', k || '@imglimit.example.test', '{}', '{}', now(), now()
 from _u;
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at) select id, id, now(), now() from _u;
 insert into public.api_tokens (user_id, name, token_hash, prefix)
 select id, 'teste', sha256(convert_to(token, 'UTF8')), left(token, 13) from _u;
 
@@ -35,7 +37,7 @@ create function pg_temp.n(p_c text) returns int language sql as $$
   select count(*)::int from storage.objects o, _c c, _u u
    where c.k = p_c and u.k = c.u and o.bucket_id = 'card-images' and starts_with(o.name, u.id::text || '/' || c.id::text || '/') $$;
 create function pg_temp.as_user(p_k text) returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', (select id from _u where k = p_k), 'role', 'authenticated')::text, true) $$;
+  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k = p_k),'role','authenticated','session_id',(select id from _u where k = p_k))::text, true) $$;
 grant execute on function pg_temp.uid(text), pg_temp.tok(text), pg_temp.cid(text), pg_temp.p(text, int),
   pg_temp.put(text, jsonb), pg_temp.n(text), pg_temp.as_user(text) to authenticated, anon;
 
@@ -121,7 +123,7 @@ reset role;
 select ok(not has_function_privilege('anon', 'public.card_images_enforce_limits()', 'execute')
       and not has_function_privilege('authenticated', 'public.card_images_enforce_limits()', 'execute'),
       'a função do limite não é chamável por anon nem authenticated');
-select is((select count(*)::int from pg_policy where polrelid = 'storage.objects'::regclass and polcmd in ('w', '*')), 0,
+select is((select count(*)::int from pg_policy where polrelid = 'storage.objects'::regclass and polpermissive and polcmd in ('w', '*')), 0,
           'ninguém tem UPDATE em storage.objects (mover arquivo não contorna o limite)');
 
 select * from finish();

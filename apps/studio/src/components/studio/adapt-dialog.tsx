@@ -30,6 +30,7 @@ import { isDateString, todayLocal } from "@/lib/cards/calendar";
 import { versionRoot, type CardFields, type ContentCard, type Platform } from "@/lib/cards/model";
 import { formatCardDate, formatTime } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 type BodyProps = {
   card: ContentCard;
@@ -110,6 +111,18 @@ function AdaptBody({
   const versionOf = (platform: Platform) => list.find((c) => c.platform === platform);
   const allDone = platforms.every((p) => versionOf(p));
   const rows = versionRows(card, draft, picks, list);
+
+  // Redes e dias marcados e ainda não criados.
+  useUnsavedWork({
+    pending: () => Object.values(picks).some(Boolean),
+    text: () =>
+      platforms
+        .flatMap((platform) => {
+          const pick = picks[platform];
+          return pick ? [[`${tp(platform)}:`, pick.date, pick.time].filter(Boolean).join(" ")] : [];
+        })
+        .join("\n"),
+  });
 
   const setPick = (platform: Platform, pick: AdaptPick | undefined) =>
     setPicks((prev) => ({ ...prev, [platform]: pick }));

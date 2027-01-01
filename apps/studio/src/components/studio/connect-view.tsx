@@ -51,6 +51,7 @@ import {
 import { notifyTokensChanged } from "@/lib/cards/use-connected";
 import { formatRelative } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 const DESKTOP_FILE_MAC = "~/Library/Application Support/Claude/claude_desktop_config.json";
 const DESKTOP_FILE_WINDOWS = "%APPDATA%\\Claude\\claude_desktop_config.json";
@@ -204,6 +205,12 @@ export function ConnectView({ mcpUrl }: { mcpUrl: string }) {
       mounted.current = false;
     };
   }, []);
+
+  // A chave ainda à vista não volta depois: conta como texto sem salvar. Só vai para a área de transferência.
+  useUnsavedWork({
+    pending: () => sessionToken !== null || (dialog === "name" && name.trim() !== ""),
+    text: () => (sessionToken ? `${t("tokenLabel")}:\n${sessionToken}` : name.trim()),
+  });
 
   const load = useCallback(async () => {
     const { data, error } = await getCardsClient()

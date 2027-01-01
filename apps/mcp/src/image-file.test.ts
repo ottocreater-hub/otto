@@ -8,7 +8,7 @@ import { ImageFileError, detectImageType, readImageFile, resolveImagePath } from
 
 let dir = "";
 beforeAll(() => {
-  dir = mkdtempSync(join(tmpdir(), "dino-mcp-img-"));
+  dir = mkdtempSync(join(tmpdir(), "otto-mcp-img-"));
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

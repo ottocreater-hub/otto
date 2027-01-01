@@ -21,7 +21,7 @@
 | App logado | Menu do usuário → item "Language" com submenu das 3 opções. Em Configurações, um campo "Language" com `Select`. |
 
 ```
-Nav desktop:   [◉ dino]   How it works  Checks  FAQ    [🌐 EN ▾] [Log in] [Sign up]
+Nav desktop:   [◉ otto]   How it works  Checks  FAQ    [🌐 EN ▾] [Log in] [Sign up]
                                                           └─ ✓ English
                                                                Español
                                                                Português

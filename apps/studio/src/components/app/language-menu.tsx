@@ -23,10 +23,11 @@ import {
   type Locale,
 } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
+import { sessionWatch } from "@/lib/auth/session-gone";
 
 /**
  * Troca de idioma sem sair da página.
- * - Páginas com prefixo (landing e lista de espera): vai para `/{outro}` ou `/{outro}/waitlist` na mesma
+ * - Páginas com prefixo (landing, lista de espera e privacidade): vai para a mesma página em `/{outro}`, na mesma
  *   âncora. O caminho sai só do conjunto conhecido, nunca de valor do cliente (sem open redirect).
  * - Páginas de cookie (login, app): grava o cookie por Server Action e atualiza a página.
  * Nos dois casos o cookie é gravado, então a escolha vale nas próximas visitas.
@@ -37,15 +38,16 @@ function usePickLocale() {
   const [isPending, startTransition] = useTransition();
 
   function pick(next: string) {
-    if (!isLocale(next) || next === current) return;
-    // Rota com prefixo: `/{segmento}` ou `/{segmento}/waitlist`, e nada além disso.
+    // Trocar de idioma recarrega: não por cima de texto sem salvar com a sessão encerrada.
+    if (!isLocale(next) || next === current || sessionWatch.hold()) return;
+    // Rota com prefixo: `/{segmento}` mais uma das páginas públicas, e nada além disso.
     const [, segment = "", ...rest] = pathname.split("/");
     const prefixed =
-      localeFromSegment(segment) !== null && (rest.length === 0 || rest.join("/") === "waitlist")
-        ? rest.length === 0
-          ? ""
-          : "/waitlist"
-        : null;
+      localeFromSegment(segment) === null
+        ? null
+        : (["", "/waitlist", "/privacy"].find(
+            (page) => page === rest.map((p) => `/${p}`).join(""),
+          ) ?? null);
     startTransition(async () => {
       captureFormDraft();
       await setLocale(next);

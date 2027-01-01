@@ -1,5 +1,5 @@
--- Plano 7.16: sweep_stale_scans grava o texto oficial de worker_lost (o mesmo de
--- apps/worker/src/orchestrator/codes.ts, SCAN_ERROR_MESSAGES.worker_lost). Não supõe banco vazio.
+-- Plano 7.16: sweep_stale_scans grava o texto oficial de worker_lost (o mesmo do
+-- antigo verificador de sites, que saiu do código). Não supõe banco vazio.
 -- Rodar: pnpm db:test
 begin;
 select plan(9);
@@ -21,7 +21,7 @@ from _u u;
 select is(public.sweep_stale_scans() >= 2, true, 'sweep_stale_scans varre os scans com lease vencido');
 
 select is((select error_message from public.scans s join _u on _u.id = s.user_id where _u.k = 'lost'),
-          'Dino''s test stopped unexpectedly before it could finish.',
+          'Otto''s test stopped unexpectedly before it could finish.',
           'worker_lost: grava exatamente o texto oficial do worker');
 select is((select error_code from public.scans s join _u on _u.id = s.user_id where _u.k = 'lost'), 'worker_lost', 'error_code continua worker_lost');
 select is((select status::text from public.scans s join _u on _u.id = s.user_id where _u.k = 'lost'), 'failed', 'status continua failed');

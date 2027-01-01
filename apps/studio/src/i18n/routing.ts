@@ -1,11 +1,16 @@
-import { DESKTOP_AUTHORIZE_PATH, isGuestOnlyPath, isProtectedPath } from "@/lib/auth/paths";
+import {
+  DESKTOP_AUTHORIZE_PATH,
+  DESKTOP_EXPIRED_PATH,
+  isGuestOnlyPath,
+  isProtectedPath,
+} from "@/lib/auth/paths";
 import { localeFromSegment, segmentOf, type Locale } from "@/i18n/locales";
 
-/** Rotas públicas com prefixo de idioma, depois do prefixo: a landing (`""`) e a lista de espera. */
-const PUBLIC_PREFIXED_REST: readonly string[] = ["", "/waitlist"];
+/** Rotas públicas com prefixo de idioma, depois do prefixo: a landing (`""`), a lista de espera e a privacidade. */
+const PUBLIC_PREFIXED_REST: readonly string[] = ["", "/waitlist", "/privacy"];
 
 /** Rotas sem prefixo cujo idioma vem do cookie (além das protegidas e das só para visitantes). */
-const EXTRA_COOKIE_ROUTES = ["/reset-password", "/confirm"] as const;
+const EXTRA_COOKIE_ROUTES = ["/reset-password", "/confirm", DESKTOP_EXPIRED_PATH] as const;
 
 /** Todas as telas que existem em `app/[locale]`, sem o prefixo. Tela nova entra aqui (o teste cobra). */
 const SCREENS: ReadonlySet<string> = new Set([
@@ -22,7 +27,10 @@ const SCREENS: ReadonlySet<string> = new Set([
   "/forgot-password",
   "/reset-password",
   "/confirm",
+  "/create-password",
+  "/privacy",
   DESKTOP_AUTHORIZE_PATH,
+  DESKTOP_EXPIRED_PATH,
 ]);
 
 export function hasScreen(path: string): boolean {
@@ -55,6 +63,8 @@ export type RouteDecision =
   | { type: "root" }
   /** `/waitlist` (URL antiga): negocia e redireciona para `/{idioma}/waitlist`. */
   | { type: "legacy-waitlist" }
+  /** `/privacy` (endereço curto): negocia e redireciona para `/{idioma}/privacy`. */
+  | { type: "bare-privacy" }
   /** `/pt`, `/pt/waitlist`: o idioma é o do URL. */
   | { type: "public-prefixed"; locale: Locale }
   /** `/pt/board`: grava o cookie e volta para a rota sem prefixo (`rest`). */
@@ -74,6 +84,7 @@ export function classifyPath(pathname: string): RouteDecision {
   if (pathname.startsWith("/_next/")) return { type: "pass" };
   if (pathname === "/") return { type: "root" };
   if (pathname === "/waitlist") return { type: "legacy-waitlist" };
+  if (pathname === "/privacy") return { type: "bare-privacy" };
 
   const [, first = "", ...others] = pathname.split("/");
   const rest = others.length > 0 ? `/${others.join("/")}` : "";

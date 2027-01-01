@@ -8,6 +8,9 @@ insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, ra
 values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'a@example.test', '{}', '{"display_name":"hacker"}', now(), now()),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'b@example.test', '{}', '{}', now(), now());
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at)
+select id, id, now(), now() from auth.users where id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 
 -- Aceite: criar usuário gera profile, sem copiar metadata
 select is((select count(*)::int from public.profiles where id in ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')), 2, 'trigger cria profile para cada usuário');
@@ -41,7 +44,7 @@ reset role;
 
 -- ===== usuário B (alheio) =====
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated","session_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}', true);
 select is((select count(*)::int from public.projects), 0, 'B não vê projetos de A');
 select is((select count(*)::int from public.scans), 0, 'B não vê scans de A');
 select is((select count(*)::int from public.test_cases), 0, 'B não vê test_cases de A');
@@ -55,7 +58,7 @@ reset role;
 
 -- ===== usuário A (dono) =====
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated","session_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}', true);
 select is((select count(*)::int from public.projects), 1, 'A vê o próprio projeto');
 select is((select count(*)::int from storage.objects where bucket_id = 'scan-artifacts'), 1, 'A vê o próprio objeto no storage');
 select throws_ok($$update public.projects set base_url = 'https://evil.example' where id = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1'$$,

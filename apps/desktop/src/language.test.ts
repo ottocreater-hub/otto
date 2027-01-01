@@ -15,7 +15,7 @@ describe("idioma", () => {
     expect(await startLocale(cookies, origin, "es", () => 1_000_000)).toBe("es");
     expect(cookies.set).toHaveBeenCalledExactlyOnceWith({
       url: origin,
-      name: "dino_locale",
+      name: "otto_locale",
       value: "es",
       path: "/",
       httpOnly: true,
@@ -46,7 +46,7 @@ describe("idioma", () => {
   it("lê só o cookie de idioma, pelo nome", async () => {
     const cookies = jar("es");
     expect(await savedLocale(cookies, origin)).toBe("es");
-    expect(cookies.get).toHaveBeenCalledExactlyOnceWith({ url: origin, name: "dino_locale" });
+    expect(cookies.get).toHaveBeenCalledExactlyOnceWith({ url: origin, name: "otto_locale" });
     expect(await savedLocale(jar("fr"), origin)).toBeNull();
   });
 

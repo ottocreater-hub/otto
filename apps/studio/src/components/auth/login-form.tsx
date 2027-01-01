@@ -19,6 +19,7 @@ export function LoginForm({
   next,
   canRecover,
   secondary,
+  social,
   autoFocus,
   className,
 }: {
@@ -27,6 +28,8 @@ export function LoginForm({
   canRecover: boolean;
   /** Dentro do aplicativo o botão principal é o "Entrar pelo navegador", acima. */
   secondary?: boolean;
+  /** Há entrada com o Google (os erros passam a citá-la). */
+  social?: boolean;
   /** Formulário aberto por um botão: o foco vai direto para o e-mail. */
   autoFocus?: boolean;
   /** Espaço entre os blocos (a entrada do aplicativo é mais junta). */
@@ -41,7 +44,7 @@ export function LoginForm({
   return (
     <form action={formAction} className={cn("flex flex-col gap-5", className)}>
       {next ? <input type="hidden" name="next" value={next} /> : null}
-      <FormMessage state={state} />
+      <FormMessage state={state} social={social} />
       <FieldGroup className={cn("gap-5", className)}>
         <Field data-invalid={errors.email ? true : undefined}>
           <FieldLabel htmlFor="email">{tAuth("email")}</FieldLabel>

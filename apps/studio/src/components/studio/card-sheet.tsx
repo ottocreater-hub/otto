@@ -57,13 +57,15 @@ import {
 import { isDateString } from "@/lib/cards/calendar";
 import { isGoneHere, shouldWarnMissing } from "@/lib/cards/deletions";
 import { isPlatform, isStatus, LIMITS, type CardStatus, type Platform } from "@/lib/cards/model";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
+import { useCardText } from "@/lib/cards/use-card-text";
 
 /**
  * Painel solto, a 12 px das bordas; no celular, a tela toda. Sem contorno na caixa: ela recebe o
  * foco ao abrir, e o anel em volta da ficha inteira não diz nada. Os controles dentro mantêm o seu.
  */
 const PANEL =
-  "outline-none gap-0 duration-[250ms] ease-[var(--ease-dino)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
+  "outline-none gap-0 duration-[250ms] ease-[var(--ease-otto)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-3 data-[side=right]:sm:right-3 data-[side=right]:sm:h-auto data-[side=right]:sm:w-[520px] data-[side=right]:sm:max-w-[calc(100%-1.5rem)] sm:rounded-[20px] desktop:max-sm:data-[side=right]:top-(--strip) desktop:max-sm:data-[side=right]:h-auto desktop:data-[side=right]:sm:top-[calc(var(--strip)+12px)] desktop:sm:rounded-[16px]";
 
 function readLastPlatform(fallback: Platform): Platform {
   try {
@@ -127,6 +129,12 @@ function CreateForm({
       dirtyRef.current = false;
     };
   }, [dirty, dirtyRef]);
+
+  const cardText = useCardText();
+  useUnsavedWork({
+    pending: () => dirty,
+    text: () => cardText("", { title, hook, script }),
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -266,6 +274,7 @@ export function CardSheet() {
   const writingAt = useRef<HTMLElement | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const editor = useRef<CardEditorHandle>(null);
+  const menu = useRef<HTMLButtonElement>(null);
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -375,7 +384,7 @@ export function CardSheet() {
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label={tp("actions")}>
+                  <Button ref={menu} variant="ghost" size="icon" aria-label={tp("actions")}>
                     <MoreIcon aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -438,6 +447,7 @@ export function CardSheet() {
             onAdaptOpenChange={(o) => setAdaptFor(o ? card.id : null)}
             saveTemplateOpen={templateFor === card.id}
             onSaveTemplateOpenChange={(o) => setTemplateFor(o ? card.id : null)}
+            menuRef={menu}
           />
         ) : null}
       </SheetContent>

@@ -116,7 +116,7 @@ No `@theme inline`:
 
 - **No escuro, `muted` some dentro de janela.** Sobre `popover`, use `secondary`.
 - **Contraste:** calculado para os textos nestes fundos, todos acima de 4,5:1. O roxo antigo com branco dava 4,23.
-- **Botão principal:** hoje fica verde ao passar o mouse, sobra da marca antiga. Use `hover:bg-primary-hover active:bg-primary-hover` nos dois temas. Apague `--color-dino-100` e `--color-dino-600`.
+- **Botão principal:** hoje fica verde ao passar o mouse, sobra da marca antiga. Use `hover:bg-primary-hover active:bg-primary-hover` nos dois temas. Apague `--color-otto-100` e `--color-otto-600`.
 - **Apague** `--shadow-glow` depois que a landing deixar de usar (Caio avisa).
 - **Barra do navegador:** `themeColor` vira `#ffffff` no claro e `#17141d` no escuro. Remova o `viewport` próprio de `(marketing)/layout.tsx`.
 - **LinkedIn no escuro:** `text-[#0A66C2] dark:text-foreground`. O azul da marca não se lê no fundo escuro.
@@ -152,7 +152,7 @@ Campos de texto usam 16 px no celular, para o iPhone não dar zoom. Contagens us
 - **Alturas:** botão 36, campo de formulário 44, item de menu 34, botão da landing 48. No celular, toda área de toque tem pelo menos 44.
 - **Botões:** principal roxo; neutro `secondary` sem borda; discreto só com texto `link`. Um principal por tela.
 - **Foco:** contorno de 2 px em `ring`, com 2 px de distância, sem transparência.
-- **Tempo:** cor 150 ms, menu e janela 200 ms, painel lateral 250 ms, curva `--ease-dino`. Anime só opacidade e posição.
+- **Tempo:** cor 150 ms, menu e janela 200 ms, painel lateral 250 ms, curva `--ease-otto`. Anime só opacidade e posição.
 - **Movimento reduzido:** troca imediata, sem deslocamento nem entrada em sequência.
 - **Ícones:** 18 px no menu, 16 em botão, 24 na barra do celular. Linear por padrão, Bold Duotone roxo no item ativo. Falta `SearchIcon` (Solar `Magnifier`) em `icons.tsx`.
 
@@ -244,11 +244,11 @@ Segue o tema da pessoa: tire o `.dark` fixo do layout e o `dark` dos menus de id
 
    | Etapa | Pose | Frase |
    |---|---|---|
-   | Ideia | `couldnt-test` | `funIdea` |
-   | Roteiro | `issues` (incluir no tipo `MascotPose`) | `funScript` |
-   | Gravação | `scanning` | `funRecording` |
-   | Edição | `found-bug` | `funEditing` |
-   | Publicado | `hero` | `funPublished` |
+   | Ideia | `idea` | `funIdea` |
+   | Roteiro | `script` | `funScript` |
+   | Gravação | `recording` | `funRecording` |
+   | Edição | `editing` | `funEditing` |
+   | Publicado | `published` | `funPublished` |
 
 5. **Como funciona.** `howTitle` e três colunas sem caixa: número, título, texto.
 6. **Recursos.** `placeTitle` e blocos `muted`, raio 20, sem borda: Quadro e Calendário em cima (metade cada); Hoje, Cartão completo e Conectado ao Claude embaixo (um terço cada). Ícone duotone de 28 px. Nos dois de cima, um pedaço real da interface, feito em HTML.
@@ -295,4 +295,4 @@ Os textos do Caio em `feat/onboarding` estão aprovados nos três idiomas. Ajust
 - Claro e escuro, nos três idiomas, em 1360 e 375 px, sem rolagem lateral da página.
 - Só com o teclado: menu, busca, Remarcar, prévia e etapas do Otto.
 - Movimento reduzido ligado.
-- Nenhum uso restante de `shadow-glow`, `backdrop-blur`, `font-display` com outra fonte, `dino-100` ou `dino-600`.
+- Nenhum uso restante de `shadow-glow`, `backdrop-blur`, `font-display` com outra fonte, `otto-100` ou `otto-600`.

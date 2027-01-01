@@ -1,23 +1,23 @@
 {
-  "name": "@dino/mcp",
+  "name": "@otto/mcp",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Conector MCP local (stdio) do Dino para criadores: o Claude lê e escreve cartões pela API autenticada por token pessoal.",
+  "description": "Conector MCP local (stdio) do Otto para criadores: o Claude lê e escreve cartões pela API autenticada por token pessoal.",
   "bin": {
-    "dino-mcp": "./dist/dino-mcp.mjs"
+    "otto-mcp": "./dist/otto-mcp.mjs"
   },
   "exports": {
     "./remote": "./src/remote.ts"
   },
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --banner:js=\"#!/usr/bin/env node\" --outfile=dist/dino-mcp.mjs",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --banner:js=\"#!/usr/bin/env node\" --outfile=dist/otto-mcp.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@dino/shared": "workspace:*",
+    "@otto/shared": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },

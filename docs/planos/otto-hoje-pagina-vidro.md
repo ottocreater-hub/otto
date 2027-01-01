@@ -61,14 +61,14 @@ pgTAP, num arquivo novo `supabase/tests/creators_record_date.test.sql`:
     - na descrição das ferramentas: "`scheduled_date` = dia de PUBLICAR; `record_date` = dia de GRAVAR ou produzir. Ao planejar uma semana, marque os dois quando o criador disser quando grava";
   - `SERVER_INSTRUCTIONS`: uma frase sobre `record_date`;
   - testes do conector cobrindo os casos novos.
-- **Não** mexer em DINO_TOKEN nem no prefixo `dino_`.
+- **Não** mexer em OTTO_TOKEN nem no prefixo `otto_`.
 
 Pronto quando estes passarem:
 - `pnpm check`;
 - `pnpm db:test` (todos PASS);
 - `pnpm mcp:build`.
 
-Branch `feat/otto-record-date`, worktree `../Dino-wt/feat-otto-record-date`.
+Branch `feat/otto-record-date`, worktree `../Otto-wt/feat-otto-record-date`.
 
 ## 3. Página do card e painel (Pedro)
 
@@ -136,7 +136,7 @@ Pronto quando estes passarem:
 - vitest de `today.ts`;
 - a :3000 de teste do Pedro (uma porta dele, nunca a :3000) mostrando as três coisas, com claro, escuro e celular conferidos à mão.
 
-Branch `feat/otto-hoje-ui`, worktree `../Dino-wt/feat-otto-hoje-ui`. Ela parte da `main` e faz merge do commit de migration da Júlia quando ele chegar.
+Branch `feat/otto-hoje-ui`, worktree `../Otto-wt/feat-otto-hoje-ui`. Ela parte da `main` e faz merge do commit de migration da Júlia quando ele chegar.
 
 ## 6. Merge e demo (Helena)
 

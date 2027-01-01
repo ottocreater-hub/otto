@@ -1,15 +1,15 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MCP_MAX_BODY_BYTES } from "@dino/shared";
+import { MCP_MAX_BODY_BYTES } from "@otto/shared";
 import type { McpDeps, RpcResult } from "./handlers";
 import { handleRemoteMcp, isAllowedOrigin } from "./remote";
 
 const SITE = "https://otto.example.test";
 const URL_MCP = `${SITE}/api/mcp`;
-const TOKEN_A = `dino_${"aa".repeat(32)}`;
-const TOKEN_B = `dino_${"bb".repeat(32)}`;
-const REVOKED = `dino_${"cc".repeat(32)}`;
+const TOKEN_A = `otto_${"aa".repeat(32)}`;
+const TOKEN_B = `otto_${"bb".repeat(32)}`;
+const REVOKED = `otto_${"cc".repeat(32)}`;
 
 /**
  * Banco falso com o contrato das funções `mcp_*`: o dono vem só do token. O isolamento real (RPC no Postgres) é provado
@@ -200,7 +200,7 @@ describe("/api/mcp: segurança", () => {
   it.each([
     ["sem token", {}],
     ["formato errado", { authorization: "Bearer abc" }],
-    ["desconhecido", bearer(`dino_${"dd".repeat(32)}`)],
+    ["desconhecido", bearer(`otto_${"dd".repeat(32)}`)],
     ["revogado", bearer(REVOKED)],
   ] as [string, Record<string, string>][])("401 %s", async (_name, headers) => {
     vi.spyOn(console, "info").mockImplementation(() => {});

@@ -15,7 +15,7 @@ export function assertSiteUrl(value: string | undefined): void {
   if (!valid) {
     throw new Error(
       "NEXT_PUBLIC_SITE_URL é obrigatória no build de produção e deve ser uma URL http(s) absoluta " +
-        "(ex.: https://dino.example). Veja apps/studio/.env.example.",
+        "(ex.: https://otto.example). Veja apps/studio/.env.example.",
     );
   }
 }

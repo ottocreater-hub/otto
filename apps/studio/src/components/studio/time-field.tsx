@@ -14,6 +14,12 @@ const TIME_BOX =
   "h-9.5 w-[6.5rem] rounded-md border-transparent bg-transparent px-2 text-sm tabular-nums pointer-coarse:text-base shadow-none hover:bg-secondary focus-visible:bg-secondary max-md:h-11 max-md:w-22 md:pointer-fine:text-sm dark:bg-transparent dark:hover:bg-secondary [&::-webkit-calendar-picker-indicator]:hidden";
 
 /**
+ * Para os botões ao lado do dia: o campo do dia encolhe ao perder o foco e o botão sairia de baixo do ponteiro
+ * antes de o clique terminar.
+ */
+export const keepFocus = (event: { preventDefault: () => void }) => event.preventDefault();
+
+/**
  * A hora de publicar, ao lado do dia. Sem hora, um botão "Adicionar hora" (nada vem preenchido);
  * com hora, "às 18:00" e o X que a tira. Quem usa só o mostra quando há dia.
  */
@@ -41,6 +47,7 @@ export function TimeField({
         type="button"
         variant="ghost"
         className="h-9.5 px-2 text-sm font-normal text-muted-foreground max-md:h-11"
+        onMouseDown={keepFocus}
         onClick={() => setAdding(true)}
       >
         {t("addTime")}
@@ -97,6 +104,7 @@ export function TimeField({
           className="size-7 shrink-0 opacity-0 group-focus-within/time:opacity-100 group-hover/time:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
           aria-label={t("clearTime")}
           title={t("clearTime")}
+          onMouseDown={keepFocus}
           onClick={() => {
             setTyped(null);
             setAdding(false);

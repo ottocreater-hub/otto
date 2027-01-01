@@ -1,4 +1,4 @@
-import { DinoApi, createRemoteServer, type Logger } from "@dino/mcp/remote";
+import { OttoApi, createRemoteServer, type Logger } from "@otto/mcp/remote";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
   callRpc,
@@ -15,7 +15,7 @@ import { mcpError, mcpJson, readMcpBody } from "./response";
 /**
  * Conexão remota do Claude: MCP Streamable HTTP sem estado (um servidor por requisição, sem sessão, sem SSE).
  *
- * Não há regra de negócio aqui. As ferramentas são as do conector local (`@dino/mcp`) e cada chamada delas cai nos
+ * Não há regra de negócio aqui. As ferramentas são as do conector local (`@otto/mcp`) e cada chamada delas cai nos
  * mesmos handlers das rotas `/api/mcp/*`, dentro do próprio processo, sem ida à rede.
  */
 
@@ -81,7 +81,7 @@ export async function handleRemoteMcp(
     if (Array.isArray(body.value))
       return { response: protocolError(400, -32600, "Batch requests are not supported.") };
 
-    const api = new DinoApi(
+    const api = new OttoApi(
       { apiUrl: INTERNAL_URL, token, timeoutMs: 30_000 },
       inProcessFetch(deps),
     );

@@ -106,7 +106,7 @@ export function FirstSteps() {
       </div>
       <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-border">
         <span
-          className="block h-full rounded-full bg-primary transition-[width] duration-180 ease-dino motion-reduce:transition-none"
+          className="block h-full rounded-full bg-primary transition-[width] duration-180 ease-otto motion-reduce:transition-none"
           style={{ width: `${(done / steps.length) * 100}%` }}
         />
       </div>

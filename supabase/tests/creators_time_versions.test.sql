@@ -8,12 +8,14 @@ grant select on _u to authenticated, anon;
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', k || '@timever.example.test', '{}', '{}', now(), now()
 from _u;
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at) select id, id, now(), now() from _u;
 create temp table _t (k text primary key, token text);
 grant select, insert on _t to authenticated, anon;
 create temp table _c (k text primary key, id uuid);
 grant select, insert on _c to authenticated, anon;
 create function pg_temp.as_user(p_k text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated')::text, true)
+  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated','session_id',(select id from _u where k=p_k))::text, true)
 $$;
 create function pg_temp.tok(p_k text) returns text language sql as $$ select token from _t where k = p_k $$;
 create function pg_temp.cid(p_k text) returns uuid language sql as $$ select id from _c where k = p_k $$;

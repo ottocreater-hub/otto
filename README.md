@@ -1,6 +1,8 @@
 # Otto
 
-**O seu assistente de rotina para criadores de conteúdo.** Planeje vídeos e posts num quadro e num calendário, escreva roteiros num editor estilo Notion e deixe o Claude organizar a semana por você.
+**O assistente de rotina para quem cria conteúdo.** O Otto organiza vídeos e posts em um quadro e em um calendário, da ideia até a publicação. O Claude pode montar e arrumar tudo por você.
+
+Funciona no navegador e no app para Mac e Windows. É grátis e tem o código aberto.
 
 🌐 **Site:** https://useotto.vercel.app
 📄 **Licença:** [AGPL-3.0](LICENSE)
@@ -9,11 +11,31 @@
 
 ## O que o Otto faz
 
-- **Quadro de conteúdos:** cada ideia vira um card que anda pelas etapas (ideia, roteiro, gravação, edição, publicado).
-- **Calendário e "Hoje":** veja o que precisa gravar e publicar hoje e nos próximos dias.
-- **Página do card:** roteiro em Markdown com editor estilo Notion, imagens, redes (TikTok, YouTube, Instagram, X, LinkedIn) e datas de gravação e publicação.
-- **Conector do Claude (MCP):** o Claude lê e cria seus cards, planeja a semana e anexa imagens.
-- **Três idiomas:** português, inglês e espanhol.
+**Planejar**
+
+- **Quadro:** cada conteúdo é um cartão que passa por ideia, roteiro, gravação, edição e publicado.
+- **Hoje:** o que gravar, o que publicar e o que está atrasado.
+- **Calendário:** a semana e o mês, com dia e hora de cada post.
+- **Séries:** para conteúdos que se repetem. O Otto cria os cartões da próxima semana.
+- **Lembretes:** avisam antes de publicar, com o Otto aberto.
+
+**Criar**
+
+- **Cartão completo:** gancho, roteiro, legenda, notas e até 10 imagens.
+- **Editor de roteiro:** títulos, listas e citações, no estilo do Notion, guardados em Markdown.
+- **Modelos:** quatro prontos, e você pode salvar os seus.
+- **Modo gravação:** o roteiro rola na tela em letra grande enquanto você grava.
+- **Várias redes:** cria um cartão com o mesmo conteúdo para TikTok, YouTube, Instagram, X e LinkedIn.
+
+**Acompanhar**
+
+- **Resultados e Números:** você anota os números de cada post e compara por rede, série ou modelo.
+
+**Usar com o Claude**
+
+- **Conector (MCP):** o Claude lê, cria e move seus cartões e anexa imagens. Ele só alcança os seus cartões e não consegue excluir.
+
+**O que ele não faz:** não publica nas redes, não busca os números sozinho, não funciona sem internet e não avisa com o Otto fechado.
 
 ## Rodar localmente
 
@@ -38,14 +60,14 @@ Nunca versione arquivos `.env*` (só `.env.example`) e nunca coloque chaves secr
 
 ## Estrutura
 
-| Pasta                              | O que é                                                  |
-| ---------------------------------- | -------------------------------------------------------- |
-| `apps/studio`                      | O site do Otto (Next.js, Tailwind, shadcn/ui, next-intl) |
-| `apps/mcp`                         | Conector do Claude (servidor MCP via stdio)              |
-| `packages/shared`                  | Tipos, schemas e regras compartilhadas                   |
-| `supabase`                         | Migrations, políticas de acesso (RLS) e testes do banco  |
-| `apps/web`, `apps/worker`, `infra` | Código legado da primeira versão do projeto              |
-| `docs`                             | Documentação interna (em português)                      |
+| Pasta             | O que é                                                  |
+| ----------------- | -------------------------------------------------------- |
+| `apps/studio`     | O site do Otto (Next.js, Tailwind, shadcn/ui, next-intl) |
+| `apps/desktop`    | O app para Mac e Windows (Electron)                      |
+| `apps/mcp`        | Conector do Claude (servidor MCP via stdio)              |
+| `packages/shared` | Tipos, schemas e regras compartilhadas                   |
+| `supabase`        | Migrations, políticas de acesso (RLS) e testes do banco  |
+| `docs`            | Documentação interna (em português)                      |
 
 ## Como contribuir
 
@@ -67,7 +89,7 @@ Ao participar, você concorda com o [Código de Conduta](CODE_OF_CONDUCT.md).
 
 ## English summary
 
-Otto is a routine assistant for content creators: a board and calendar for videos and posts, a Notion-style Markdown script editor, and a Claude (MCP) connector that plans your week.
+Otto is a routine assistant for content creators: a board and calendar for videos and posts, a Notion-style Markdown script editor, series, templates, a teleprompter, post results, and a Claude (MCP) connector that plans your week. It runs in the browser and as a Mac and Windows app, in Portuguese, English and Spanish. It does not publish to social networks for you.
 
 - **Run locally:** `corepack enable && pnpm install && npx supabase start && pnpm env:local && pnpm dev`.
 - **Contribute:** bug fixes, docs and translations are welcome as direct PRs. New features need an issue labeled `approved` first. Every PR is reviewed and approved by the maintainer. See [CONTRIBUTING.md](CONTRIBUTING.md).

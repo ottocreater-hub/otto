@@ -9,14 +9,14 @@ import {
   IMAGE_LIMITS,
   IMAGE_MIME_TYPES,
   type ImageMimeType,
-} from "@dino/shared/creators";
+} from "@otto/shared/creators";
 
 export {
   IMAGE_BUCKET,
   IMAGE_MIME_TYPES,
   IMAGE_URL_TTL_S,
   type ImageMimeType,
-} from "@dino/shared/creators";
+} from "@otto/shared/creators";
 
 export const IMAGE_MAX_BYTES = IMAGE_LIMITS.maxBytes;
 export const IMAGE_MAX_PER_CARD = IMAGE_LIMITS.perCard;

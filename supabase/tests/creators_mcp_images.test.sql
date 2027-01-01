@@ -5,7 +5,7 @@ begin;
 select plan(69);
 
 create temp table _u (k text primary key, id uuid not null, token text not null);
-insert into _u select k, gen_random_uuid(), 'dino_' || md5('t1' || k) || md5('t2' || k)
+insert into _u select k, gen_random_uuid(), 'otto_' || md5('t1' || k) || md5('t2' || k)
 from unnest(array['a','b','rate','lim']) as k;
 grant select on _u to authenticated, anon;
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -69,7 +69,7 @@ select ok((select proconfig::text from pg_proc where oid = 'public.mcp_image_upl
 
 -- ===== 2) reserva =====
 set local role anon;
-select throws_ok($$select public.mcp_reserve_card_image('dino_abc', gen_random_uuid(), 'image/png', 10)$$, '28000', 'invalid_token', 'reserva sem token válido');
+select throws_ok($$select public.mcp_reserve_card_image('otto_abc', gen_random_uuid(), 'image/png', 10)$$, '28000', 'invalid_token', 'reserva sem token válido');
 select lives_ok($$select pg_temp.reserve('r1', 'a', 'a1', 'image/png', 70, 'foto.png')$$, 'a reserva uma imagem png no próprio cartão');
 select matches(pg_temp.rpath('r1'), '^' || (select id from _u where k = 'a') || '/' || (select id from _c where k = 'a1') || '/[0-9]{15}-[0-9a-f]{8}\.png$',
                'o caminho nasce no banco: <user>/<cartão>/<15 dígitos>-<8 hex>.png');
@@ -154,7 +154,7 @@ reset role;
 set local role anon;
 select throws_ok($$select public.mcp_confirm_card_image(pg_temp.tok('b'), pg_temp.rid('r1'))$$, 'P0002', 'upload_not_found', 'o token do b não confirma reserva do a');
 select throws_ok($$select public.mcp_confirm_card_image(pg_temp.tok('a'), gen_random_uuid())$$, 'P0002', 'upload_not_found', 'reserva inexistente');
-select throws_ok($$select public.mcp_confirm_card_image('dino_abc', pg_temp.rid('r1'))$$, '28000', 'invalid_token', 'confirmar sem token válido');
+select throws_ok($$select public.mcp_confirm_card_image('otto_abc', pg_temp.rid('r1'))$$, '28000', 'invalid_token', 'confirmar sem token válido');
 select throws_ok($$select public.mcp_confirm_card_image(pg_temp.tok('a'), pg_temp.rid('n1'))$$, 'P0002', 'upload_missing', 'confirmar sem ter subido o arquivo');
 select is((public.mcp_confirm_card_image(pg_temp.tok('a'), pg_temp.rid('r1')))::text,
           '{"name": "foto.png", "is_cover": true, "mime_type": "image/png", "size_bytes": 70}', 'confirma: devolve nome, tipo, tamanho real e capa (sem caminho)');

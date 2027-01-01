@@ -8,24 +8,30 @@ const auth = {
   updateUser: vi.fn(),
   verifyOtp: vi.fn(),
   signOut: vi.fn(),
+  signInWithOAuth: vi.fn(),
 };
+const rpc = vi.fn();
+const jar = vi.hoisted(() => ({ set: vi.fn(), delete: vi.fn() }));
 
 const emailDelivery = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
 vi.mock("@/lib/auth/email-delivery", () => ({ isEmailDeliveryOn: emailDelivery }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth, rpc }) }));
 const request = {
   cookie: undefined as string | undefined,
   desktop: undefined as string | undefined,
+  seen: undefined as string | undefined,
   acceptLanguage: null as string | null,
 };
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    set: vi.fn(),
-    delete: vi.fn(),
+    set: jar.set,
+    delete: jar.delete,
     get: (name: string) => {
-      const value = name === "dino_locale" ? request.cookie : undefined;
+      const value = name === "otto_locale" ? request.cookie : undefined;
       const desktop = name === "otto-desktop-next" ? request.desktop : undefined;
-      return value || desktop ? { value: value ?? desktop } : undefined;
+      const seen = name === "otto-desktop-seen" ? request.seen : undefined;
+      const found = value ?? desktop ?? seen;
+      return found ? { value: found } : undefined;
     },
   }),
   headers: async () => ({
@@ -40,10 +46,12 @@ vi.mock("next/navigation", () => ({
 
 import {
   confirmEmailLink,
+  createPassword,
   login,
   logout,
   requestPasswordReset,
   resetPassword,
+  signInWithProvider,
   signUp,
 } from "./actions";
 import { DEFAULT_AFTER_LOGIN } from "./paths";
@@ -57,10 +65,18 @@ function form(values: Record<string, string>): FormData {
 
 const credentials = { email: "Ana@Example.com", password: "senha-forte-1" };
 
+/** O campo `account` de um formulário aberto por outra conta, sem valor ou sem o campo. */
+const OTHER_ACCOUNTS: [string, Record<string, string>][] = [
+  ["de outra conta", { account: "u2" }],
+  ["vazia", { account: "" }],
+  ["ausente", {}],
+];
+
 beforeEach(() => {
   vi.clearAllMocks();
   request.cookie = undefined;
   request.desktop = undefined;
+  request.seen = undefined;
   request.acceptLanguage = null;
   emailDelivery.mockResolvedValue(true);
 });
@@ -229,7 +245,8 @@ describe("login", () => {
 });
 
 describe("resetPassword", () => {
-  const passwords = { password: "nova-senha-forte-1", confirmPassword: "nova-senha-forte-1" };
+  const fields = { password: "nova-senha-forte-1", confirmPassword: "nova-senha-forte-1" };
+  const passwords = { ...fields, account: "u1" };
 
   it("depois de trocar a senha vai para o caminho fixo com ?updated=1", async () => {
     auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
@@ -238,6 +255,18 @@ describe("resetPassword", () => {
       "REDIRECT:/today?updated=1",
     );
     expect(auth.updateUser).toHaveBeenCalledWith({ password: passwords.password });
+  });
+
+  it.each(OTHER_ACCOUNTS)("conta do formulário %s: não troca a senha", async (_, account) => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    auth.updateUser.mockResolvedValue({ error: null });
+    await expect(resetPassword(initialFormState, form({ ...fields, ...account }))).resolves.toEqual(
+      {
+        status: "error",
+        code: "account_changed",
+      },
+    );
+    expect(auth.updateUser).not.toHaveBeenCalled();
   });
 
   it("sem sessão de recuperação não troca a senha nem redireciona", async () => {
@@ -310,7 +339,7 @@ describe("pedido do aplicativo esperando no cookie", () => {
     await expect(
       resetPassword(
         initialFormState,
-        form({ password: "senha-nova-1", confirmPassword: "senha-nova-1" }),
+        form({ password: "senha-nova-1", confirmPassword: "senha-nova-1", account: "u" }),
       ),
     ).rejects.toThrow(`REDIRECT:${pending}`);
   });
@@ -329,9 +358,162 @@ describe("pedido do aplicativo esperando no cookie", () => {
   });
 });
 
+describe("pedido do aplicativo vencido", () => {
+  const pending = `/desktop/authorize?state=${"s".repeat(43)}&code_challenge=${"c".repeat(43)}`;
+
+  it("quem veio do app e passou do prazo vê o aviso, não o quadro", async () => {
+    request.seen = "1";
+    auth.signInWithPassword.mockResolvedValue({ error: null });
+    for (const next of ["", pending]) {
+      await expect(login(initialFormState, form({ ...credentials, next }))).rejects.toThrow(
+        "REDIRECT:/desktop/expired",
+      );
+    }
+    auth.signUp.mockResolvedValue({ data: { session: {} }, error: null });
+    await expect(signUp(initialFormState, form(credentials))).rejects.toThrow(
+      "REDIRECT:/desktop/expired",
+    );
+  });
+
+  it("outro destino pedido continua valendo", async () => {
+    request.seen = "1";
+    auth.signInWithPassword.mockResolvedValue({ error: null });
+    await expect(login(initialFormState, form({ ...credentials, next: "/board" }))).rejects.toThrow(
+      "REDIRECT:/board",
+    );
+  });
+});
+
 describe("logout", () => {
   it("encerra só esta sessão (o aplicativo continua logado)", async () => {
     await logout();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+});
+
+describe("signInWithProvider", () => {
+  const authorize = "https://auth.example/authorize?provider=google";
+  beforeEach(() =>
+    auth.signInWithOAuth.mockResolvedValue({ data: { url: authorize }, error: null }),
+  );
+
+  it("volta sempre para /auth/callback e guarda o provedor e o destino em cookies", async () => {
+    await expect(
+      signInWithProvider(form({ provider: "google", next: "/calendar" })),
+    ).rejects.toThrow(`REDIRECT:${authorize}`);
+    const [{ provider, options }] = auth.signInWithOAuth.mock.calls[0]!;
+    expect(provider).toBe("google");
+    expect(options.redirectTo).toMatch(/\/auth\/callback$/);
+    expect(options.queryParams).toEqual({ prompt: "select_account" });
+    expect(jar.set).toHaveBeenCalledWith("otto-social", "google", expect.anything());
+    expect(jar.set).toHaveBeenCalledWith(
+      "otto-auth-next",
+      "/calendar",
+      expect.objectContaining({ httpOnly: true, path: "/auth" }),
+    );
+  });
+
+  it("destino de fora não é guardado, e o do aplicativo fica só no cookie dele", async () => {
+    for (const next of [
+      "https://evil.test/",
+      "//evil.test",
+      `/desktop/authorize?state=${"s".repeat(43)}&code_challenge=${"c".repeat(43)}`,
+    ]) {
+      jar.set.mockClear();
+      await expect(signInWithProvider(form({ provider: "google", next }))).rejects.toThrow(
+        `REDIRECT:${authorize}`,
+      );
+      expect(jar.set.mock.calls.map(([name]) => name)).toEqual(["otto-social"]);
+    }
+  });
+
+  it("provedor fora da lista não chama o Auth", async () => {
+    await expect(signInWithProvider(form({ provider: "github" }))).rejects.toThrow(
+      "REDIRECT:/login",
+    );
+    expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it("falha do Auth volta para Entrar com o aviso", async () => {
+    auth.signInWithOAuth.mockResolvedValueOnce({ data: { url: null }, error: { status: 500 } });
+    await expect(signInWithProvider(form({ provider: "google" }))).rejects.toThrow(
+      "REDIRECT:/login?error=social_failed&provider=google",
+    );
+  });
+});
+
+describe("pedido do aplicativo vencido", () => {
+  it("quem veio do aplicativo e demorou vê o aviso em vez do quadro", async () => {
+    request.seen = "1";
+    auth.signInWithPassword.mockResolvedValueOnce({ error: null });
+    await expect(login(initialFormState, form(credentials))).rejects.toThrow(
+      "REDIRECT:/desktop/expired",
+    );
+  });
+});
+
+describe("createPassword", () => {
+  const fields = { password: "senha-forte-1", confirmPassword: "senha-forte-1" };
+  const passwords = { ...fields, account: "u1" };
+  const access = (value: object) => rpc.mockResolvedValueOnce({ data: value, error: null });
+  beforeEach(() => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    auth.updateUser.mockResolvedValue({ error: null });
+  });
+
+  describe.each([false, true])("com a conta logada tendo senha: %s", (hasPassword) => {
+    it.each(OTHER_ACCOUNTS)("conta do formulário %s: não cria senha", async (_, account) => {
+      access({ has_password: hasPassword, claude_connected: true, reset: null });
+      await expect(
+        createPassword(initialFormState, form({ ...fields, ...account })),
+      ).resolves.toEqual({ status: "error", code: "account_changed" });
+      expect(auth.updateUser).not.toHaveBeenCalled();
+    });
+  });
+
+  it("sem usuário limpa a sessão, sem tentar salvar", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: null } });
+    await expect(createPassword(initialFormState, form(passwords))).rejects.toThrow(
+      "REDIRECT:/auth/session-expired",
+    );
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("consulta o Claude antes de salvar e oferece reconectar", async () => {
+    access({ has_password: false, claude_connected: true, reset: null });
+    await expect(createPassword(initialFormState, form(passwords))).rejects.toThrow(
+      "REDIRECT:/today?created=claude",
+    );
+    expect(rpc.mock.invocationCallOrder[0]!).toBeLessThan(
+      auth.updateUser.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("sem Claude, só confirma", async () => {
+    access({ has_password: false, claude_connected: false, reset: null });
+    await expect(createPassword(initialFormState, form(passwords))).rejects.toThrow(
+      "REDIRECT:/today?created=1",
+    );
+  });
+
+  it("não troca a senha de quem já tem", async () => {
+    access({ has_password: true, claude_connected: false, reset: null });
+    await expect(createPassword(initialFormState, form(passwords))).rejects.toThrow(
+      `REDIRECT:${DEFAULT_AFTER_LOGIN}`,
+    );
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("sessão encerrada no banco limpa a sessão; outra falha não salva nada", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "28000" } });
+    await expect(createPassword(initialFormState, form(passwords))).rejects.toThrow(
+      "REDIRECT:/auth/session-expired",
+    );
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "XX000" } });
+    await expect(createPassword(initialFormState, form(passwords))).resolves.toEqual({
+      status: "error",
+      code: "generic",
+    });
+    expect(auth.updateUser).not.toHaveBeenCalled();
   });
 });

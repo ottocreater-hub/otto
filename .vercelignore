@@ -1,5 +1,7 @@
 # Arquivos que não sobem para a Vercel
 apps/desktop
+# Google e GitHub falsos, só para teste local
+tools/social-lab
 node_modules
 **/node_modules
 **/.next

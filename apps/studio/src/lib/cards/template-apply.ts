@@ -42,3 +42,17 @@ export function templateUndo(
   }
   return undo;
 }
+
+/** O aviso do "Desfazer" quando nem tudo voltou. `null`: voltou tudo o que o modelo tinha posto. */
+export function undoNotice(
+  applied: Partial<TemplateFields>,
+  undo: Partial<TemplateFields>,
+): "undoNothing" | "undoOnlyHook" | "undoOnlyScript" | null {
+  const hook = undo.hook !== undefined;
+  const script = undo.script !== undefined;
+  if (!hook && !script) return "undoNothing";
+  // Modelo só com um dos dois: voltar esse um já é desfazer tudo.
+  if (applied.hook === undefined || applied.script === undefined) return null;
+  if (!script) return "undoOnlyHook";
+  return hook ? null : "undoOnlyScript";
+}

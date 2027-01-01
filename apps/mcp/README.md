@@ -1,4 +1,4 @@
-# Conector MCP local do Otto (`@dino/mcp`)
+# Conector MCP local do Otto (`@otto/mcp`)
 
 > **Você provavelmente não precisa instalar nada.** O Otto aceita o Claude direto pelo endereço `<site>/api/mcp`, com o
 > token pessoal: a página **Conectar** mostra o passo a passo. Este conector local é a opção avançada, para **anexar imagens
@@ -8,7 +8,7 @@ Servidor MCP por **stdio** para o Claude (Claude Desktop e Claude Code). O criad
 os cartões aparecem no quadro e no calendário do Otto em poucos segundos.
 
 ```
-Claude  <--stdio-->  dino-mcp (este pacote)  --HTTP + Authorization: Bearer-->  studio /api/mcp/*  -->  Supabase (RLS/hash)
+Claude  <--stdio-->  otto-mcp (este pacote)  --HTTP + Authorization: Bearer-->  studio /api/mcp/*  -->  Supabase (RLS/hash)
 ```
 
 O processo **não recebe nenhuma chave do Supabase**: só o token pessoal e a URL do studio. Quem valida o token (pelo hash) e
@@ -30,7 +30,7 @@ Campos do cartão: `title` (até 200), `platform` (`tiktok`, `youtube`, `instagr
 `script` (20000), `caption` (5000), `notes` (10000), `record_date` (`YYYY-MM-DD`, dia de gravar; `scheduled_date` é o dia de publicar), `scheduled_time` (`HH:MM`, 24 h, hora de publicar; só em cartão com dia, e tirar o dia apaga a hora), `version_of` (só ao criar: id do cartão original, para a versão de outra rede, com texto próprio). `title` e `platform` são obrigatórios ao criar.
 
 No roteiro, indicação de cena (o que não é para falar) vai como citação, com `> ` no começo da linha: o modo gravação a mostra discreta. Um conector antigo com o site novo continua funcionando e só ignora os campos novos. Constantes e limites
-vêm de `@dino/shared/creators`. Nenhuma ferramenta apaga cartões nem publica nas redes.
+vêm de `@otto/shared/creators`. Nenhuma ferramenta apaga cartões nem publica nas redes.
 
 **Resultado do post** (só no `update_card`): `result_url` (só `https://`), `result_views`, `result_likes`, `result_comments`, `result_saves` e `result_followers` (seguidores ganhos), inteiros de 0 em diante. `null` limpa, campo ausente não mexe e `0` grava zero. O Claude não inventa nem estima números: grava o que a pessoa disser.
 
@@ -40,7 +40,7 @@ vêm de `@dino/shared/creators`. Nenhuma ferramenta apaga cartões nem publica n
 
 Entrada: `{ card_id, file_path }`. `file_path` é o caminho **absoluto** de um único arquivo no computador do criador (aceita
 `~/`). O conector lê o arquivo aqui mesmo e só então envia os bytes ao studio (`POST /api/mcp/cards/{id}/images`, corpo
-binário, `Content-Type` do tipo detectado, `X-Dino-File-Name` com o nome do arquivo em percent-encoding).
+binário, `Content-Type` do tipo detectado, `X-Otto-File-Name` com o nome do arquivo em percent-encoding).
 
 - **Recusado antes de sair do computador:** pasta, curinga (`*`, `?`), caminho relativo, link simbólico, FIFO ou
   dispositivo, arquivo vazio ou acima de **10 MB**. A leitura abre o arquivo uma vez e confere pelo próprio arquivo aberto;
@@ -56,7 +56,7 @@ binário, `Content-Type` do tipo detectado, `X-Dino-File-Name` com o nome do arq
 
 ## Instalar
 
-1. Baixe o repositório e, na raiz dele: `pnpm install && pnpm mcp:build`. Sai `apps/mcp/dist/dino-mcp.mjs`.
+1. Baixe o repositório e, na raiz dele: `pnpm install && pnpm mcp:build`. Sai `apps/mcp/dist/otto-mcp.mjs`.
 2. Entre na página **Conectar** do Otto e gere um token pessoal. Ele aparece uma única vez.
 3. Descubra o caminho **absoluto** do node: `command -v node` (por exemplo `/Users/voce/Library/pnpm/bin/node`). O Claude
    Desktop aberto pelo Finder não enxerga o PATH do terminal (nvm, pnpm), então "node" sozinho costuma falhar.
@@ -69,9 +69,9 @@ Sintaxe conferida com `claude mcp add --help` (versão 2.1.322): `-e` define var
 
 ```bash
 claude mcp add otto-local \
-  -e DINO_TOKEN=TOKEN \
-  -e DINO_API_URL=SITE \
-  -- NODE REPO/apps/mcp/dist/dino-mcp.mjs
+  -e OTTO_TOKEN=TOKEN \
+  -e OTTO_API_URL=SITE \
+  -- NODE REPO/apps/mcp/dist/otto-mcp.mjs
 ```
 
 Por padrão vale só para o diretório atual (`--scope local`); use `-s user` para valer em qualquer pasta. Confira com
@@ -87,10 +87,10 @@ Abra Settings > Developer > Edit Config (arquivo `claude_desktop_config.json`; n
   "mcpServers": {
     "otto-local": {
       "command": "NODE",
-      "args": ["REPO/apps/mcp/dist/dino-mcp.mjs"],
+      "args": ["REPO/apps/mcp/dist/otto-mcp.mjs"],
       "env": {
-        "DINO_TOKEN": "TOKEN",
-        "DINO_API_URL": "SITE"
+        "OTTO_TOKEN": "TOKEN",
+        "OTTO_API_URL": "SITE"
       }
     }
   }
@@ -110,9 +110,9 @@ Teste: "Claude, monta minha semana de vídeos de TikTok e YouTube sobre receitas
 
 | Variável          | Obrigatória | Padrão                  | Descrição                                                                   |
 | ----------------- | ----------- | ----------------------- | --------------------------------------------------------------------------- |
-| `DINO_TOKEN`      | sim         | -                       | Token pessoal (`dino_` + 64 hex) gerado na plataforma                       |
-| `DINO_API_URL`    | não         | `http://localhost:3000` | Origem do studio. `http` só para localhost; qualquer outro host exige https |
-| `DINO_TIMEOUT_MS` | não         | `30000`                 | Tempo máximo por chamada (1000 a 60000)                                     |
+| `OTTO_TOKEN`      | sim         | -                       | Token pessoal (`otto_` + 64 hex) gerado na plataforma                       |
+| `OTTO_API_URL`    | não         | `http://localhost:3000` | Origem do studio. `http` só para localhost; qualquer outro host exige https |
+| `OTTO_TIMEOUT_MS` | não         | `30000`                 | Tempo máximo por chamada (1000 a 60000)                                     |
 
 No `next dev`, a primeira chamada a cada rota compila a frio e pode levar mais de 20 s. Com `pnpm build` + `pnpm start` isso não ocorre; mesmo assim, antes de uma demo, faça uma chamada de cada rota para aquecê-las.
 
@@ -140,9 +140,9 @@ claude mcp add --transport http otto SITE/api/mcp --header "Authorization: Beare
 ## Desenvolvimento
 
 ```bash
-pnpm --filter @dino/mcp test        # unitários, API falsa e o bundle real por stdio
-pnpm --filter @dino/mcp typecheck
-pnpm --filter @dino/mcp lint
+pnpm --filter @otto/mcp test        # unitários, API falsa e o bundle real por stdio
+pnpm --filter @otto/mcp typecheck
+pnpm --filter @otto/mcp lint
 ```
 
 As rotas chamadas ficam em `src/api-client.ts` (`/api/mcp/whoami`, `/cards`, `/cards/bulk`, `/cards/{id}`); os campos e

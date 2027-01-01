@@ -3,21 +3,24 @@
 import {
   BellIcon,
   ChevronDownIcon,
+  KeyIcon,
   LanguagesIcon,
   LogOutIcon,
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
   PlugIcon,
+  ShieldIcon,
   SunIcon,
 } from "@/components/icons";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRef, useState, type RefObject } from "react";
+import { useHasPassword } from "@/components/app/account-access";
 import { LanguageItems, usePickLocale } from "@/components/app/language-menu";
 import { LogoutDialog, useLogout } from "@/components/auth/logout-button";
-import { DinoMark } from "@/components/brand/dino-mark";
+import { OttoMark } from "@/components/brand/otto-mark";
 import { useOpenReminders } from "@/components/studio/reminders-dialog";
 import {
   DropdownMenu,
@@ -32,6 +35,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { Locale } from "@/i18n/locales";
+import { privacyHref } from "@/i18n/links";
 import { useConnected } from "@/lib/cards/use-connected";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +55,8 @@ function UserMenuItems({
   const tr = useTranslations("studio.reminders");
   const { theme = "light", setTheme } = useTheme();
   const t = useTranslations("app.userMenu");
+  const hasPassword = useHasPassword();
+  const locale = useLocale() as Locale;
   const { run, isPending } = logout;
   const language = usePickLocale();
   return (
@@ -104,6 +111,21 @@ function UserMenuItems({
           <LanguageItems current={language.current} onPick={language.pick} />
         </DropdownMenuSubContent>
       </DropdownMenuSub>
+      {hasPassword ? null : (
+        <DropdownMenuItem asChild className="max-md:min-h-11">
+          <Link prefetch={false} href="/create-password">
+            <KeyIcon aria-hidden="true" />
+            {t("createPassword")}
+          </Link>
+        </DropdownMenuItem>
+      )}
+      {/* `<a>` comum: a página tem o idioma no endereço. */}
+      <DropdownMenuItem asChild className="max-md:min-h-11">
+        <a href={privacyHref(locale)}>
+          <ShieldIcon aria-hidden="true" />
+          {t("privacy")}
+        </a>
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         disabled={isPending}
@@ -140,7 +162,7 @@ export function AccountMenu({ email, className }: { email: string; className?: s
               className,
             )}
           >
-            <DinoMark className="size-6" />
+            <OttoMark className="size-6" />
             <span className="flex-1">Otto</span>
             <span className="sr-only">{t("account")}</span>
             <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />

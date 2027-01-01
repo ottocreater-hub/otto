@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AccessResetDialog } from "@/components/app/access-reset-dialog";
+import { HasPasswordProvider } from "@/components/app/account-access";
 import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { FrameSkeleton } from "@/components/studio/frame";
 import { StudioShell } from "@/components/studio/studio-shell";
 import { resolveLocale } from "@/i18n/server";
+import { parseAccountAccess, SESSION_GONE_CODE } from "@/lib/auth/access";
 import { SESSION_EXPIRED_PATH } from "@/lib/auth/paths";
 import { readPrefs } from "@/lib/onboarding/rules";
 import { createClient } from "@/lib/supabase/server";
@@ -14,14 +17,23 @@ import { createClient } from "@/lib/supabase/server";
  */
 async function SessionGate({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  // Sem usuário válido (inclui cookie de usuário apagado): a rota limpa a sessão e vai para /login.
-  // `redirect("/login")` aqui não basta: o proxy ainda vê o token assinado e devolve para /today.
-  if (!data.user) redirect(SESSION_EXPIRED_PATH);
+  const [{ data }, account] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.rpc("account_access"),
+  ]);
+  // Sem usuário válido (inclui cookie de usuário apagado) ou sessão já encerrada no banco: a rota limpa a
+  // sessão e vai para /login. `redirect("/login")` aqui não basta: o proxy ainda vê o token assinado e
+  // devolve para /today.
+  if (!data.user || account.error?.code === SESSION_GONE_CODE) redirect(SESSION_EXPIRED_PATH);
+  // Outra falha só esconde "Criar senha" e o aviso: o quadro abre do mesmo jeito.
+  const access = parseAccountAccess(account.data);
 
   return (
     <OnboardingProvider initial={readPrefs(data.user.user_metadata)}>
-      <StudioShell email={data.user.email ?? ""}>{children}</StudioShell>
+      <HasPasswordProvider value={access?.hasPassword ?? true}>
+        <StudioShell email={data.user.email ?? ""}>{children}</StudioShell>
+        {access?.reset ? <AccessResetDialog reset={access.reset} /> : null}
+      </HasPasswordProvider>
     </OnboardingProvider>
   );
 }

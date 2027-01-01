@@ -1,4 +1,4 @@
-import { dirtyJpeg, dirtyPng, join, SECRET } from "@dino/shared/test-support/images";
+import { dirtyJpeg, dirtyPng, join, SECRET } from "@otto/shared/test-support/images";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { uploadImage } from "./images-backend";
 

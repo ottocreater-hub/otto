@@ -35,8 +35,8 @@ export const LIST_LIMIT_MAX = 200;
 /** Corpo máximo aceito pela API do conector. */
 export const MCP_MAX_BODY_BYTES = 1_000_000;
 
-/** Formato do token pessoal: `dino_` + 64 hex. Qualquer outra coisa nem chega ao banco. */
-export const API_TOKEN_PATTERN = /^dino_[0-9a-f]{64}$/;
+/** Formato do token pessoal: `otto_` + 64 hex. Qualquer outra coisa nem chega ao banco. */
+export const API_TOKEN_PATTERN = /^otto_[0-9a-f]{64}$/;
 export const isApiToken = (value: unknown): value is string =>
   typeof value === "string" && API_TOKEN_PATTERN.test(value);
 

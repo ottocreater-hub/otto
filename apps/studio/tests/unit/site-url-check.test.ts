@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 describe("assertSiteUrl", () => {
-  it.each(["https://dino.example", "https://dino.example/", "http://localhost:3000"])(
+  it.each(["https://otto.example", "https://otto.example/", "http://localhost:3000"])(
     "aceita %s",
     (value) => {
       expect(() => assertSiteUrl(value)).not.toThrow();
@@ -18,9 +18,9 @@ describe("assertSiteUrl", () => {
     undefined,
     "",
     "   ",
-    "dino.example",
+    "otto.example",
     "/relativa",
-    "ftp://dino.example",
+    "ftp://otto.example",
     "javascript:1",
   ])("recusa %j", (value) => {
     expect(() => assertSiteUrl(value)).toThrow(/NEXT_PUBLIC_SITE_URL/);
@@ -34,7 +34,7 @@ describe("next.config: checagem só no build de produção", () => {
   });
 
   it("o build de produção passa com a variável definida", () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://dino.example");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://otto.example");
     expect(() => config("phase-production-build")).not.toThrow();
   });
 

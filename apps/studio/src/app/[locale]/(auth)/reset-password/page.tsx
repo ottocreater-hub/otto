@@ -25,7 +25,7 @@ async function ResetPasswordGate({ locale }: { locale: Locale }) {
       <p className="mb-5 text-sm font-medium break-all">
         {t("account", { email: data.user.email ?? "" })}
       </p>
-      <ResetPasswordForm />
+      <ResetPasswordForm account={data.user.id} />
     </>
   );
 }

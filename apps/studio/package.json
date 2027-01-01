@@ -11,8 +11,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@dino/mcp": "workspace:*",
-    "@dino/shared": "workspace:*",
+    "@otto/mcp": "workspace:*",
+    "@otto/shared": "workspace:*",
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/utilities": "3.2.2",
     "@modelcontextprotocol/sdk": "^1.32.2",

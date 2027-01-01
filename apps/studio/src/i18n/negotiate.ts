@@ -48,7 +48,7 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 }
 
 export type NegotiationInput = {
-  /** Valor cru do cookie `dino_locale`. */
+  /** Valor cru do cookie `otto_locale`. */
   cookie?: string | null;
   /** País do cabeçalho confiável da plataforma, quando configurado. */
   country?: string | null;

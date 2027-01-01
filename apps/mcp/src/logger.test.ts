@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLogger, redactSecrets } from "./logger.js";
 
-const TOKEN = "dino_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+const TOKEN = "otto_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 describe("logger", () => {
   it("troca o token e cabeçalhos Authorization por [redacted]", () => {

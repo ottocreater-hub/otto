@@ -1,6 +1,8 @@
-# Plano: imagens nos cartões (Dino Studio)
+# Plano: imagens nos cartões (Otto Studio)
 
-Pedido do dono: "permita o Dino guardar imagens dos posts também". Decisões de produto do Fernando (16/12). Só
+> O verificador de sites ("scanner") saiu do código em 01/01/2027. As citações a ele, a `apps/web` e às specs antigas ficam como histórico.
+
+Pedido do dono: "permita o Otto guardar imagens dos posts também". Decisões de produto do Fernando (16/12). Só
 `apps/studio`, `apps/mcp`, `packages/shared` e `supabase/`. Scanner (`apps/web`, worker) segue congelado.
 
 ## 1. Regras (valem para todos)
@@ -252,7 +254,7 @@ quem chama** e as políticas RLS. Ele passa para a política o `metadata` com `m
   ~13 MB de texto). Na prática não funciona acima de poucos KB.
 - **Sem URL:** baixar de um link traz de volta o risco de SSRF (acesso a endereços internos), e não vale para a v1.
 - Envio ao studio: `POST /api/mcp/cards/{id}/images`, Bearer, corpo binário, `Content-Type` do tipo detectado e
-  `X-Dino-File-Name` (nome do arquivo, sem a pasta, limpo, até 120). O caminho local nunca sai do Mac.
+  `X-Otto-File-Name` (nome do arquivo, sem a pasta, limpo, até 120). O caminho local nunca sai do Mac.
 - Limites: 10 MB, jpg/png/webp/gif pelos bytes (conector **e** servidor), 10 por cartão, **60 envios por hora** por
   usuário (no banco).
 

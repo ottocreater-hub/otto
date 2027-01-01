@@ -7,13 +7,13 @@ import { writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createLogger } from "./logger.js";
-import { DinoApi } from "./api-client.js";
+import { OttoApi } from "./api-client.js";
 import { createRemoteServer } from "./remote.js";
 import { createServer } from "./server.js";
 import { GIF, JPG, PNG, WEBP } from "./test-fixtures.js";
 
-const TOKEN = "dino_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-const OTHER_TOKEN = "dino_ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+const TOKEN = "otto_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+const OTHER_TOKEN = "otto_ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 
 type Stored = Record<string, unknown> & { id: string };
 type ToolJson = { today?: string; count?: number; card: Stored; cards?: Stored[] };
@@ -106,11 +106,11 @@ beforeAll(async () => {
         if (imageError) return err(imageError.status, imageError.code);
         if (!store.some((x) => x.id === up[1])) return err(404, "card_not_found");
         const bytes = body as Buffer;
-        const fileName = decodeURIComponent(String(req.headers["x-dino-file-name"] ?? ""));
+        const fileName = decodeURIComponent(String(req.headers["x-otto-file-name"] ?? ""));
         uploads.push({
           cardId: up[1] as string,
           contentType: req.headers["content-type"],
-          fileName: req.headers["x-dino-file-name"] as string | undefined,
+          fileName: req.headers["x-otto-file-name"] as string | undefined,
           contentLength: req.headers["content-length"],
           bytes,
         });
@@ -169,7 +169,7 @@ async function connect(token = TOKEN, apiUrl = baseUrl) {
   return { client, call, logs };
 }
 
-describe("conector MCP do Dino", () => {
+describe("conector MCP do Otto", () => {
   it("expõe as seis ferramentas, com listagem marcada como somente leitura", async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
@@ -439,7 +439,7 @@ describe("hora de publicar e versões por rede", () => {
   it("conector local e remoto anunciam os mesmos esquemas", async () => {
     const config = { apiUrl: baseUrl, token: TOKEN, timeoutMs: 5_000 };
     const server = createRemoteServer(
-      new DinoApi(config),
+      new OttoApi(config),
       createLogger([TOKEN], () => {}),
     );
     const [a, b] = InMemoryTransport.createLinkedPair();
@@ -565,7 +565,7 @@ describe("resultado do post, série e modelo", () => {
   it("os dois conectores só aceitam resultado no update_card e mandam não inventar números", async () => {
     const config = { apiUrl: baseUrl, token: TOKEN, timeoutMs: 5_000 };
     const server = createRemoteServer(
-      new DinoApi(config),
+      new OttoApi(config),
       createLogger([TOKEN], () => {}),
     );
     const [a, b] = InMemoryTransport.createLinkedPair();
@@ -722,7 +722,7 @@ describe("LinkedIn como rede", () => {
 describe("add_card_image", () => {
   let dir = "";
   beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), "dino-mcp-tool-"));
+    dir = mkdtempSync(join(tmpdir(), "otto-mcp-tool-"));
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const file = (name: string, data: Buffer | string) => {

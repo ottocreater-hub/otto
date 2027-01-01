@@ -6,7 +6,7 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
 
-## Dino: uso local
+## Otto: uso local
 
 Requer Docker rodando (no Mac: `export PATH=$PATH:~/.docker/bin` se o `docker` não estiver no PATH). A CLI do Supabase é devDependency do repositório: não instale nada global.
 
@@ -21,7 +21,7 @@ pnpm exec supabase stop
 
 Regras:
 
-- A secret/service-role key só vai para o container `orchestrator` do worker. A web usa só a chave publishable e a sessão do usuário (RLS + RPCs).
+- A secret/service-role key nunca vai para o site, o app, o repositório nem o CI. O site usa só a chave publishable e a sessão do usuário (RLS + RPCs).
 - Toda migration que cria tabela em `public` traz `enable row level security` + `revoke all` + grants explícitos.
 - Esta CLI (3.x) usa `config.jsonc`, não `config.toml`.
 
@@ -49,4 +49,4 @@ Ninguém lê a tabela pela API pública, nem `service_role`.
 - Depois de aprovar, o dono **sempre** avisa a pessoa por e-mail, à mão (a tela promete "We'll email you when there's a spot").
   Modelo pronto para copiar: [`docs/design/textos/email-aprovacao-beta.md`](../docs/design/textos/email-aprovacao-beta.md).
 - A função pode ser chamada direto pelo REST com a chave pública (risco aceito no plano, limitado pelos tetos do banco).
-- A web limita por IP (5 a cada 10 min) e no total (60/min). O IP vem só do cabeçalho em `DINO_TRUSTED_IP_HEADER`.
+- A web limita por IP (5 a cada 10 min) e no total (60/min). O IP vem só do cabeçalho em `OTTO_TRUSTED_IP_HEADER`.

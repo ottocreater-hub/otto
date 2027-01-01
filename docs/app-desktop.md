@@ -79,7 +79,7 @@ Quando a página segura a saída (`beforeunload`), o Electron cancela calado: fe
 
 ## Idioma
 
-O app usa o idioma do site, guardado no cookie `dino_locale` (`pt-BR`, `es` ou `en`), o único que ele lê, sempre pelo nome. Se o cookie não existe na abertura, o app grava o idioma do computador; um valor que já existe não é sobrescrito. A cada página carregada ele relê o cookie, e o menu e as telas do app acompanham a troca feita no site.
+O app usa o idioma do site, guardado no cookie `otto_locale` (`pt-BR`, `es` ou `en`), o único que ele lê, sempre pelo nome. Se o cookie não existe na abertura, o app grava o idioma do computador; um valor que já existe não é sobrescrito. A cada página carregada ele relê o cookie, e o menu e as telas do app acompanham a troca feita no site.
 
 ## Arquivo de sim ou não
 

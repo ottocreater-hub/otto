@@ -1,30 +1,63 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/auth/form-message";
 import { PasswordInput } from "@/components/auth/password-input";
 import { useFieldErrorText } from "@/components/auth/use-field-error";
+import { InfoIcon } from "@/components/icons";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
-import { resetPassword } from "@/lib/auth/actions";
+import { createPassword, resetPassword } from "@/lib/auth/actions";
 import { initialFormState } from "@/lib/auth/form-state";
-import { PASSWORD_MIN_LENGTH } from "@dino/shared/schemas";
+import { PASSWORD_MIN_LENGTH } from "@otto/shared/schemas";
 
-export function ResetPasswordForm() {
+/**
+ * Senha nova (link do e-mail) e, com `create`, a primeira senha de quem entra com o Google. `account` é o id
+ * de quem está logado quando a tela abre: a action recusa se, no envio, a sessão for de outra conta.
+ */
+export function ResetPasswordForm(props: { account: string; create?: boolean }) {
+  // Cada chegada à tela começa do zero: o Next guarda a tela anterior, com a conta e o aviso de quem a abriu antes.
+  const { bfcacheId } = useRouter();
+  return <PasswordForm key={bfcacheId} {...props} />;
+}
+
+export function PasswordForm({ account, create = false }: { account: string; create?: boolean }) {
+  // Fica a conta que abriu o formulário, mesmo que o servidor redesenhe a página já com outra.
+  const [openedBy] = useState(account);
   const t = useTranslations("auth.reset");
+  const tCreate = useTranslations("auth.createPassword");
+  const label = create
+    ? {
+        password: tCreate("password"),
+        confirm: tCreate("confirm"),
+        button: tCreate("button"),
+        pending: tCreate("pending"),
+      }
+    : {
+        password: t("newPassword"),
+        confirm: t("confirmPassword"),
+        button: t("button"),
+        pending: t("pending"),
+      };
   const tAuth = useTranslations("auth.fields");
   const fieldError = useFieldErrorText();
-  const [state, formAction, isPending] = useActionState(resetPassword, initialFormState);
+  const [state, formAction, isPending] = useActionState(
+    create ? createPassword : resetPassword,
+    initialFormState,
+  );
   const errors = state.fieldErrors ?? {};
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <FormMessage state={state} />
+      <input type="hidden" name="account" value={openedBy} />
       <FieldGroup className="gap-5">
         <Field data-invalid={errors.password ? true : undefined}>
-          <FieldLabel htmlFor="password">{t("newPassword")}</FieldLabel>
+          <FieldLabel htmlFor="password">{label.password}</FieldLabel>
           <PasswordInput
             id="password"
             name="password"
@@ -43,7 +76,7 @@ export function ResetPasswordForm() {
           )}
         </Field>
         <Field data-invalid={errors.confirmPassword ? true : undefined}>
-          <FieldLabel htmlFor="confirmPassword">{t("confirmPassword")}</FieldLabel>
+          <FieldLabel htmlFor="confirmPassword">{label.confirm}</FieldLabel>
           <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
@@ -57,10 +90,18 @@ export function ResetPasswordForm() {
           ) : null}
         </Field>
       </FieldGroup>
-      <p className="text-[13px] text-muted-foreground">{t("reconnect")}</p>
+      {create ? (
+        // O aviso vem antes do botão: criar a senha desliga o Claude e os outros aparelhos.
+        <Alert role="note" className="border-transparent bg-muted">
+          <InfoIcon aria-hidden="true" />
+          <AlertDescription className="text-foreground">{tCreate("warning")}</AlertDescription>
+        </Alert>
+      ) : (
+        <p className="text-[13px] text-muted-foreground">{t("reconnect")}</p>
+      )}
       <Button type="submit" size="xl" disabled={isPending} className="mt-2 w-full">
         {isPending ? <Spinner data-icon="inline-start" role="presentation" /> : null}
-        {isPending ? t("pending") : t("button")}
+        {isPending ? label.pending : label.button}
       </Button>
     </form>
   );

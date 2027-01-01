@@ -4,7 +4,7 @@ import { ArrowLeftIcon, CopyIcon, LinkIcon, MoreIcon, TrashIcon } from "@/compon
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
 import { CardEditor, SaveStatus, type SaveState } from "@/components/studio/card-editor";
@@ -51,7 +51,9 @@ function TopBar({
   onAdapt,
   card,
   onSaveTemplate,
+  menuRef,
 }: {
+  menuRef: RefObject<HTMLButtonElement | null>;
   backHref: string;
   card: { hook: string; script: string };
   onSaveTemplate: () => void;
@@ -73,7 +75,7 @@ function TopBar({
       <SaveStatus state={saveState} className="ml-auto" />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={t("cardPage.actions")}>
+          <Button ref={menuRef} variant="ghost" size="icon" aria-label={t("cardPage.actions")}>
             <MoreIcon aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
@@ -121,6 +123,7 @@ export function CardPageView({ id }: { id: string }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [adapting, setAdapting] = useState(false);
   const [savingTemplate, setSavingTemplate] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
 
   const from = search.get("from");
   const place = isPlace(from) ? from : null;
@@ -191,6 +194,7 @@ export function CardPageView({ id }: { id: string }) {
         onAdapt={() => setAdapting(true)}
         card={card}
         onSaveTemplate={() => setSavingTemplate(true)}
+        menuRef={menu}
       />
       <div className={FRAME_SCROLL}>
         <div className="mx-auto w-full max-w-[720px] px-5 py-6 md:px-7 md:py-10">
@@ -205,6 +209,7 @@ export function CardPageView({ id }: { id: string }) {
             onAdaptOpenChange={setAdapting}
             saveTemplateOpen={savingTemplate}
             onSaveTemplateOpenChange={setSavingTemplate}
+            menuRef={menu}
             onClosed={() => router.replace(backHref)}
           />
         </div>

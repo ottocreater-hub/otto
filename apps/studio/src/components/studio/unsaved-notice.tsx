@@ -2,10 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useCards } from "@/components/studio/cards-provider";
+import { sessionWatch } from "@/lib/auth/session-gone";
 
 /** O título entra na frase do aviso; longo demais, empurraria o final, que é o que explica o problema. */
 const TITLE_MAX = 40;
@@ -27,11 +28,13 @@ export function UnsavedNotice() {
   const shown = useRef(new Map<string, { toast: string; text: string }>());
   const count = useRef(0);
   const openRef = useRef(open);
+  // Com a sessão encerrada o aviso é outro (session-gone-notice): "ele continua tentando" não vale.
+  const gone = useSyncExternalStore(sessionWatch.subscribe, sessionWatch.gone, () => false);
 
   useEffect(() => {
     openRef.current = open;
     const stuck = new Set<string>();
-    for (const [id, save] of current ? [] : saves) {
+    for (const [id, save] of current || gone ? [] : saves) {
       if (!save.stuck || pathname === `/cards/${id}`) continue;
       stuck.add(id);
       const title = short(cards.find((c) => c.id === id)?.title || t("card.noTitle"));
@@ -63,7 +66,7 @@ export function UnsavedNotice() {
       toast.dismiss(notice.toast);
       shown.current.delete(id);
     }
-  }, [cards, saves, current, pathname, open, t]);
+  }, [cards, saves, current, pathname, open, gone, t]);
 
   // Saiu do app (ou da conta): os avisos vão junto.
   useEffect(() => {

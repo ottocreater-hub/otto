@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
-import { IMAGE_LIMITS, type ImageMimeType } from "@dino/shared/creators";
+import { IMAGE_LIMITS, type ImageMimeType } from "@otto/shared/creators";
 import { cleanImageName } from "./cards.js";
 import { ImageFileError } from "./image-error.js";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { SERIES_LIMITS } from "@dino/shared/creators";
+import { SERIES_LIMITS } from "@otto/shared/creators";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { usePreferredPlatform } from "@/components/onboarding/onboarding-provider";
@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "./confirm-dialog";
 import { daysKey, sameSeries } from "./series-fields";
 import { useReadyTemplates } from "./templates";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 const NONE = "none";
 
@@ -115,6 +116,10 @@ export function SeriesFormDialog({
     templateRef !== start.template_ref ||
     time !== start.scheduled_time ||
     daysKey(days) !== daysKey(start.weekdays);
+  useUnsavedWork({
+    pending: () => open && dirty,
+    text: () => (name.trim() ? `${t("name")}: ${name.trim()}` : ""),
+  });
   const noName = name.trim() === "";
   const noDay = days.length === 0;
 
@@ -199,7 +204,7 @@ export function SeriesFormDialog({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field id="series-platform" label={t("platform")}>
-                <PlatformSelect value={platform} onChange={setPlatform} />
+                <PlatformSelect id="series-platform" value={platform} onChange={setPlatform} />
               </Field>
               <Field id="series-template" label={t("template")}>
                 <Select

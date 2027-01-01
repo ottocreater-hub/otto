@@ -71,7 +71,7 @@ describe("POST /desktop/exchange", () => {
     await call({ "x-forwarded-for": "1.2.3.4", "x-real-ip": "203.0.113.5" });
     expect(JSON.parse(upstream.mock.calls[0]![1].body)).not.toHaveProperty("client_ip");
 
-    vi.stubEnv("DINO_TRUSTED_IP_HEADER", "x-real-ip");
+    vi.stubEnv("OTTO_TRUSTED_IP_HEADER", "x-real-ip");
     answer(200, tokens);
     await call({ "x-forwarded-for": "1.2.3.4", "x-real-ip": "203.0.113.5" });
     expect(JSON.parse(upstream.mock.calls[1]![1].body).client_ip).toBe("203.0.113.5");

@@ -14,9 +14,19 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { signUp } from "@/lib/auth/actions";
 import { initialFormState } from "@/lib/auth/form-state";
-import { PASSWORD_MIN_LENGTH } from "@dino/shared/schemas";
+import { PASSWORD_MIN_LENGTH } from "@otto/shared/schemas";
 
-export function SignUpForm({ footer }: { footer: ReactNode }) {
+export function SignUpForm({
+  footer,
+  social,
+  buttons,
+}: {
+  footer: ReactNode;
+  /** Há entrada com o Google (o erro de e-mail já usado passa a citá-la). */
+  social?: boolean;
+  /** O botão do Google, entre o título e o formulário. */
+  buttons?: ReactNode;
+}) {
   const t = useTranslations("auth.signup");
   const tAuth = useTranslations("auth.fields");
   const tInbox = useTranslations("auth.checkInbox");
@@ -37,8 +47,9 @@ export function SignUpForm({ footer }: { footer: ReactNode }) {
     <>
       <AuthHeading title={t("title")} description={t("description")} />
       {state.code === "beta_closed" ? <BetaClosedNotice className="mb-5" /> : null}
+      {buttons}
       <form action={formAction} className="flex flex-col gap-5">
-        <FormMessage state={state} />
+        <FormMessage state={state} social={social} />
         <FieldGroup className="gap-5">
           <Field data-invalid={errors.email ? true : undefined}>
             <FieldLabel htmlFor="email">{tAuth("email")}</FieldLabel>

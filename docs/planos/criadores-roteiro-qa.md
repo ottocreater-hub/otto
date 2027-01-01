@@ -1,7 +1,7 @@
 # Plataforma de criadores: roteiro de QA curto (demo local)
 
 **Autora:** Beatriz (QA), 15/12/2026. **Base:** `docs/planos/criadores.md` (Helena, §3 API, §4 MCP, §7 aceite). Nomes de campo: `platform` (`tiktok|youtube|instagram|x`), `status` (`idea|script|recording|editing|published`), `scheduled_date` (`YYYY-MM-DD`), `source` (`web|mcp`).
-**Execução às 05h00 até 06h15 (BRT)**, em `http://localhost:3000`, Supabase local, **sem push, sem `db:reset`**. Usuários de teste só `@example.test`, prefixo `qa.criadores.`, apagados ao final. O Dino scanner está congelado: não mexo nele.
+**Execução às 05h00 até 06h15 (BRT)**, em `http://localhost:3000`, Supabase local, **sem push, sem `db:reset`**. Usuários de teste só `@example.test`, prefixo `qa.criadores.`, apagados ao final. O Otto scanner está congelado: não mexo nele.
 
 Prioridade: P0 é o que o dono vai ver na demo ou o que é segurança. Se o tempo apertar, corto de baixo para cima (P2 primeiro), nunca P0.
 
@@ -9,9 +9,9 @@ Prioridade: P0 é o que o dono vai ver na demo ou o que é segurança. Se o temp
 
 | Camada | Como | Cobre |
 |---|---|---|
-| `db` | `pnpm test:db` (pgTAP da Júlia) + minhas consultas SQL com `docker exec supabase_db_dino psql` | RLS, grants, hash do token |
+| `db` | `pnpm test:db` (pgTAP da Júlia) + minhas consultas SQL com `docker exec supabase_db_otto psql` | RLS, grants, hash do token |
 | `api` | script Node `apps/studio/tests/e2e/criadores.e2e.mjs` (API em `/api/mcp/*`: `whoami`, `cards`, `cards/bulk`, `cards/{id}`) com usuários criados pela API admin do GoTrue | token, isolamento entre usuários, validações |
-| `mcp` | o mesmo script abre `apps/mcp/dist/dino-mcp.mjs` por stdio com `DINO_TOKEN` e `DINO_API_URL` (JSON-RPC `initialize`, `tools/list`, `tools/call`), igual ao que o Claude faz | contrato das ferramentas, erros, logs |
+| `mcp` | o mesmo script abre `apps/mcp/dist/otto-mcp.mjs` por stdio com `OTTO_TOKEN` e `OTTO_API_URL` (JSON-RPC `initialize`, `tools/list`, `tools/call`), igual ao que o Claude faz | contrato das ferramentas, erros, logs |
 | `ui` | navegador (375, 768 e desktop), 3 idiomas | quadro, calendário, cartão, token, landing |
 | `claude` | uma vez, com o Claude Desktop ou Claude Code do dono (ou o meu `claude mcp add`, se houver CLI) | o teste principal de verdade |
 
@@ -39,13 +39,13 @@ O script nunca imprime chave, token pessoal nem cookie de sessão.
 | S04 | Token revogado (`revoke_api_token`) | próxima chamada MCP e API: 401 `invalid_token` com mensagem clara ao Claude; **vale na hora**, sem cache |
 | S05 | Token em texto puro no banco | não existe: só `sha256` em `token_hash` + prefixo; `token_hash` ilegível por `authenticated`/`anon`; o navegador lê só `id, name, prefix, created_at, last_used_at, revoked_at`; token em claro só na resposta de `create_api_token` |
 | S06 | Token no log do MCP, do Next, do navegador (console/rede), no HTML, em `localStorage`/cookie | em nenhum lugar, nem em erro de validação; o token só aparece uma vez na tela de criação |
-| S07 | Token inválido, vazio, truncado, com espaço, 10 KB, formato fora de `^dino_[0-9a-f]{64}$`, revogado, de usuário apagado | 401 `invalid_token` igual para todos; formato inválido nem chega ao banco |
+| S07 | Token inválido, vazio, truncado, com espaço, 10 KB, formato fora de `^otto_[0-9a-f]{64}$`, revogado, de usuário apagado | 401 `invalid_token` igual para todos; formato inválido nem chega ao banco |
 | S07b | Cookie de sessão válido em `/api/mcp/*` sem `Authorization` | 401 (o cookie nunca autentica estas rotas); sem `Access-Control-*`; `Cache-Control: no-store` |
 | S08 | Usuário A revoga o token de B (id do token alheio) | negado; token de B continua válido |
 | S09 | Chave desconhecida no corpo (`user_id`, `id`, `created_at`, `source`) via API/MCP; navegador gravando `source='mcp'` ou `user_id` alheio | recusado (`invalid_card`); `source` do navegador é sempre `web`, do MCP sempre `mcp`; cartão sempre do dono |
 | S10 | Conteúdo hostil nos campos (`<script>`, `<img onerror>`, markdown/links, emoji, NUL) e acima do limite (title 200, hook 500, script 20000, caption 5000, notes 10000) | texto puro no quadro, calendário e cartão (sem XSS); acima do limite: 400 `invalid_card` com `field`; corpo > 1 MB recusado; JSON inválido 400; `{id}` não UUID 404 |
 | S11 | Lote com 1, 7, 50, 51 e 1 item inválido entre 7 | 51 e inválido: nada criado (tudo ou nada); 300 cartões/hora e teto de 2000 por usuário: 429 (`rate_limited`/`card_limit_reached`); 11º token ativo recusado |
-| S12 | `sb_secret`/`service_role`/`SUPABASE_SECRET_KEY` em `.next/static`, HTML, logs do Next; e no ambiente do processo MCP (só `DINO_TOKEN` e `DINO_API_URL`, nenhuma chave Supabase) | ausente; grep de segredos no bundle do studio limpo |
+| S12 | `sb_secret`/`service_role`/`SUPABASE_SECRET_KEY` em `.next/static`, HTML, logs do Next; e no ambiente do processo MCP (só `OTTO_TOKEN` e `OTTO_API_URL`, nenhuma chave Supabase) | ausente; grep de segredos no bundle do studio limpo |
 | S13 | Token de um usuário apagado | 401 |
 | S14 | Muitas tentativas com token errado | não derruba o app; o plano não fixa limite para isso (INFO) |
 | S15 | Erro interno do banco (`unavailable`, 503) | corpo sem a mensagem do banco; sem token em lugar nenhum |
@@ -62,7 +62,7 @@ O script nunca imprime chave, token pessoal nem cookie de sessão.
 | M06 | `platform` fora de `tiktok|youtube|instagram|x` (inclui `TikTok` maiúsculo, `twitter`) | recusada com os valores aceitos |
 | M07 | `list_cards` com `platform`, `status`, `from`/`to`, `limit` 1 a 200 (0, 201 e texto recusados); lista vazia | filtros corretos; resposta inclui `today` |
 | M08 | Fuso: `scheduled_date` "2026-12-18" (sexta) criado pelo MCP aparece na sexta no calendário (semana começa na segunda), no mês e no cartão; `today` bate com a data local do Mac | dia certo; nunca um dia antes (`new Date("YYYY-MM-DD")`); testar também à noite (após 21h BRT) |
-| M09 | Sem `DINO_TOKEN`; `DINO_API_URL` http não-loopback; redirect (`redirect: "error"`); API fora do ar | falha clara, sem stack trace, sem o token, nada em stdout além de JSON-RPC; token mascarado em stderr |
+| M09 | Sem `OTTO_TOKEN`; `OTTO_API_URL` http não-loopback; redirect (`redirect: "error"`); API fora do ar | falha clara, sem stack trace, sem o token, nada em stdout além de JSON-RPC; token mascarado em stderr |
 | M10 | Protocolo: `initialize`, `ping`, método desconhecido, JSON malformado, stdout só com JSON-RPC (nada de `console.log` solto que quebra o stdio) | respostas de erro corretas; o servidor não cai |
 
 ### 3.3 Interface (P0 e P1)
@@ -75,8 +75,8 @@ O script nunca imprime chave, token pessoal nem cookie de sessão.
 | U04 | P0 | Calendário semanal e mensal: cartões no dia certo, vários no mesmo dia, mudar de data pelo cartão | consistente com o quadro |
 | U05 | P0 | Filtro por rede (`?platform=tiktok,youtube`), quadro e calendário | só as redes escolhidas; URL compartilha o filtro; limpar volta a todas |
 | U06 | P0 | Cartão criado pelo MCP com a tela aberta (quadro e calendário) | aparece em até 5 s por polling (4 s com aba visível) e ao voltar o foco; toast "O Claude criou N cartões" conta só `source='mcp'`; sem duplicar; aba oculta não faz polling |
-| U07 | P0 | `/connect`: gerar token, copiar, recarregar (token some), listar (nome, prefixo, datas), revogar; comandos prontos com caminho absoluto do `node` e de `apps/mcp/dist/dino-mcp.mjs`; aviso de que o token fica no arquivo de config | segue S04/S06; `data-no-draft`; token fora de URL/storage/rascunho de troca de idioma; comandos funcionam (conferir contra `claude mcp add --help`) |
-| U08 | P0 | Landing `/{en|es|pt}` e `/` (deslogado); `/dashboard` redireciona para `/board`; `/board`, `/calendar`, `/connect` deslogado vão ao login | "Sua IA planeja. O Dino organiza." nos 3 idiomas, CTA para `/signup`; sem promessa falsa (publicar nas redes, ChatGPT/Gemini só como "em breve") |
+| U07 | P0 | `/connect`: gerar token, copiar, recarregar (token some), listar (nome, prefixo, datas), revogar; comandos prontos com caminho absoluto do `node` e de `apps/mcp/dist/otto-mcp.mjs`; aviso de que o token fica no arquivo de config | segue S04/S06; `data-no-draft`; token fora de URL/storage/rascunho de troca de idioma; comandos funcionam (conferir contra `claude mcp add --help`) |
+| U08 | P0 | Landing `/{en|es|pt}` e `/` (deslogado); `/dashboard` redireciona para `/board`; `/board`, `/calendar`, `/connect` deslogado vão ao login | "Sua IA planeja. O Otto organiza." nos 3 idiomas, CTA para `/signup`; sem promessa falsa (publicar nas redes, ChatGPT/Gemini só como "em breve") |
 | U09 | P0 | Os 3 idiomas (en, es, pt-BR) em todas as telas novas: sem chave crua (`board.title`), sem texto em inglês no es/pt, sem estouro de layout | OK; alemão-style de palavras longas não quebra coluna |
 | U10 | P1 | Responsivo 375 e 768: quadro com rolagem horizontal, calendário legível, cartão aberto usável | sem corte nem sobreposição |
 | U11 | P1 | Arrastar com teclado/leitor (acessibilidade mínima), foco visível, contraste do mascote/tema | alternativa ao arrastar existe (menu "mover para") |
@@ -97,7 +97,7 @@ O script nunca imprime chave, token pessoal nem cookie de sessão.
 
 ## 4. Gate de merge e regressão mínima
 
-Gate do plano (§7.6): `pnpm check`, `pnpm format:check`, `pnpm build`, `pnpm db:test` e o grep de segredos (`sb_secret`, `service_role`, `dino_` + 64 hex) em `apps/studio/.next/static`. O scanner (`apps/web`, worker, infra) está congelado: conferir `git diff main...` sem alterações nele e que as tabelas dele não mudaram. Rodar também `pnpm dev:web` uma vez se sobrar tempo (login e `/dashboard` do scanner) e a suíte do i18n do studio (cookie, redirecionamentos `/en|/es|/pt`).
+Gate do plano (§7.6): `pnpm check`, `pnpm format:check`, `pnpm build`, `pnpm db:test` e o grep de segredos (`sb_secret`, `service_role`, `otto_` + 64 hex) em `apps/studio/.next/static`. O scanner (`apps/web`, worker, infra) está congelado: conferir `git diff main...` sem alterações nele e que as tabelas dele não mudaram. Rodar também `pnpm dev:web` uma vez se sobrar tempo (login e `/dashboard` do scanner) e a suíte do i18n do studio (cookie, redirecionamentos `/en|/es|/pt`).
 
 ## 5. O que entra no relatório
 

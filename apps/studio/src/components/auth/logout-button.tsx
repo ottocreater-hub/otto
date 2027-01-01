@@ -14,8 +14,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { logout } from "@/lib/auth/actions";
 import { forgetCardSaves, saveBeforeLogout } from "@/lib/cards/card-saves";
+import { sessionWatch } from "@/lib/auth/session-gone";
 
 async function leave() {
+  // Saída pedida aqui: não é "sessão encerrada".
+  sessionWatch.leaving();
   // Antes de encerrar: o que ainda não salvou não pode seguir para a próxima conta.
   forgetCardSaves();
   try {
@@ -38,7 +41,8 @@ export function useLogout({ onAsk }: { onAsk?: () => void } = {}) {
   const [asking, setAsking] = useState(false);
   const run = () =>
     startTransition(async () => {
-      if (await saveBeforeLogout()) return leave();
+      // Sessão encerrada com texto pendente: não há como salvar, a pessoa decide se sai sem ele.
+      if (!sessionWatch.hold() && (await saveBeforeLogout())) return leave();
       onAsk?.();
       setAsking(true);
     });

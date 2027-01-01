@@ -14,6 +14,7 @@ import type { ContentCard } from "@/lib/cards/model";
 import { formatTime, formatWeekday, localDate } from "@/lib/ui/format";
 import { cn } from "@/lib/utils";
 import { FORM_DIALOG } from "./series-form-dialog";
+import { sessionWatch } from "@/lib/auth/session-gone";
 
 type Template = Pick<ScriptTemplate, "name" | "hook" | "script">;
 
@@ -80,7 +81,9 @@ export function WeekDialog({
     toast(t("weekCreated", { count: created }), {
       action: {
         label: t("see"),
-        onClick: () => router.push(`/calendar?view=week&d=${week.start}`),
+        onClick: () => {
+          if (!sessionWatch.hold()) router.push(`/calendar?view=week&d=${week.start}`);
+        },
       },
     });
   }
@@ -134,7 +137,7 @@ export function WeekDialog({
               <span className={cn("w-16 shrink-0", !d.existing && "font-semibold")}>
                 {`${formatWeekday(d.date, locale).replace(/\.$/, "")} ${localDate(d.date).getDate()}`}
               </span>
-              <span className="min-w-0 flex-1 break-words">
+              <span className="min-w-0 flex-1 wrap-anywhere">
                 {d.existing ? d.existing.title : d.row.title}
               </span>
               <span className="shrink-0 text-muted-foreground tabular-nums">

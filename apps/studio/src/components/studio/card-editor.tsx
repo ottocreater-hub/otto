@@ -12,11 +12,12 @@ import {
   useState,
   type ReactNode,
   type Ref,
+  type RefObject,
 } from "react";
 import { toast } from "sonner";
 import { CardImages, DropOverlay, useCardImageDrop } from "@/components/studio/card-images";
 import { dayChange } from "@/components/studio/day-time";
-import { TimeField } from "@/components/studio/time-field";
+import { keepFocus, TimeField } from "@/components/studio/time-field";
 import { OFFSETS, useOpenReminders } from "@/components/studio/reminders-dialog";
 import { usePublishedToast } from "@/components/studio/published-toast";
 import { AdaptDialog } from "@/components/studio/adapt-dialog";
@@ -68,13 +69,16 @@ import {
   type Platform,
   versionsOf,
 } from "@/lib/cards/model";
-import { templatePatch, templateUndo } from "@/lib/cards/template-apply";
+import { templatePatch, templateUndo, undoNotice } from "@/lib/cards/template-apply";
 import { formatFieldDate } from "@/lib/ui/format";
 import { fitTextarea } from "@/lib/ui/fit-textarea";
 import { STAGE_STYLE } from "@/lib/ui/studio-labels";
 import { cn } from "@/lib/utils";
+import { sessionWatch } from "@/lib/auth/session-gone";
+import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
+import { useCardText } from "@/lib/cards/use-card-text";
 
-export const LAST_PLATFORM_KEY = "dino.lastPlatform";
+export const LAST_PLATFORM_KEY = "otto.lastPlatform";
 const SAVE_DELAY_MS = 800;
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
@@ -129,7 +133,9 @@ export function PlatformSelect({
   value,
   onChange,
   quiet = false,
+  id,
 }: {
+  id?: string;
   value: Platform;
   onChange: (v: Platform) => void;
   quiet?: boolean;
@@ -138,6 +144,7 @@ export function PlatformSelect({
   return (
     <Select value={value} onValueChange={(v) => isPlatform(v) && onChange(v)}>
       <SelectTrigger
+        id={id}
         className={cn("w-full", quiet ? SELECT_VALUE_BOX : FORM_SELECT)}
         aria-label={t("card.network")}
       >
@@ -250,7 +257,13 @@ export function DateField({
       <div className="flex items-center gap-2">
         {input}
         {value ? (
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onMouseDown={keepFocus}
+            onClick={() => onChange(null)}
+          >
             {t("clearDate")}
           </Button>
         ) : null}
@@ -296,6 +309,7 @@ export function DateField({
           )}
           aria-label={t("clearDate")}
           title={t("clearDate")}
+          onMouseDown={keepFocus}
           onClick={() => {
             setTyped(null);
             onChange(null);
@@ -397,6 +411,7 @@ export function CardEditor({
   onAdaptOpenChange,
   saveTemplateOpen = false,
   onSaveTemplateOpenChange,
+  menuRef,
   ref,
 }: {
   card: ContentCard;
@@ -412,6 +427,8 @@ export function CardEditor({
   /** "Salvar como modelo", aberto pelo menu de quem usa o editor. */
   saveTemplateOpen?: boolean;
   onSaveTemplateOpenChange?: (open: boolean) => void;
+  /** O botão do menu de onde "Salvar como modelo" foi aberto: o foco volta para ele. */
+  menuRef?: RefObject<HTMLElement | null>;
   ref?: Ref<CardEditorHandle>;
 }) {
   const t = useTranslations("studio.card");
@@ -424,7 +441,7 @@ export function CardEditor({
   const reminders = useReminderSettings();
   const reminderLabel = OFFSETS.find((o) => o.value === reminders.offset)?.label ?? "at30";
   const locale = useLocale();
-  const { cards, save, flushSaves, saves, latest, takeTheirs, keepMine, remove } = useCards();
+  const { cards, save, flushSaves, saves, reread, takeTheirs, keepMine, remove } = useCards();
   const siblings = useMemo(() => versionsOf(card, cards), [card, cards]);
   const { open: openCard } = useCardUrl();
   const router = useRouter();
@@ -462,6 +479,13 @@ export function CardEditor({
     draftRef.current = draft;
     onSaveStateRef.current = onSaveState;
   }, [draft, onSaveState]);
+
+  // Digitado há menos que a espera da fila: também segura a pessoa na tela se a sessão acabar.
+  const cardText = useCardText();
+  useUnsavedWork({
+    pending: () => Object.keys(pending.current).length > 0,
+    text: () => cardText(draftRef.current.title, pending.current),
+  });
 
   /** Manda o que foi digitado para a fila de gravação. `true` quando não sobra nada por salvar. */
   const flush = useCallback(async (): Promise<boolean> => {
@@ -547,11 +571,14 @@ export function CardEditor({
     return flush();
   }
 
-  /** O campo passou a ter algo que não vale: o que ele pôs na espera sai dela. */
-  function discard(key: ResultKey) {
-    if (!(key in pending.current)) return;
+  /**
+   * O campo passou a ter algo que não vale: o cartão volta ao que tinha antes de a pessoa mexer. Um pedaço já
+   * gravado numa pausa (o "7" de "7x") é desfeito.
+   */
+  function discard<K extends ResultKey>(key: K, before: CardFields[K]) {
+    if (baseline.current[key] !== before) return change(key, before, true);
     delete pending.current[key];
-    setDraft((d) => ({ ...d, [key]: baseline.current[key] }));
+    setDraft((d) => ({ ...d, [key]: before }));
   }
 
   /**
@@ -563,19 +590,19 @@ export function CardEditor({
     const before = { hook, script, template_ref };
     const applied = templatePatch(picked);
     void changeMany(applied);
+    async function undoTemplate() {
+      const saved = await reread(card.id);
+      if (!saved) return;
+      const now = mounted.current ? [draftRef.current, saved] : [saved];
+      const undo = templateUndo(before, applied, now);
+      const notice = undoNotice(applied, undo);
+      if (notice) toast(tStudio(`templates.${notice}`));
+      if (Object.keys(undo).length === 0) return;
+      if (mounted.current) void changeMany(undo);
+      else void save(card.id, undo);
+    }
     toast(tStudio("templates.applied"), {
-      action: {
-        label: tStudio("templates.undo"),
-        onClick: () => {
-          const saved = latest(card.id);
-          if (!saved) return;
-          const now = mounted.current ? [draftRef.current, saved] : [saved];
-          const undo = templateUndo(before, applied, now);
-          if (Object.keys(undo).length === 0) return;
-          if (mounted.current) void changeMany(undo);
-          else void save(card.id, undo);
-        },
-      },
+      action: { label: tStudio("templates.undo"), onClick: () => void undoTemplate() },
     });
   }
 
@@ -672,7 +699,7 @@ export function CardEditor({
   /** A outra versão abre no mesmo lugar (painel ou página). Se o texto daqui não salvou, fica aqui, com o erro. */
   async function openSibling(id: string) {
     setAdapting(false);
-    if (!(await flush())) return;
+    if (!(await flush()) || sessionWatch.hold()) return;
     if (layout === "panel") openCard(id, undefined, { replace: true });
     else router.push(`/cards/${id}${window.location.search}`);
   }
@@ -946,6 +973,7 @@ export function CardEditor({
         open={saveTemplateOpen}
         onOpenChange={(o) => onSaveTemplateOpenChange?.(o)}
         card={draft}
+        returnTo={menuRef}
       />
       {recorder}
     </div>

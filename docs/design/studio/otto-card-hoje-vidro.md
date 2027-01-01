@@ -4,7 +4,7 @@ O visual do plano `docs/planos/otto-hoje-pagina-vidro.md` (Helena). Os nomes té
 
 **Princípio, no estilo Apple:** fundo branco limpo, muito espaço, títulos grandes e firmes, um só roxo (#8b5cf6) para a ação principal e para o "hoje". Na dúvida, tire.
 
-Textos: a tabela do §5 e o JSON pronto em a pasta compartilhada da equipe (`dino/otto-card-hoje-copy.json`). São chaves sob `studio.*`, em en, es e pt-BR.
+Textos: a tabela do §5 e o JSON pronto em a pasta compartilhada da equipe (`otto/otto-card-hoje-copy.json`). São chaves sob `studio.*`, em en, es e pt-BR.
 
 ---
 

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { DinoMascot, type MascotPose } from "@/components/brand/dino-mascot";
+import { OttoMascot, type MascotPose } from "@/components/brand/otto-mascot";
 import { Button } from "@/components/ui/button";
 import { STATUSES, type CardStatus } from "@/lib/cards/model";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export function StagePoses() {
     <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
       <div className="mx-auto flex aspect-square w-full max-w-[380px] items-center">
         <div key={stage} className={cn("w-full", SWAP)}>
-          <DinoMascot
+          <OttoMascot
             pose={current.pose}
             decorative={false}
             sizes="(min-width: 768px) 380px, 90vw"

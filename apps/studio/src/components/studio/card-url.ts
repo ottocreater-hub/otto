@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import type { TemplateDraft } from "@/components/studio/series/templates";
+import { sessionWatch } from "@/lib/auth/session-gone";
 
 /** Rotas que mostram o cartão em Sheet. Em qualquer outra, abrir um cartão leva ao quadro. */
 const SHEET_ROUTES = ["/today", "/board", "/calendar", "/numbers", "/series"];
@@ -59,7 +60,8 @@ export function useCardUrl() {
     ) => {
       // Trocar de cartão com o painel já aberto não muda para onde o foco volta.
       if (!params.get("card")) opener = document.activeElement;
-      const onSheetRoute = here || SHEET_ROUTES.includes(pathname);
+      // Sessão encerrada com texto pendente: abrir um cartão não pode pedir outra tela ao servidor.
+      const onSheetRoute = here || SHEET_ROUTES.includes(pathname) || sessionWatch.hold();
       const next = new URLSearchParams(onSheetRoute ? params.toString() : "");
       next.set("card", card);
       next.delete("status");

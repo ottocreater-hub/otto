@@ -10,10 +10,12 @@ grant select on _u to authenticated, service_role;
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', k || '@example.test', '{}', '{}', now(), now()
 from _u;
+-- leva D: toda chamada do site vem com uma sessão viva (aqui, id da sessão = id do usuário)
+insert into auth.sessions (id, user_id, created_at, updated_at) select id, id, now(), now() from _u;
 insert into public.projects (id, user_id, name, base_url, authorization_statement_version)
 select pid, id, 'Proj ' || k, 'https://example.com/', 'v1' from _u;
 create function pg_temp.as_user(p_k text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated')::text, true)
+  select set_config('request.jwt.claims', json_build_object('sub',(select id from _u where k=p_k),'role','authenticated','session_id',(select id from _u where k=p_k))::text, true)
 $$;
 grant execute on function pg_temp.as_user(text) to authenticated;
 

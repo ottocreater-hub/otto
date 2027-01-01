@@ -9,10 +9,10 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-/** Teste de ponta a ponta: o bundle real (`dist/dino-mcp.mjs`) falando MCP por stdio, como o Claude faz. */
+/** Teste de ponta a ponta: o bundle real (`dist/otto-mcp.mjs`) falando MCP por stdio, como o Claude faz. */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const bundle = resolve(root, "dist/dino-mcp.mjs");
-const TOKEN = "dino_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+const bundle = resolve(root, "dist/otto-mcp.mjs");
+const TOKEN = "otto_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 let api: Server;
 let apiUrl = "";
@@ -34,15 +34,15 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => new Promise<void>((r) => api.close(() => r())));
 
-describe("dino-mcp via stdio", () => {
+describe("otto-mcp via stdio", () => {
   it("conecta, lista ferramentas e chama a API com o token; stdout só tem protocolo", async () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [bundle],
       env: {
         PATH: process.env.PATH ?? "",
-        DINO_TOKEN: TOKEN,
-        DINO_API_URL: apiUrl,
+        OTTO_TOKEN: TOKEN,
+        OTTO_API_URL: apiUrl,
       },
       stderr: "pipe",
     });
@@ -72,8 +72,8 @@ describe("dino-mcp via stdio", () => {
         args: [bundle],
         env: {
           PATH: process.env.PATH ?? "",
-          DINO_TOKEN: TOKEN,
-          DINO_API_URL: `http://127.0.0.1:${(revoked.address() as AddressInfo).port}`,
+          OTTO_TOKEN: TOKEN,
+          OTTO_API_URL: `http://127.0.0.1:${(revoked.address() as AddressInfo).port}`,
         },
         stderr: "pipe",
       });
@@ -92,7 +92,7 @@ describe("dino-mcp via stdio", () => {
   }, 30_000);
 
   it("add_card_image: manda só os bytes da imagem (nunca o caminho) e recusa arquivo que não é imagem", async () => {
-    const tmp = mkdtempSync(join(tmpdir(), "dino-mcp-stdio-"));
+    const tmp = mkdtempSync(join(tmpdir(), "otto-mcp-stdio-"));
     const got: { method?: string; url?: string; type?: string; name?: string; body: Buffer }[] = [];
     const up = createServer((req, res) => {
       const chunks: Buffer[] = [];
@@ -102,7 +102,7 @@ describe("dino-mcp via stdio", () => {
           method: req.method,
           url: req.url,
           type: req.headers["content-type"],
-          name: req.headers["x-dino-file-name"] as string | undefined,
+          name: req.headers["x-otto-file-name"] as string | undefined,
           body: Buffer.concat(chunks),
         });
         res.writeHead(200, { "content-type": "application/json" });
@@ -128,8 +128,8 @@ describe("dino-mcp via stdio", () => {
         args: [bundle],
         env: {
           PATH: process.env.PATH ?? "",
-          DINO_TOKEN: TOKEN,
-          DINO_API_URL: `http://127.0.0.1:${(up.address() as AddressInfo).port}`,
+          OTTO_TOKEN: TOKEN,
+          OTTO_API_URL: `http://127.0.0.1:${(up.address() as AddressInfo).port}`,
         },
         stderr: "pipe",
       });
@@ -186,7 +186,7 @@ describe("dino-mcp via stdio", () => {
       err = x.stderr.toString();
     }
     expect(code).toBe(1);
-    expect(err).not.toMatch(/dino_[0-9a-f]{8}/);
-    expect(err).toMatch(/DINO_TOKEN/);
+    expect(err).not.toMatch(/otto_[0-9a-f]{8}/);
+    expect(err).toMatch(/OTTO_TOKEN/);
   });
 });

@@ -22,6 +22,6 @@ describe("getSiteUrl", () => {
   );
 
   it("usa a variável e tira as barras finais", async () => {
-    expect(await siteUrlWith("https://dino.example.test//")).toBe("https://dino.example.test");
+    expect(await siteUrlWith("https://otto.example.test//")).toBe("https://otto.example.test");
   });
 });

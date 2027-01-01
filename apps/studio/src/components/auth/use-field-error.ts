@@ -3,7 +3,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   type FieldErrorCode,
-} from "@dino/shared/schemas";
+} from "@otto/shared/schemas";
 
 /** Texto de um erro de campo, pelo código que a Server Action devolveu (`forms.fieldError.<código>`). */
 export function useFieldErrorText(): (code: FieldErrorCode | undefined) => string | null {

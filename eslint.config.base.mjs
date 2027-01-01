@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-/** Config ESLint compartilhada por packages/shared e apps/worker (a web usa a config do Next). */
+/** Config ESLint compartilhada por packages/shared e apps/mcp (o site usa a config do Next). */
 export default tseslint.config(
   { ignores: ["dist/**", "coverage/**", "node_modules/**"] },
   js.configs.recommended,

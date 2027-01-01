@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
-import { DinoMark } from "@/components/brand/dino-mark";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMark } from "@/components/brand/otto-mark";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import {
   BoardDuotoneIcon,
   CalendarDuotoneIcon,
@@ -42,9 +42,9 @@ export function Hero() {
           {t("title1")}
           <br />
           {t.rich("title2", {
-            dino: (chunks) => (
+            otto: (chunks) => (
               <span className="whitespace-nowrap">
-                <DinoMark className="mr-[0.16em] inline size-[0.92em] align-[-0.14em]" />
+                <OttoMark className="mr-[0.16em] inline size-[0.92em] align-[-0.14em]" />
                 {chunks}
               </span>
             ),
@@ -272,7 +272,7 @@ export function FinalCta() {
     <section className={SECTION}>
       <div className={CONTAINER}>
         <div className="rounded-[20px] bg-accent px-6 py-14 text-center md:py-20">
-          <DinoMascot pose="hero" sizes="160px" className="mx-auto w-40" />
+          <OttoMascot pose="hero" sizes="160px" className="mx-auto w-40" />
           <h2 className={cn(TITLE, "mx-auto mt-6 mb-8 max-w-[20ch]")}>{t("ctaTitle")}</h2>
           <StartButton />
         </div>

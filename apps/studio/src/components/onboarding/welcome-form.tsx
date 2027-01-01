@@ -3,7 +3,7 @@
 import { CheckIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import { LAST_PLATFORM_KEY } from "@/components/studio/card-editor";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,7 @@ export function WelcomeForm() {
       ))}
 
       <div className="space-y-4">
-        <DinoMascot pose="hero" className="size-[120px]" sizes="120px" priority />
+        <OttoMascot pose="hero" className="size-[120px]" sizes="120px" priority />
         <div className="space-y-2">
           {/* Só desenho: o texto logo abaixo diz o passo, a cor nunca fala sozinha. */}
           <div aria-hidden="true" className="flex w-[120px] gap-1.5">

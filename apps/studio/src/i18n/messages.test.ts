@@ -2,13 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import {
-  API_ERROR_CODES,
-  INCONCLUSIVE_REASONS,
-  SCAN_ERROR_CODES,
-  SCAN_ERROR_MESSAGES,
-} from "@dino/shared";
-import { DB_LOCALES, FIELD_ERROR_CODES } from "@dino/shared/schemas";
+import { FIELD_ERROR_CODES } from "@otto/shared/schemas";
 import { FORM_CODES } from "@/lib/auth/form-state";
 import { LOCALES, type Locale } from "@/i18n/locales";
 import en from "../../messages/en.json";
@@ -103,7 +97,7 @@ describe("messages: paridade entre idiomas", () => {
     }
   });
 
-  it.each(OTHERS)("%s: o nome do produto continua Dino e nunca vira VibeCheck", (locale) => {
+  it.each(OTHERS)("%s: o nome do produto continua Otto e nunca vira VibeCheck", (locale) => {
     for (const [key, text] of FLAT[locale]) {
       expect(text, `${locale}:${key}`).not.toMatch(/vibe\s?check/i);
     }
@@ -112,9 +106,6 @@ describe("messages: paridade entre idiomas", () => {
 
 describe("messages: cobertura dos códigos estáveis", () => {
   const cases: [string, string, readonly string[]][] = [
-    ["errors.scan", "SCAN_ERROR_CODES", SCAN_ERROR_CODES],
-    ["report.inconclusive", "INCONCLUSIVE_REASONS", INCONCLUSIVE_REASONS],
-    ["errors.api", "API_ERROR_CODES + network_error", [...API_ERROR_CODES, "network_error"]],
     ["forms.message", "FORM_CODES", FORM_CODES],
     ["forms.fieldError", "FIELD_ERROR_CODES", FIELD_ERROR_CODES],
   ];
@@ -134,29 +125,6 @@ describe("messages: cobertura dos códigos estáveis", () => {
       expect(extra).toEqual([]);
     });
   }
-
-  // O scanner (apps/web, congelado) ainda fala "Dino"; o studio virou Otto. Fora a marca, o texto é o mesmo.
-  it("errors.scan em inglês é igual a SCAN_ERROR_MESSAGES do @dino/shared (com a marca Otto)", () => {
-    for (const code of SCAN_ERROR_CODES) {
-      expect(FLAT.en.get(`errors.scan.${code}`), code).toBe(
-        SCAN_ERROR_MESSAGES[code].replaceAll("Dino", "Otto"),
-      );
-    }
-  });
-
-  it("DB_LOCALES (check do banco) é igual a LOCALES (site)", () => {
-    expect([...DB_LOCALES]).toEqual([...LOCALES]);
-  });
-
-  it.each(LOCALES)(
-    "%s: cada código de falha de scan tem uma frase de apoio diferente por tipo",
-    (locale) => {
-      const support = ["targetBlocked", "invalidTarget", "ourSide"].map((k) =>
-        FLAT[locale].get(`scan.failed.support.${k}`),
-      );
-      expect(new Set(support).size).toBe(3);
-    },
-  );
 });
 
 describe("web não mostra texto vindo do banco", () => {

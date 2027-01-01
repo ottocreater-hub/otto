@@ -14,7 +14,7 @@ import {
   type PointerEvent,
 } from "react";
 import { toast } from "sonner";
-import { DinoMascot } from "@/components/brand/dino-mascot";
+import { OttoMascot } from "@/components/brand/otto-mascot";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -527,7 +527,7 @@ export function Recorder({
     />
   );
   const fade =
-    "transition-[opacity,translate,visibility] duration-[180ms] ease-[var(--ease-dino)] motion-reduce:transition-none";
+    "transition-[opacity,translate,visibility] duration-[180ms] ease-[var(--ease-otto)] motion-reduce:transition-none";
 
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>
@@ -741,7 +741,7 @@ export function Recorder({
           {empty || phase === "end" ? (
             <div className="absolute inset-0 flex flex-col overflow-y-auto px-6 pt-16 pb-6">
               <div className="m-auto flex max-w-sm flex-col items-center gap-3 text-center">
-                <DinoMascot pose={empty ? "lost" : "done"} className="size-30" sizes="120px" />
+                <OttoMascot pose={empty ? "lost" : "done"} className="size-30" sizes="120px" />
                 <h2 className="text-2xl font-semibold tracking-[-0.014em]">
                   {t(empty ? "emptyTitle" : "endTitle")}
                 </h2>

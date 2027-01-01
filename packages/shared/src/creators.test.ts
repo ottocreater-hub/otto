@@ -41,17 +41,17 @@ describe("creators: espelho do banco", () => {
 });
 
 describe("token pessoal", () => {
-  const ok = `dino_${"a1".repeat(32)}`;
-  it("aceita dino_ + 64 hex minúsculo", () => {
+  const ok = `otto_${"a1".repeat(32)}`;
+  it("aceita otto_ + 64 hex minúsculo", () => {
     expect(isApiToken(ok)).toBe(true);
     expect(API_TOKEN_PATTERN.test(ok)).toBe(true);
   });
   it.each([
     ["vazio", ""],
     ["sem prefixo", "a1".repeat(32)],
-    ["curto", `dino_${"a".repeat(63)}`],
-    ["longo", `dino_${"a".repeat(65)}`],
-    ["maiúsculo", `dino_${"A".repeat(64)}`],
+    ["curto", `otto_${"a".repeat(63)}`],
+    ["longo", `otto_${"a".repeat(65)}`],
+    ["maiúsculo", `otto_${"A".repeat(64)}`],
     ["quebra de linha", `${ok}\n`],
     ["espaço", ` ${ok}`],
   ])("recusa %s", (_n, v) => {

@@ -137,7 +137,7 @@ function Reminders() {
               <p className="text-sm font-semibold">{label(reminder.time)}</p>
               <p className="mt-0.5 flex gap-1.5 text-sm text-muted-foreground">
                 <PlatformIcon platform={card.platform} className="mt-[3px] size-[13px] shrink-0" />
-                <span className="line-clamp-2 break-words">{card.title || tCard("noTitle")}</span>
+                <span className="line-clamp-2 wrap-anywhere">{card.title || tCard("noTitle")}</span>
               </p>
               <div className="mt-3 flex gap-2">
                 <Button

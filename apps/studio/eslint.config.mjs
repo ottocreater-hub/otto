@@ -43,7 +43,7 @@ const eslintConfig = defineConfig([
         {
           noStrings: false,
           allowedStrings: [
-            "Dino",
+            "Otto",
             "·",
             "—",
             "/",
@@ -51,8 +51,6 @@ const eslintConfig = defineConfig([
             "•",
             "→",
             "…",
-            "dino",
-            "Otto",
             "otto",
             "https://your-app.com",
             "POST /api/signup → 500",

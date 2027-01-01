@@ -5,7 +5,7 @@
  *
  *   PHASE=db  node apps/studio/tests/e2e/criadores.e2e.mjs                      # RLS, grants e funções mcp_* pelo PostgREST (como navegador e conector)
  *   PHASE=api WEB_URL=http://localhost:3000 node apps/studio/tests/e2e/criadores.e2e.mjs   # /api/mcp/* (precisa do studio no ar)
- *   PHASE=mcp WEB_URL=http://localhost:3000 node apps/studio/tests/e2e/criadores.e2e.mjs   # apps/mcp/dist/dino-mcp.mjs por stdio, contra a API real
+ *   PHASE=mcp WEB_URL=http://localhost:3000 node apps/studio/tests/e2e/criadores.e2e.mjs   # apps/mcp/dist/otto-mcp.mjs por stdio, contra a API real
  *   PHASE=clean node apps/studio/tests/e2e/criadores.e2e.mjs                    # apaga só o que o roteiro criou (prefixo qa.criadores.)
  *
  * Usa só `@example.test` com o prefixo `qa.criadores.`; nunca db:reset. Nunca imprime chave, token nem cookie.
@@ -18,13 +18,13 @@ import { fileURLToPath } from "node:url";
 
 const PHASE = process.env.PHASE ?? "db";
 const WEB = process.env.WEB_URL ?? "http://localhost:3000";
-const DB_CONTAINER = process.env.DB_CONTAINER ?? "supabase_db_dino";
+const DB_CONTAINER = process.env.DB_CONTAINER ?? "supabase_db_otto";
 const KEEP = process.env.KEEP === "1";
 const RUN = Date.now().toString(36);
 const PASSWORD = "QaCriadores!2026xyz";
 const PREFIX = "qa.criadores.";
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MCP_BIN = process.env.MCP_BIN ?? resolve(HERE, "../../../mcp/dist/dino-mcp.mjs");
+const MCP_BIN = process.env.MCP_BIN ?? resolve(HERE, "../../../mcp/dist/otto-mcp.mjs");
 
 const results = [];
 function check(id, name, ok, detail = "") {
@@ -32,7 +32,7 @@ function check(id, name, ok, detail = "") {
   console.log(`${ok ? "PASSOU" : "FALHOU"}  ${id}  ${name}${ok ? "" : `  -> ${detail}`}`);
 }
 const info = (id, name, detail = "") => console.log(`INFO    ${id}  ${name}  ${detail}`);
-const TOKEN_RE = /dino_[0-9a-f]{64}/;
+const TOKEN_RE = /otto_[0-9a-f]{64}/;
 
 /* ------------------------------------------------------------------ banco e usuários */
 const status = JSON.parse(
@@ -151,9 +151,9 @@ async function phaseDb() {
   const ta = await mkToken(A, "demo");
   check(
     "CR-S05a",
-    "create_api_token devolve token dino_+64 hex e prefixo de 13",
+    "create_api_token devolve token otto_+64 hex e prefixo de 13",
     ta.status === 200 &&
-      /^dino_[0-9a-f]{64}$/.test(ta.token ?? "") &&
+      /^otto_[0-9a-f]{64}$/.test(ta.token ?? "") &&
       ta.json?.prefix === ta.token?.slice(0, 13),
     `status ${ta.status}`,
   );
@@ -223,7 +223,7 @@ async function phaseDb() {
   const insTok = await rest("api_tokens", {
     method: "POST",
     jwt: A.jwt,
-    body: { name: "x", token_hash: "\\x" + "00".repeat(32), prefix: "dino_00000000" },
+    body: { name: "x", token_hash: "\\x" + "00".repeat(32), prefix: "otto_00000000" },
   });
   check(
     "CR-S05f",
@@ -254,12 +254,12 @@ async function phaseDb() {
   const variants = [
     "",
     " ",
-    "dino_",
+    "otto_",
     `${ta.token} `,
     ` ${ta.token}`,
     ta.token.slice(0, -1),
     ta.token.toUpperCase(),
-    "dino_" + "0".repeat(64),
+    "otto_" + "0".repeat(64),
     "x".repeat(10_000),
     ta.token + "\n",
     "Bearer " + ta.token,
@@ -436,7 +436,7 @@ async function phaseDb() {
       scheduled_date: d(i),
       hook: `gancho ${i}`,
       script: `roteiro ${i}\nlinha 2`,
-      caption: `legenda ${i} #dino`,
+      caption: `legenda ${i} #otto`,
       notes: "ñ ç ã 日本語 🎬",
     }),
   );
@@ -1070,11 +1070,11 @@ async function phaseApi() {
   const msgs = [];
   for (const t of [
     "",
-    "dino_",
+    "otto_",
     ta.slice(0, -1),
     ta.toUpperCase(),
     "x".repeat(10_000),
-    "dino_" + "0".repeat(64),
+    "otto_" + "0".repeat(64),
   ]) {
     // (espaço no fim não entra: o fetch apara o valor do cabeçalho)
     const r = await call("/whoami", { token: t });
@@ -1094,7 +1094,7 @@ async function phaseApi() {
   check("CR-S07f", "só o cookie de sessão (sem Bearer): 401", ck.status === 401, `${ck.status}`);
   const ckAndBad = await call("/whoami", {
     cookie: sessionCookie(A.session),
-    token: "dino_" + "1".repeat(64),
+    token: "otto_" + "1".repeat(64),
   });
   check(
     "CR-S07g",
@@ -1400,7 +1400,7 @@ async function phaseMcp() {
   if (!existsSync(MCP_BIN)) {
     check(
       "CR-MCP-00",
-      "servidor MCP compilado existe (apps/mcp/dist/dino-mcp.mjs)",
+      "servidor MCP compilado existe (apps/mcp/dist/otto-mcp.mjs)",
       false,
       `ausente: ${MCP_BIN} (rode o build do apps/mcp)`,
     );
@@ -1413,8 +1413,8 @@ async function phaseMcp() {
 
   /** Cliente JSON-RPC mínimo por stdio. */
   function client(token, extraEnv = {}, { api = WEB } = {}) {
-    const env = { PATH: process.env.PATH, HOME: process.env.HOME, DINO_API_URL: api, ...extraEnv };
-    if (token !== null) env.DINO_TOKEN = token;
+    const env = { PATH: process.env.PATH, HOME: process.env.HOME, OTTO_API_URL: api, ...extraEnv };
+    if (token !== null) env.OTTO_TOKEN = token;
     const p = spawn(process.execPath, [MCP_BIN], { env, stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
     let err = "";
@@ -1545,7 +1545,7 @@ async function phaseMcp() {
     scheduled_date: `2026-12-${14 + i}`,
     hook: `gancho ${i + 1}`,
     script: "roteiro",
-    caption: "legenda #dino",
+    caption: "legenda #otto",
     notes: "ñ ç ã 🎬",
   }));
   const cr = await c.tool("create_cards", { cards: week });
@@ -1731,8 +1731,8 @@ async function phaseMcp() {
   });
   check(
     "CR-M09a",
-    "sem DINO_TOKEN: o processo termina com mensagem clara em stderr",
-    exited !== "vivo" && /DINO_TOKEN/.test(cNo.stderr),
+    "sem OTTO_TOKEN: o processo termina com mensagem clara em stderr",
+    exited !== "vivo" && /OTTO_TOKEN/.test(cNo.stderr),
     `exit ${exited} ${cNo.stderr.slice(0, 100)}`,
   );
   cNo.close();
@@ -1744,7 +1744,7 @@ async function phaseMcp() {
   const refused = ex2 !== "vivo" || /https|loopback|HTTP/i.test(cHttp.stderr);
   check(
     "CR-M09b",
-    "DINO_API_URL http fora do loopback é recusado",
+    "OTTO_API_URL http fora do loopback é recusado",
     refused,
     `exit ${ex2} ${cHttp.stderr.slice(0, 100)}`,
   );

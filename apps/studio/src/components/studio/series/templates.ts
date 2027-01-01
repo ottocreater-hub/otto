@@ -1,6 +1,6 @@
 "use client";
 
-import { READY_TEMPLATE_IDS, type ReadyTemplateId } from "@dino/shared/creators";
+import { READY_TEMPLATE_IDS, type ReadyTemplateId } from "@otto/shared/creators";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { parseTemplateRef, readyTemplateRef, type ScriptTemplate } from "@/lib/series/model";

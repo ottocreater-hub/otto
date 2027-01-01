@@ -3,10 +3,9 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
-apps/web/next-env.d.ts
+apps/studio/next-env.d.ts
 supabase/migrations
 docs
 supabase/config.jsonc
 supabase/templates
-apps/worker/seccomp/*.json
 LICENSE

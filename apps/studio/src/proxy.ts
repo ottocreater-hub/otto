@@ -6,8 +6,10 @@ import { negotiateLocale } from "@/i18n/negotiate";
 import { classifyPath, hasScreen, notFoundPath, type RouteDecision } from "@/i18n/routing";
 import {
   DESKTOP_NEXT_COOKIE,
+  DESKTOP_SEEN_COOKIE,
   desktopAuthorizePath,
   desktopCookie,
+  desktopSeenCookie,
   parseDesktopRequest,
   pendingDesktopPath,
 } from "@/lib/auth/desktop";
@@ -17,6 +19,7 @@ import {
   isGuestOnlyPath,
   isProtectedPath,
 } from "@/lib/auth/paths";
+import { asSocialProvider, loginErrorFor, SOCIAL_COOKIE } from "@/lib/auth/social";
 import { redirectWithCookies, rewriteWithCookies, updateSession } from "@/lib/supabase/proxy";
 
 const NO_STORE = "private, no-store";
@@ -62,13 +65,15 @@ function markPrivate(response: NextResponse, countryHeader: string | null): Next
 /**
  * A pessoa largou o pedido do aplicativo? Só vale em navegação de verdade (nunca prefetch nem POST): abrir o início do
  * site ou uma tela do app, ou chegar de fora (endereço digitado, favorito, outro site) numa tela de visitante sem o
- * pedido no endereço. Criar conta ou trocar a senha anda por links internos e mantém o cookie. Esquecer nunca libera
- * nada: o cookie só escolhe o destino depois do login.
+ * pedido no endereço. Criar conta ou trocar a senha anda por links internos e mantém o cookie, e ler a política de
+ * privacidade também. Esquecer nunca libera nada: o cookie só escolhe o destino depois do login.
  */
 function leftDesktopFlow(request: NextRequest, decision: RouteDecision): boolean {
   if (request.method !== "GET" || isPrefetch(request)) return false;
-  if (!request.cookies.has(DESKTOP_NEXT_COOKIE)) return false;
-  if (decision.type === "root" || decision.type === "public-prefixed") return true;
+  const { cookies } = request;
+  if (!cookies.has(DESKTOP_NEXT_COOKIE) && !cookies.has(DESKTOP_SEEN_COOKIE)) return false;
+  if (decision.type === "root") return true;
+  if (decision.type === "public-prefixed") return !request.nextUrl.pathname.endsWith("/privacy");
   if (decision.type !== "rewrite") return false;
 
   const { pathname, searchParams } = request.nextUrl;
@@ -79,6 +84,20 @@ function leftDesktopFlow(request: NextRequest, decision: RouteDecision): boolean
   if (site === null || site === "same-origin") return false;
   // `error` é o aviso de link de e-mail vencido, que ainda faz parte do fluxo.
   return !pendingDesktopPath(searchParams.get("next")) && !searchParams.has("error");
+}
+
+/**
+ * Um pedido vencido do Google volta para a página inicial (o endereço do site no Auth), com o erro no
+ * endereço. Vai para Entrar, sem levar nada do que veio.
+ */
+function providerErrorOnHome(request: NextRequest): URL | null {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname !== "/" || !searchParams.has("error")) return null;
+  if (!searchParams.has("error_code") && !searchParams.has("error_description")) return null;
+  const url = new URL("/login", request.url);
+  const provider = asSocialProvider(request.cookies.get(SOCIAL_COOKIE)?.value);
+  url.search = new URLSearchParams(loginErrorFor(searchParams, provider)).toString();
+  return url;
 }
 
 /**
@@ -97,10 +116,27 @@ export async function proxy(request: NextRequest) {
   // Troca do código do aplicativo: a rota grava a sessão nova; renovar aqui um cookie velho só atrapalharia.
   if (apiPath === "/desktop/exchange") return NextResponse.next();
 
+  // Com mais de 5 minutos no Google, o Auth não volta ao /auth/callback: manda para a raiz do site.
+  // Segue para o callback, que trata a volta como as outras, sem largar o pedido do aplicativo.
+  if (apiPath === "/" && request.nextUrl.searchParams.get("error_code") === "bad_oauth_state") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    return NextResponse.redirect(url, { headers: { "Cache-Control": NO_STORE } });
+  }
+
   const session = await updateSession(request);
+  const providerError = providerErrorOnHome(request);
+  if (providerError) {
+    const redirect = redirectWithCookies(providerError, session.response);
+    redirect.cookies.delete(SOCIAL_COOKIE);
+    return markPrivate(redirect, trustedCountryHeader());
+  }
   const decision = classifyPath(request.nextUrl.pathname);
   const result = route(request, session, decision);
-  if (leftDesktopFlow(request, decision)) result.cookies.delete(DESKTOP_NEXT_COOKIE);
+  if (leftDesktopFlow(request, decision)) {
+    result.cookies.delete(DESKTOP_NEXT_COOKIE);
+    result.cookies.delete(DESKTOP_SEEN_COOKIE);
+  }
   return result;
 }
 
@@ -134,12 +170,17 @@ function route(
     return notFoundRewrite(request, response, locale);
   }
 
-  if (decision.type === "root" || decision.type === "legacy-waitlist") {
-    // `/` escolhe um idioma por visitante (307, nunca cacheável); `/waitlist` é a URL antiga (308).
+  if (
+    decision.type === "root" ||
+    decision.type === "legacy-waitlist" ||
+    decision.type === "bare-privacy"
+  ) {
+    // `/` e `/privacy` escolhem um idioma por visitante (307, nunca cacheável); `/waitlist` é a URL antiga (308).
     const target = request.nextUrl.clone();
     const segment = segmentOf(negotiate(request, countryHeader));
-    target.pathname = decision.type === "root" ? `/${segment}` : `/${segment}/waitlist`;
-    const status = decision.type === "root" ? 307 : 308;
+    const page = { root: "", "legacy-waitlist": "/waitlist", "bare-privacy": "/privacy" };
+    target.pathname = `/${segment}${page[decision.type]}`;
+    const status = decision.type === "legacy-waitlist" ? 308 : 307;
     return markPrivate(redirectWithCookies(target, response, status), countryHeader);
   }
 
@@ -159,6 +200,7 @@ function route(
       );
       if (desktop) {
         redirect.cookies.set(DESKTOP_NEXT_COOKIE, desktopAuthorizePath(desktop), desktopCookie());
+        redirect.cookies.set(DESKTOP_SEEN_COOKIE, "1", desktopSeenCookie());
       }
     }
     return redirect;

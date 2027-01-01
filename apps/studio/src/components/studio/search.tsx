@@ -28,6 +28,7 @@ import { LIMITS } from "@/lib/cards/model";
 import { formatCardDate, formatTime } from "@/lib/ui/format";
 import { moveIndex, searchResults } from "@/lib/search/results";
 import { listenSearchShortcut } from "@/lib/search/shortcut";
+import { sessionWatch } from "@/lib/auth/session-gone";
 
 const isMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const noSubscribe = () => () => {};
@@ -223,6 +224,7 @@ function SearchBody({ onClose, onLeave }: { onClose: () => void; onLeave: () => 
       items: results.pages.map((page) => ({
         id: page.id,
         run: () => {
+          if (sessionWatch.hold()) return;
           onLeave();
           router.push(page.href);
         },
@@ -309,7 +311,7 @@ function SearchBody({ onClose, onLeave }: { onClose: () => void; onLeave: () => 
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {createTitle !== null ? (
-          <p role="status" className="px-2.5 py-6 text-center break-words text-muted-foreground">
+          <p role="status" className="px-2.5 py-6 text-center wrap-anywhere text-muted-foreground">
             {t("empty", { query: createTitle })}
           </p>
         ) : null}
