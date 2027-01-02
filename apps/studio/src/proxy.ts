@@ -115,6 +115,8 @@ export async function proxy(request: NextRequest) {
   if (apiPath === "/api/mcp" || apiPath.startsWith("/api/mcp/")) return NextResponse.next();
   // Troca do código do aplicativo: a rota grava a sessão nova; renovar aqui um cookie velho só atrapalharia.
   if (apiPath === "/desktop/exchange") return NextResponse.next();
+  // Versão publicada do aplicativo: resposta pública e igual para todos, sem sessão.
+  if (apiPath === "/desktop/latest") return NextResponse.next();
 
   // Com mais de 5 minutos no Google, o Auth não volta ao /auth/callback: manda para a raiz do site.
   // Segue para o callback, que trata a volta como as outras, sem largar o pedido do aplicativo.

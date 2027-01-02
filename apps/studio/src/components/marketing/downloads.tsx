@@ -6,7 +6,7 @@ import { DownloadMenu } from "@/components/marketing/download-menu";
 import { PlatformFlag } from "@/components/marketing/platform-flag";
 import { Button } from "@/components/ui/button";
 import { accountHref, landingHref } from "@/i18n/links";
-import type { Locale } from "@/i18n/locales";
+import { APPLE_HELP } from "@/lib/desktop/apple-help";
 import { downloadUrl, getGithubInfo, type DownloadId } from "@/lib/landing/github";
 import { cn } from "@/lib/utils";
 
@@ -24,12 +24,6 @@ const OPTIONS: Record<DownloadId, { icon: Icon; label: "macArm" | "macIntel" | "
   macArm: { icon: AppleIcon, label: "macArm" },
   macIntel: { icon: AppleIcon, label: "macIntel" },
   windows: { icon: WindowsIcon, label: "winOption" },
-};
-
-const APPLE_HELP: Record<Locale, string> = {
-  "pt-BR": "https://support.apple.com/pt-br/102445",
-  en: "https://support.apple.com/en-us/102445",
-  es: "https://support.apple.com/es-es/102445",
 };
 
 /**

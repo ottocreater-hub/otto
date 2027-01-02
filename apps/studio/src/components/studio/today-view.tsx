@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { OttoMascot } from "@/components/brand/otto-mascot";
+import { UpdateCard } from "@/components/notices/update-card";
+import { WhatsNewCard } from "@/components/notices/whats-new-card";
 import { FirstSteps } from "@/components/onboarding/first-steps";
 import { useOnboarding } from "@/components/onboarding/onboarding-provider";
 import { useCardUrl } from "@/components/studio/card-url";
@@ -545,35 +547,41 @@ export function TodayView() {
       <TodayHeader date={formatLongDate(today, locale)} />
       <ScreenBody className={TODAY_BODY}>
         <div className="space-y-10">
+          <UpdateCard place="today" />
           <FirstSteps />
+          {allClear ? null : <WhatsNewCard />}
 
           {allClear ? (
-            <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-              <OttoMascot pose="done" decorative className="size-24" sizes="96px" />
-              <h2
-                id="today-clear"
-                tabIndex={-1}
-                className="text-xl font-semibold tracking-[-0.014em] outline-none"
-              >
-                {t("allClearTitle")}
-              </h2>
-              <p className="max-w-[44ch] text-sm text-muted-foreground">
-                {t(offerConnect && connected === false ? "allClearTextConnect" : "allClearText")}
-              </p>
-              <DayProgress {...progress} />
-              <div className={cn("flex flex-col gap-2", offerConnect && "w-70 max-w-full")}>
-                <Button
-                  size="lg"
-                  className="max-md:h-11"
-                  data-big-new="/today"
-                  onClick={() => open("new")}
+            <>
+              <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+                <OttoMascot pose="done" decorative className="size-24" sizes="96px" />
+                <h2
+                  id="today-clear"
+                  tabIndex={-1}
+                  className="text-xl font-semibold tracking-[-0.014em] outline-none"
                 >
-                  <PlusIcon aria-hidden="true" data-icon="inline-start" />
-                  {tCard("new")}
-                </Button>
-                {offerConnect ? <ConnectButton connected={connected} /> : null}
+                  {t("allClearTitle")}
+                </h2>
+                <p className="max-w-[44ch] text-sm text-muted-foreground">
+                  {t(offerConnect && connected === false ? "allClearTextConnect" : "allClearText")}
+                </p>
+                <DayProgress {...progress} />
+                <div className={cn("flex flex-col gap-2", offerConnect && "w-70 max-w-full")}>
+                  <Button
+                    size="lg"
+                    className="max-md:h-11"
+                    data-big-new="/today"
+                    onClick={() => open("new")}
+                  >
+                    <PlusIcon aria-hidden="true" data-icon="inline-start" />
+                    {tCard("new")}
+                  </Button>
+                  {offerConnect ? <ConnectButton connected={connected} /> : null}
+                </div>
               </div>
-            </div>
+              {/* Em dia, o aviso fica abaixo do estado vazio. */}
+              <WhatsNewCard />
+            </>
           ) : (
             <>
               {sections.overdue.length > 0 ? (

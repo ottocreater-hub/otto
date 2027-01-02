@@ -1001,6 +1001,67 @@
       "connect": "Conectar Claude",
       "later": "Ahora no",
       "done": "Entendido"
+    },
+    "appUpdate": {
+      "region": "Actualización de Otto",
+      "title": "Nueva versión de Otto",
+      "bodyMac": "Descárgala y arrástrala a Aplicaciones.",
+      "bodyWin": "Descárgala y abre el instalador.",
+      "download": "Descargar",
+      "opened": "La descarga se abrió en el navegador.",
+      "how": "Cómo instalar",
+      "close": "Cerrar aviso",
+      "menu": "Nueva versión de Otto",
+      "stepsTitle": "Cómo instalar",
+      "stepsLead": "Lee hasta el final: esta ventana se cierra junto con Otto.",
+      "mac1": "Cuando termine la descarga, abre el archivo.",
+      "mac2": "Guarda tu texto y sal de Otto (⌘Q).",
+      "mac3": "Arrastra Otto a Aplicaciones y elige Reemplazar.",
+      "win1": "Cuando termine la descarga, guarda tu texto y cierra Otto.",
+      "win2": "Abre el archivo descargado.",
+      "again": "Descargar de nuevo",
+      "inBrowser": "se abre en el navegador"
+    },
+    "whatsNew": {
+      "title": "Novedades",
+      "menu": "Novedades",
+      "close": "Cerrar novedades",
+      "details": "Ver detalles",
+      "laterDesktop": "Para volver a leerlas, haz clic en Otto, arriba en la barra lateral.",
+      "laterPhone": "Para volver a leerlas, toca Otto, arriba.",
+      "new": "Nuevo",
+      "improved": "Mejorado",
+      "entries": {
+        "2026-12-28": {
+          "series": {
+            "title": "Series",
+            "text": "Para publicaciones que se repiten. Tú lo pides y Otto crea las tarjetas de la próxima semana.",
+            "action": "Abrir Series"
+          },
+          "templates": {
+            "title": "Plantillas de guion",
+            "text": "Empieza con una de las cuatro listas para usar o guarda un guion tuyo para usarlo de nuevo.",
+            "action": "Ver plantillas"
+          },
+          "numbers": {
+            "title": "Resultados y Números",
+            "text": "Anota los números de cada publicación y compara por red, serie o plantilla.",
+            "action": "Abrir Números"
+          },
+          "photos": {
+            "title": "Fotos sin ubicación",
+            "text": "Las fotos nuevas pierden la ubicación y los datos de la cámara al subirlas.",
+            "more": "Las que ya subiste no cambian."
+          }
+        },
+        "2027-01-01": {
+          "google": {
+            "title": "Entrar con Google",
+            "text": "Para cuentas con correo de Google. La primera vez, tu contraseña anterior deja de funcionar.",
+            "more": "Elige el mismo correo de tu cuenta, sea Gmail o de empresa en Google. Tus otros dispositivos salen de la cuenta: entra de nuevo en ellos con Google. Si conectaste Claude, conéctalo otra vez. Tus tarjetas siguen aquí."
+          }
+        }
+      }
     }
   }
 }

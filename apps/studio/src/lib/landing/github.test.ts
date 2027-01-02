@@ -4,9 +4,10 @@ import {
   devGithubInfo,
   DOWNLOAD_FILES,
   downloadUrl,
-  fetchFiles,
+  fetchRelease,
   fetchStars,
   getGithubInfo,
+  getLatestRelease,
 } from "./github";
 
 // Imita o que o Next faz em `unstable_cache`: guarda o último resultado bom e o devolve quando a
@@ -62,7 +63,7 @@ describe("consulta ao GitHub", () => {
   it("repositório sem estrelas e sem versão (o estado de hoje)", async () => {
     github([200, { stargazers_count: 0 }], [404, { message: "Not Found" }]);
     expect(await fetchStars()).toBeNull();
-    expect(await fetchFiles()).toEqual([]);
+    expect(await fetchRelease()).toEqual({ version: null, files: [] });
   });
 
   it("com estrelas e os três arquivos", async () => {
@@ -84,13 +85,13 @@ describe("consulta ao GitHub", () => {
         },
       ],
     );
-    expect(await fetchFiles()).toEqual(["macArm"]);
+    expect((await fetchRelease()).files).toEqual(["macArm"]);
   });
 
   it("GitHub limitando ou com erro é falha, não resposta vazia", async () => {
     github([403, {}], [500, {}]);
     await expect(fetchStars()).rejects.toThrow("403");
-    await expect(fetchFiles()).rejects.toThrow("500");
+    await expect(fetchRelease()).rejects.toThrow("500");
   });
 
   it("corpo estranho não quebra", async () => {
@@ -101,7 +102,7 @@ describe("consulta ao GitHub", () => {
   it("GitHub que não responde é abandonado no limite de espera", async () => {
     const started = Date.now();
     await expect(fetchStars(silent(), 50)).rejects.toThrow();
-    await expect(fetchFiles(silent(), 50)).rejects.toThrow();
+    await expect(fetchRelease(silent(), 50)).rejects.toThrow();
     expect(Date.now() - started).toBeLessThan(2000);
   });
 });
@@ -162,6 +163,42 @@ describe("variáveis de desenvolvimento", () => {
     vi.stubEnv("OTTO_DEV_GITHUB_RELEASE", "1");
     vi.stubGlobal("fetch", fakeFetch({ repo: [200, {}], release: [404, {}] }));
     expect(await getGithubInfo()).toEqual({ stars: null, files: [] });
+  });
+});
+
+describe("última versão publicada (/desktop/latest)", () => {
+  const tagged = { tag_name: "app-v0.5.0", ...published };
+
+  it("versão e arquivos da mesma publicação", async () => {
+    github([200, {}], [200, tagged]);
+    expect(await getLatestRelease()).toEqual({ version: "0.5.0", files: ALL });
+  });
+
+  it("marca estranha, nada publicado ou GitHub fora do ar: nada, sem erro", async () => {
+    github([200, {}], [200, { ...tagged, tag_name: "v0.5.0" }]);
+    expect(await getLatestRelease()).toEqual({ version: null, files: [] });
+    store.clear();
+    github([200, {}], [404, {}]);
+    expect(await getLatestRelease()).toEqual({ version: null, files: [] });
+    store.clear();
+    github([200, {}], [500, {}]);
+    expect(await getLatestRelease()).toEqual({ version: null, files: [] });
+  });
+
+  it("falha depois de um resultado bom mantém a versão", async () => {
+    github([200, {}], [200, tagged]);
+    await getLatestRelease();
+    github([200, {}], [403, {}]);
+    expect(await getLatestRelease()).toEqual({ version: "0.5.0", files: ALL });
+  });
+
+  it("no next dev, a variável simula uma versão; em produção não vale", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("OTTO_DEV_GITHUB_RELEASE", "9.9.9");
+    expect(await getLatestRelease()).toEqual({ version: "9.9.9", files: ALL });
+    vi.stubEnv("NODE_ENV", "production");
+    github([200, {}], [404, {}]);
+    expect(await getLatestRelease()).toEqual({ version: null, files: [] });
   });
 });
 

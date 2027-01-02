@@ -58,6 +58,7 @@ describe("login do aplicativo", () => {
   it("as rotas não têm idioma; a página de autorização tem, pelo cookie", () => {
     expect(classifyPath("/desktop/login")).toEqual({ type: "pass" });
     expect(classifyPath("/desktop/exchange")).toEqual({ type: "pass" });
+    expect(classifyPath("/desktop/latest")).toEqual({ type: "pass" });
     expect(classifyPath("/desktop/authorize")).toEqual({ type: "rewrite" });
     expect(classifyPath("/pt/desktop/authorize")).toMatchObject({
       type: "cookie-route-prefixed",
