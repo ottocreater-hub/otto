@@ -194,6 +194,8 @@ No painel:
 - **Ligação manual de contas** (manual linking) **desligada**.
 - **Endereços de retorno:** só os `/auth/callback` exatos do site, sem `*`.
 
+**`20270101000200_social_guard_lock_order`** (depois da leva D): só troca o corpo de `guard_social_identity`, para a entrada com o Google não cruzar travas com a renovação de sessão da mesma conta (`deadlock`). Pode ir em `db push` com o Google ligado: o gatilho e os privilégios ficam, e as regras não mudam. Volta: recriar a função com o corpo da `20261228000200`.
+
 ### 2. Depois das migrations, antes de ligar o Google
 
 ```sql

@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { NAV_ITEMS } from "@/components/app/main-nav";
+import { useNotices } from "@/components/notices/notices-provider";
+import { UpdateCard } from "@/components/notices/update-card";
 import { AccountMenu } from "@/components/app/user-menu";
 import { useCardUrl } from "@/components/studio/card-url";
 import { useIsMac, useOpenSearch } from "@/components/studio/search";
@@ -53,6 +55,48 @@ export function AppSidebar({ email }: { email: string }) {
   const mac = useIsMac();
   const platform = search.get("platform");
   const suffix = platform ? `?platform=${encodeURIComponent(platform)}` : "";
+  const updateCard = useNotices()?.card === "update";
+
+  function navLink({ href, labelKey, icon, activeIcon }: (typeof NAV_ITEMS)[number]) {
+    const active = current === href;
+    const Icon = active ? activeIcon : icon;
+    // O filtro de rede acompanha a troca entre Quadro e Calendário.
+    const carries = href === "/board" || href === "/calendar";
+    return (
+      <Link
+        key={href}
+        href={carries ? `${href}${suffix}` : href}
+        aria-current={active ? "page" : undefined}
+        data-nav={href}
+        className={cn(
+          ITEM,
+          active && "bg-accent font-semibold text-accent-foreground hover:bg-accent",
+          href === "/connect" && "mt-auto",
+        )}
+      >
+        <PendingNav href={href} onChange={setGoing} />
+        <Icon
+          aria-hidden="true"
+          className={cn("size-4.5", active ? "text-primary" : "text-muted-foreground")}
+        />
+        <span className="flex-1 truncate">{t(labelKey)}</span>
+        {href === "/today" && overdue > 0 ? (
+          <>
+            <span aria-hidden="true" className="text-xs text-warning tabular-nums">
+              {overdue}
+            </span>
+            <span className="sr-only">{todayT("overdueCount", { count: overdue })}</span>
+          </>
+        ) : null}
+        {href === "/connect" && connected ? (
+          <>
+            <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+            <span className="sr-only">{connectT("connected")}</span>
+          </>
+        ) : null}
+      </Link>
+    );
+  }
 
   return (
     <aside className="sticky top-0 hidden h-svh w-62 shrink-0 flex-col gap-4 overflow-y-auto bg-sidebar px-2.5 py-3 text-sidebar-foreground md:flex desktop:sm:flex desktop:sm:gap-0.5 desktop:sm:border-r desktop:sm:pt-0 desktop:sm:max-lg:w-52">
@@ -81,48 +125,23 @@ export function AppSidebar({ email }: { email: string }) {
         </button>
       </div>
 
-      <nav aria-label={t("sidebarLabel")} className="flex flex-1 flex-col gap-0.5">
-        {NAV_ITEMS.map(({ href, labelKey, icon, activeIcon }) => {
-          const active = current === href;
-          const Icon = active ? activeIcon : icon;
-          // O filtro de rede acompanha a troca entre Quadro e Calendário.
-          const carries = href === "/board" || href === "/calendar";
-          return (
-            <Link
-              key={href}
-              href={carries ? `${href}${suffix}` : href}
-              aria-current={active ? "page" : undefined}
-              data-nav={href}
-              className={cn(
-                ITEM,
-                active && "bg-accent font-semibold text-accent-foreground hover:bg-accent",
-                href === "/connect" && "mt-auto",
-              )}
-            >
-              <PendingNav href={href} onChange={setGoing} />
-              <Icon
-                aria-hidden="true"
-                className={cn("size-4.5", active ? "text-primary" : "text-muted-foreground")}
-              />
-              <span className="flex-1 truncate">{t(labelKey)}</span>
-              {href === "/today" && overdue > 0 ? (
-                <>
-                  <span aria-hidden="true" className="text-xs text-warning tabular-nums">
-                    {overdue}
-                  </span>
-                  <span className="sr-only">{todayT("overdueCount", { count: overdue })}</span>
-                </>
-              ) : null}
-              {href === "/connect" && connected ? (
-                <>
-                  <span aria-hidden="true" className="size-2 rounded-full bg-success" />
-                  <span className="sr-only">{connectT("connected")}</span>
-                </>
-              ) : null}
-            </Link>
-          );
-        })}
+      {/* Com o card de versão nova, só os destinos rolam: Conectar e o card ficam à vista. */}
+      <nav
+        aria-label={t("sidebarLabel")}
+        className={cn("flex flex-1 flex-col gap-0.5", updateCard && "min-h-0")}
+      >
+        <div
+          className={
+            updateCard
+              ? "flex min-h-0 flex-col gap-0.5 overflow-y-auto [&>a]:focus-visible:-outline-offset-2"
+              : "contents"
+          }
+        >
+          {NAV_ITEMS.filter((item) => item.href !== "/connect").map(navLink)}
+        </div>
+        {NAV_ITEMS.filter((item) => item.href === "/connect").map(navLink)}
       </nav>
+      <UpdateCard place="sidebar" />
     </aside>
   );
 }

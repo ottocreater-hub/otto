@@ -62,6 +62,7 @@ export { Logout2Icon as LogOutIcon } from "@solar-icons/react/linear/logout-2";
 export { EyeIcon } from "@solar-icons/react/linear/eye";
 export { EyeOffIcon } from "@solar-icons/react/linear/eye-off";
 export { GalleryOffIcon as ImageOffIcon } from "@solar-icons/react/linear/gallery-off";
+export { GalleryIcon } from "@solar-icons/react/linear/gallery";
 
 // Setas
 export { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";

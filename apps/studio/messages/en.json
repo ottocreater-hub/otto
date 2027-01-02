@@ -1001,6 +1001,67 @@
       "connect": "Connect Claude",
       "later": "Not now",
       "done": "Got it"
+    },
+    "appUpdate": {
+      "region": "Otto update",
+      "title": "New version of Otto",
+      "bodyMac": "Download it and drag it to Applications.",
+      "bodyWin": "Download it and open the installer.",
+      "download": "Download",
+      "opened": "The download opened in your browser.",
+      "how": "How to install",
+      "close": "Close notice",
+      "menu": "New version of Otto",
+      "stepsTitle": "How to install",
+      "stepsLead": "Read to the end: this window closes when Otto does.",
+      "mac1": "When the download finishes, open the file.",
+      "mac2": "Save your text and quit Otto (⌘Q).",
+      "mac3": "Drag Otto to Applications and choose Replace.",
+      "win1": "When the download finishes, save your text and close Otto.",
+      "win2": "Open the downloaded file.",
+      "again": "Download again",
+      "inBrowser": "opens in your browser"
+    },
+    "whatsNew": {
+      "title": "What’s new",
+      "menu": "What’s new",
+      "close": "Close what’s new",
+      "details": "See details",
+      "laterDesktop": "To read it again, click Otto at the top of the sidebar.",
+      "laterPhone": "To read it again, tap Otto at the top.",
+      "new": "New",
+      "improved": "Improved",
+      "entries": {
+        "2026-12-28": {
+          "series": {
+            "title": "Series",
+            "text": "For posts you repeat. Just ask, and Otto creates next week’s cards.",
+            "action": "Open Series"
+          },
+          "templates": {
+            "title": "Script templates",
+            "text": "Start from one of the four ready ones, or save a script of yours to use again.",
+            "action": "See templates"
+          },
+          "numbers": {
+            "title": "Results and Numbers",
+            "text": "Write down each published post’s numbers and compare by network, series or template.",
+            "action": "Open Numbers"
+          },
+          "photos": {
+            "title": "Photos without location",
+            "text": "New photos lose their location and camera details when you upload them.",
+            "more": "Photos you already uploaded don’t change."
+          }
+        },
+        "2027-01-01": {
+          "google": {
+            "title": "Log in with Google",
+            "text": "For accounts with a Google email. The first time, your old password stops working.",
+            "more": "Choose the same email as your account, either Gmail or a work email on Google. Your other devices are logged out: log in on them again with Google. If you connected Claude, connect it again. Your cards are still here."
+          }
+        }
+      }
     }
   }
 }

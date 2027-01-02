@@ -3,6 +3,7 @@
  * fica em `components/studio/reminders-host.tsx` e existe sempre, com ou sem o aviso do sistema.
  */
 import { desktopVersion } from "@/lib/auth/desktop";
+import { isOlderVersion } from "@/lib/desktop/version";
 
 /** Primeira versão do aplicativo que deixa a página mostrar avisos. */
 export const REMINDER_APP_VERSION = "0.3.0";
@@ -22,16 +23,6 @@ export function deviceOf(userAgent: string, maxTouchPoints: number): Device {
   // O iPad se apresenta como Mac; a tela de toque o separa.
   const mobile = /Android|iPhone|iPad|iPod|Mobile/.test(userAgent) || (mac && maxTouchPoints > 1);
   return { mobile, appVersion: desktopVersion(userAgent), mac: mac && !mobile };
-}
-
-export function isOlderVersion(version: string, than: string): boolean {
-  const a = version.split(".").map(Number);
-  const b = than.split(".").map(Number);
-  for (let i = 0; i < 3; i += 1) {
-    const diff = (a[i] ?? 0) - (b[i] ?? 0);
-    if (diff !== 0) return diff < 0;
-  }
-  return false;
 }
 
 const oldApp = (device: Device) =>

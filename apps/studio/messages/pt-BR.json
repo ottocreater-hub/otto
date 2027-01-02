@@ -1001,6 +1001,67 @@
       "connect": "Conectar ao Claude",
       "later": "Agora não",
       "done": "Entendi"
+    },
+    "appUpdate": {
+      "region": "Atualização do Otto",
+      "title": "Versão nova do Otto",
+      "bodyMac": "Baixe e arraste para Aplicativos.",
+      "bodyWin": "Baixe e abra o instalador.",
+      "download": "Baixar",
+      "opened": "O download abriu no navegador.",
+      "how": "Como instalar",
+      "close": "Fechar aviso",
+      "menu": "Versão nova do Otto",
+      "stepsTitle": "Como instalar",
+      "stepsLead": "Leia até o fim: esta janela fecha junto com o Otto.",
+      "mac1": "Quando o download terminar, abra o arquivo.",
+      "mac2": "Salve seu texto e saia do Otto (⌘Q).",
+      "mac3": "Arraste o Otto para Aplicativos e escolha Substituir.",
+      "win1": "Quando o download terminar, salve seu texto e feche o Otto.",
+      "win2": "Abra o arquivo baixado.",
+      "again": "Baixar de novo",
+      "inBrowser": "abre no navegador"
+    },
+    "whatsNew": {
+      "title": "O que há de novo",
+      "menu": "O que há de novo",
+      "close": "Fechar novidades",
+      "details": "Ver detalhes",
+      "laterDesktop": "Para reler, clique em Otto, no alto da barra lateral.",
+      "laterPhone": "Para reler, toque em Otto, no topo.",
+      "new": "Novo",
+      "improved": "Melhorou",
+      "entries": {
+        "2026-12-28": {
+          "series": {
+            "title": "Séries",
+            "text": "Para posts que se repetem. Você pede e o Otto cria os cartões da próxima semana.",
+            "action": "Abrir Séries"
+          },
+          "templates": {
+            "title": "Modelos de roteiro",
+            "text": "Comece por um dos quatro prontos ou salve um roteiro seu para usar de novo.",
+            "action": "Ver modelos"
+          },
+          "numbers": {
+            "title": "Resultados e Números",
+            "text": "Anote os números de cada post publicado e compare por rede, série ou modelo.",
+            "action": "Abrir Números"
+          },
+          "photos": {
+            "title": "Fotos sem localização",
+            "text": "As fotos novas perdem a localização e os dados da câmera ao serem enviadas.",
+            "more": "As que você já enviou não mudam."
+          }
+        },
+        "2027-01-01": {
+          "google": {
+            "title": "Entrar com o Google",
+            "text": "Para contas com e-mail do Google. Na primeira vez, sua senha antiga deixa de valer.",
+            "more": "Escolha o mesmo e-mail da sua conta, seja Gmail ou de empresa no Google. Os outros aparelhos saem da conta: entre neles de novo com o Google. Se você conectou o Claude, conecte outra vez. Seus cartões continuam aqui."
+          }
+        }
+      }
     }
   }
 }

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccessResetDialog } from "@/components/app/access-reset-dialog";
 import { HasPasswordProvider } from "@/components/app/account-access";
+import { NoticesProvider } from "@/components/notices/notices-provider";
 import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { FrameSkeleton } from "@/components/studio/frame";
 import { StudioShell } from "@/components/studio/studio-shell";
@@ -10,6 +11,7 @@ import { parseAccountAccess, SESSION_GONE_CODE } from "@/lib/auth/access";
 import { SESSION_EXPIRED_PATH } from "@/lib/auth/paths";
 import { readPrefs } from "@/lib/onboarding/rules";
 import { createClient } from "@/lib/supabase/server";
+import { pendingEntry, readSeen } from "@/lib/whats-new/rules";
 
 /**
  * Segunda camada de proteção (a primeira é o src/proxy.ts). Lê a sessão dentro de <Suspense>,
@@ -31,7 +33,11 @@ async function SessionGate({ children }: { children: React.ReactNode }) {
   return (
     <OnboardingProvider initial={readPrefs(data.user.user_metadata)}>
       <HasPasswordProvider value={access?.hasPassword ?? true}>
-        <StudioShell email={data.user.email ?? ""}>{children}</StudioShell>
+        <NoticesProvider
+          pending={pendingEntry(readSeen(data.user.user_metadata), data.user.created_at)}
+        >
+          <StudioShell email={data.user.email ?? ""}>{children}</StudioShell>
+        </NoticesProvider>
         {access?.reset ? <AccessResetDialog reset={access.reset} /> : null}
       </HasPasswordProvider>
     </OnboardingProvider>

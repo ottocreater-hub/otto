@@ -3,6 +3,7 @@
 import {
   BellIcon,
   ChevronDownIcon,
+  DownloadIcon,
   KeyIcon,
   LanguagesIcon,
   LogOutIcon,
@@ -11,6 +12,7 @@ import {
   PaletteIcon,
   PlugIcon,
   ShieldIcon,
+  SparklesIcon,
   SunIcon,
 } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
@@ -21,6 +23,7 @@ import { useHasPassword } from "@/components/app/account-access";
 import { LanguageItems, usePickLocale } from "@/components/app/language-menu";
 import { LogoutDialog, useLogout } from "@/components/auth/logout-button";
 import { OttoMark } from "@/components/brand/otto-mark";
+import { useNotices } from "@/components/notices/notices-provider";
 import { useOpenReminders } from "@/components/studio/reminders-dialog";
 import {
   DropdownMenu,
@@ -40,7 +43,7 @@ import { privacyHref } from "@/i18n/links";
 import { useConnected } from "@/lib/cards/use-connected";
 import { cn } from "@/lib/utils";
 
-/** Conectar (só no celular), lembretes, tema, idioma e sair. */
+/** Versão nova (no app), conectar (só no celular), novidades, lembretes, tema, idioma e sair. */
 function UserMenuItems({
   trigger,
   logout,
@@ -49,6 +52,9 @@ function UserMenuItems({
   logout: ReturnType<typeof useLogout>;
 }) {
   const openReminders = useOpenReminders();
+  const notices = useNotices();
+  const tu = useTranslations("studio.appUpdate");
+  const tw = useTranslations("studio.whatsNew");
   const connected = useConnected();
   const tn = useTranslations("studio.nav");
   const tco = useTranslations("studio.connect");
@@ -61,6 +67,16 @@ function UserMenuItems({
   const language = usePickLocale();
   return (
     <>
+      {/* Enquanto houver versão nova, mesmo com o card fechado. */}
+      {notices?.update ? (
+        <DropdownMenuItem
+          className="max-md:min-h-11"
+          onSelect={() => notices.openInstall(trigger.current)}
+        >
+          <DownloadIcon aria-hidden="true" />
+          {tu("menu")}
+        </DropdownMenuItem>
+      ) : null}
       {/* No computador o caminho fica no rodapé da barra lateral. */}
       <DropdownMenuItem asChild className="min-h-11 md:hidden desktop:sm:hidden">
         <Link href="/connect">
@@ -74,6 +90,15 @@ function UserMenuItems({
           ) : null}
         </Link>
       </DropdownMenuItem>
+      {notices ? (
+        <DropdownMenuItem
+          className="max-md:min-h-11"
+          onSelect={() => notices.openNewsMenu(trigger.current)}
+        >
+          <SparklesIcon aria-hidden="true" />
+          {tw("menu")}
+        </DropdownMenuItem>
+      ) : null}
       {openReminders ? (
         <DropdownMenuItem onSelect={() => openReminders(trigger.current)}>
           <BellIcon aria-hidden="true" />

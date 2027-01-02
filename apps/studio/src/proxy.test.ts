@@ -427,3 +427,12 @@ describe("proxy: pedido do aplicativo depois de muito tempo no provedor", () => 
     expect(left.headers.get("set-cookie")).toContain("otto-desktop-seen=;");
   });
 });
+
+describe("proxy: versão publicada do aplicativo", () => {
+  it("/desktop/latest passa sem sessão, sem idioma e sem redirecionar", async () => {
+    const response = await proxy(request("/desktop/latest", { "accept-language": "pt-BR" }));
+    expect(location(response)).toBeNull();
+    expect(rewrittenTo(response)).toBeNull();
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});

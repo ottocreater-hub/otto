@@ -1,22 +1,17 @@
 import "server-only";
 import { cacheLife, unstable_cache } from "next/cache";
+import {
+  DOWNLOAD_FILES,
+  NO_RELEASE,
+  releaseVersion,
+  type DownloadId,
+  type LatestRelease,
+} from "@/lib/desktop/version";
 
-export const REPO_URL = "https://github.com/ottocreater-hub/otto";
+export { DOWNLOAD_FILES, downloadUrl, REPO_URL, type DownloadId } from "@/lib/desktop/version";
+
 const API_URL = "https://api.github.com/repos/ottocreater-hub/otto";
 const TIMEOUT_MS = 2500;
-
-/** Nomes fixos, sem versão: o contrato com o aplicativo (`apps/desktop`). */
-export const DOWNLOAD_FILES = {
-  macArm: "Otto-mac-arm64.dmg",
-  macIntel: "Otto-mac-x64.dmg",
-  windows: "Otto-windows-x64.exe",
-} as const;
-
-export type DownloadId = keyof typeof DOWNLOAD_FILES;
-
-export function downloadUrl(id: DownloadId): string {
-  return `${REPO_URL}/releases/latest/download/${DOWNLOAD_FILES[id]}`;
-}
 
 export type GithubInfo = {
   /** `null`: sem número para mostrar (zero estrelas ou o GitHub não respondeu). */
@@ -66,16 +61,20 @@ export async function fetchStars(
   return parseStars(await getJson(API_URL, fetcher, timeoutMs));
 }
 
-export async function fetchFiles(
+/** Versão e arquivos saem da mesma resposta: um nunca fala de uma publicação e o outro de outra. */
+export async function fetchRelease(
   fetcher: typeof fetch = fetch,
   timeoutMs = TIMEOUT_MS,
-): Promise<DownloadId[]> {
-  return parseFiles(await getJson(`${API_URL}/releases/latest`, fetcher, timeoutMs));
+): Promise<LatestRelease> {
+  const body = await getJson(`${API_URL}/releases/latest`, fetcher, timeoutMs);
+  const tag = (body as { tag_name?: unknown } | null)?.tag_name;
+  return { version: releaseVersion(tag), files: parseFiles(body) };
 }
 
 /**
  * Só em `next dev`: deixa ver a landing como ficará com estrelas e versão publicada.
- * `OTTO_DEV_GITHUB_STARS=128` e `OTTO_DEV_GITHUB_RELEASE=1`. No build de produção
+ * `OTTO_DEV_GITHUB_STARS=128` e `OTTO_DEV_GITHUB_RELEASE=1`. Com um número de versão no lugar do 1
+ * (`OTTO_DEV_GITHUB_RELEASE=0.5.0`), o `/desktop/latest` também responde essa versão. No build de produção
  * `NODE_ENV` é `production` e as duas são ignoradas.
  */
 export function devGithubInfo(env: Record<string, string | undefined>): GithubInfo | null {
@@ -84,8 +83,14 @@ export function devGithubInfo(env: Record<string, string | undefined>): GithubIn
   if (!stars && !release) return null;
   return {
     stars: parseStars({ stargazers_count: Number(stars) }),
-    files: release === "1" ? (Object.keys(DOWNLOAD_FILES) as DownloadId[]) : [],
+    files: devRelease(release).files,
   };
+}
+
+function devRelease(value: string | undefined): LatestRelease {
+  const version = releaseVersion(`app-v${value}`);
+  if (value !== "1" && version === null) return NO_RELEASE;
+  return { version, files: Object.keys(DOWNLOAD_FILES) as DownloadId[] };
 }
 
 /*
@@ -98,24 +103,36 @@ const DATA_REVALIDATE_SECONDS = 300;
 const lastStars = unstable_cache(() => fetchStars(), ["otto-github-stars"], {
   revalidate: DATA_REVALIDATE_SECONDS,
 });
-const lastFiles = unstable_cache(() => fetchFiles(), ["otto-github-files"], {
+// Chave nova quando o formato guardado muda: o cache sobrevive ao deploy.
+const lastRelease = unstable_cache(() => fetchRelease(), ["otto-github-release"], {
   revalidate: DATA_REVALIDATE_SECONDS,
 });
 
 async function cachedGithubInfo(): Promise<GithubInfo> {
   "use cache";
-  const [stars, files] = await Promise.allSettled([lastStars(), lastFiles()]);
+  const [stars, release] = await Promise.allSettled([lastStars(), lastRelease()]);
   // Só falha aqui quem nunca teve resposta boa (por exemplo, o primeiro build com o GitHub fora do ar).
-  const answered = stars.status === "fulfilled" && files.status === "fulfilled";
+  const answered = stars.status === "fulfilled" && release.status === "fulfilled";
   // Uma hora quando há resposta; cinco minutos quando não há. `expire` longo: a página velha continua
   // sendo servida enquanto a nova consulta roda por trás.
   cacheLife({ stale: 300, revalidate: answered ? 3600 : 300, expire: 604_800 });
   return {
     stars: stars.status === "fulfilled" ? stars.value : null,
-    files: files.status === "fulfilled" ? files.value : [],
+    files: release.status === "fulfilled" ? release.value.files : [],
   };
 }
 
 export async function getGithubInfo(): Promise<GithubInfo> {
   return devGithubInfo(process.env) ?? cachedGithubInfo();
+}
+
+/**
+ * A última versão publicada, para o `GET /desktop/latest`. Só o cache de 5 minutos: o de `getGithubInfo`
+ * pode ficar uma hora atrasado. Marca que não é `app-vX.Y.Z`, ou nenhuma resposta até hoje, vale "nada".
+ */
+export async function getLatestRelease(): Promise<LatestRelease> {
+  const { OTTO_DEV_GITHUB_RELEASE: dev, NODE_ENV } = process.env;
+  if (NODE_ENV === "development" && dev) return devRelease(dev);
+  const release = await lastRelease().catch(() => NO_RELEASE);
+  return release.version === null ? NO_RELEASE : release;
 }
