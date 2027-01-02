@@ -26,6 +26,7 @@ import { dismissChecklist, finishOnboarding } from "./actions";
 
 function form(start: string, platforms: string[] = []): FormData {
   const data = new FormData();
+  data.set("account", "conta-a");
   data.set("start", start);
   data.set("today", new Date().toISOString().slice(0, 10));
   for (const p of platforms) data.append("platform", p);
@@ -38,7 +39,7 @@ beforeEach(() => {
   db.count = 0;
   db.inserted = [];
   db.insertError = null;
-  auth.getUser.mockResolvedValue({ data: { user: { user_metadata: {} } } });
+  auth.getUser.mockResolvedValue({ data: { user: { id: "conta-a", user_metadata: {} } } });
   auth.updateUser.mockResolvedValue({ error: null });
 });
 
@@ -86,15 +87,33 @@ describe("finishOnboarding", () => {
   it("sem usuário limpa a sessão e não grava nada", async () => {
     auth.getUser.mockResolvedValue({ data: { user: null } });
     await expect(run(form("examples"))).rejects.toThrow("REDIRECT:/auth/session-expired");
-    await expect(dismissChecklist()).resolves.toEqual({ ok: false });
+    await expect(dismissChecklist("conta-a")).resolves.toEqual({ ok: false });
     expect(db.inserted).toHaveLength(0);
     expect(auth.updateUser).not.toHaveBeenCalled();
   });
 
   it("dispensar grava só a data de dispensa", async () => {
-    await expect(dismissChecklist()).resolves.toEqual({ ok: true });
+    await expect(dismissChecklist("conta-a")).resolves.toEqual({ ok: true });
     expect(auth.updateUser).toHaveBeenCalledWith({
       data: { checklist_dismissed_at: expect.any(String) },
     });
+  });
+
+  it.each(["examples", "connect", "blank", "skip"])(
+    "%s de uma tela aberta por outra conta não grava nada",
+    async (start) => {
+      auth.getUser.mockResolvedValue({ data: { user: { id: "conta-b", user_metadata: {} } } });
+      await expect(run(form(start, ["x"]))).resolves.toEqual({ error: false, otherAccount: true });
+      const semConta = form(start);
+      semConta.delete("account");
+      await expect(run(semConta)).resolves.toEqual({ error: false, otherAccount: true });
+      expect(from).not.toHaveBeenCalled();
+      expect(auth.updateUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it("outra conta não tem a lista dispensada", async () => {
+    await expect(dismissChecklist("conta-b")).resolves.toEqual({ ok: false });
+    expect(auth.updateUser).not.toHaveBeenCalled();
   });
 });

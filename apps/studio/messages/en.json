@@ -178,7 +178,8 @@
       "reset_email_failed": "We couldn't send the email. Please try again in a moment.",
       "reset_unavailable": "Password recovery by email isn't available yet.",
       "reset_link_invalid": "This reset link is invalid or has expired. Request a new one.",
-      "same_password": "Choose a password you haven't used before.",
+      "same_password": "That's already your account password. To change it, choose a different one.",
+      "network": "The connection failed, so we don't know if your password was saved. Check your internet and try again.",
       "account_changed": "You signed in with another account in this browser. No password was changed. <link>Go to Otto</link>",
       "generic": "Something went wrong. Please try again.",
       "confirm_link_invalid": "This confirmation link is invalid or has expired. Try signing in with your password."

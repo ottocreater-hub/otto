@@ -23,7 +23,13 @@ const bold = (chunks: ReactNode) => <strong className="font-semibold">{chunks}</
  * Aviso de uma vez só: o Google entrou em uma conta que tinha senha, e as entradas antigas foram
  * desligadas. Botões, X e Esc apagam a marca; clicar fora não fecha.
  */
-export function AccessResetDialog({ reset }: { reset: NonNullable<AccountAccess["reset"]> }) {
+export function AccessResetDialog({
+  account,
+  reset,
+}: {
+  account: string;
+  reset: NonNullable<AccountAccess["reset"]>;
+}) {
   const t = useTranslations("studio.accessReset");
   const router = useRouter();
   const [open, setOpen] = useState(true);
@@ -32,7 +38,7 @@ export function AccessResetDialog({ reset }: { reset: NonNullable<AccountAccess[
   function close() {
     setOpen(false);
     // Se apagar falhar, o diálogo fecha do mesmo jeito e volta na próxima visita.
-    void dismissAccessReset().catch(() => {});
+    void dismissAccessReset(account).catch(() => {});
   }
 
   const items = [

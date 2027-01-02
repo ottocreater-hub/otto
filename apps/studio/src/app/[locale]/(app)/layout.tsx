@@ -31,14 +31,14 @@ async function SessionGate({ children }: { children: React.ReactNode }) {
   const access = parseAccountAccess(account.data);
 
   return (
-    <OnboardingProvider initial={readPrefs(data.user.user_metadata)}>
+    <OnboardingProvider account={data.user.id} initial={readPrefs(data.user.user_metadata)}>
       <HasPasswordProvider value={access?.hasPassword ?? true}>
         <NoticesProvider
           pending={pendingEntry(readSeen(data.user.user_metadata), data.user.created_at)}
         >
           <StudioShell email={data.user.email ?? ""}>{children}</StudioShell>
         </NoticesProvider>
-        {access?.reset ? <AccessResetDialog reset={access.reset} /> : null}
+        {access?.reset ? <AccessResetDialog account={data.user.id} reset={access.reset} /> : null}
       </HasPasswordProvider>
     </OnboardingProvider>
   );

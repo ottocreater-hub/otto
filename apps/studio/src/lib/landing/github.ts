@@ -100,11 +100,36 @@ function devRelease(value: string | undefined): LatestRelease {
  * Estrelas e versão são guardadas separadas: a falha de uma não apaga a outra.
  */
 const DATA_REVALIDATE_SECONDS = 300;
+const FAILURE_PAUSE_MS = 60_000;
+
+/**
+ * Depois de uma falha, espera 1 minuto antes de perguntar de novo: sem isto, com o GitHub fora do ar, cada pedido
+ * viraria uma pergunta. Pedidos ao mesmo tempo dividem a mesma pergunta. A falha continua sendo exceção, para o
+ * `unstable_cache` manter o último resultado bom. Vale por instância do servidor.
+ */
+function pauseAfterFailure<T>(ask: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  let failed: { at: number; error: unknown } | null = null;
+  return () => {
+    if (failed && Date.now() - failed.at < FAILURE_PAUSE_MS) return Promise.reject(failed.error);
+    pending ??= ask()
+      .catch((error: unknown) => {
+        failed = { at: Date.now(), error };
+        throw error;
+      })
+      .finally(() => {
+        pending = null;
+      });
+    return pending;
+  };
+}
+
 const lastStars = unstable_cache(() => fetchStars(), ["otto-github-stars"], {
   revalidate: DATA_REVALIDATE_SECONDS,
 });
 // Chave nova quando o formato guardado muda: o cache sobrevive ao deploy.
-const lastRelease = unstable_cache(() => fetchRelease(), ["otto-github-release"], {
+const releaseUnlessJustFailed = pauseAfterFailure(() => fetchRelease());
+const lastRelease = unstable_cache(releaseUnlessJustFailed, ["otto-github-release"], {
   revalidate: DATA_REVALIDATE_SECONDS,
 });
 

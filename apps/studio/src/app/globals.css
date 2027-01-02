@@ -503,6 +503,21 @@ body:has([data-big-new="/today"]) [data-fab="/today"] {
     bottom: calc(8.75rem + env(safe-area-inset-bottom)) !important;
   }
 }
+/*
+ * Em 320 px o aviso de sessão encerrada é alto e cobria as abas de etapa do quadro: desce até a barra de baixo e
+ * perde o ícone, para o texto ocupar menos linhas. O "+" sai junto: sem sessão, não há como criar cartão.
+ */
+@media (max-width: 359px) {
+  [data-sonner-toaster][data-y-position="bottom"]:has(.session-toast) {
+    bottom: calc(4rem + env(safe-area-inset-bottom)) !important;
+  }
+  .session-toast [data-icon] {
+    display: none !important;
+  }
+  body:has(.session-toast) [data-fab] {
+    display: none;
+  }
+}
 /* Pergunta na tela (ex.: "Sair sem salvar?"): o aviso tampava os botões no celular. Volta quando ela fecha. */
 body:has([data-slot="alert-dialog-content"]) .unsaved-toast {
   visibility: hidden;

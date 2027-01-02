@@ -18,6 +18,7 @@ export const FORM_CODES = [
   "confirm_link_invalid",
   "same_password",
   "account_changed",
+  "network",
   "generic",
 ] as const;
 export type FormCode = (typeof FORM_CODES)[number];

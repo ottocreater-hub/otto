@@ -16,17 +16,20 @@ const EMPTY: OnboardingPrefs = { onboardedAt: null, platforms: [], checklistDism
 const OnboardingContext = createContext<OnboardingValue>({ prefs: EMPTY, dismiss: () => {} });
 
 export function OnboardingProvider({
+  account,
   initial,
   children,
 }: {
+  /** Id de quem está logado: a dispensa só grava se a sessão ainda for dele. */
+  account: string;
   initial: OnboardingPrefs;
   children: ReactNode;
 }) {
   const [dismissedAt, setDismissedAt] = useState<string | null>(null);
   const dismiss = useCallback(() => {
     setDismissedAt(new Date().toISOString());
-    void dismissChecklist();
-  }, []);
+    void dismissChecklist(account);
+  }, [account]);
   const value = useMemo(
     () => ({
       prefs: { ...initial, checklistDismissedAt: initial.checklistDismissedAt ?? dismissedAt },

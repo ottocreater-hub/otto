@@ -35,7 +35,7 @@ Antes de instalar por cima da versão anterior, salve o que estiver escrevendo e
 
 ## Ainda não testado
 
-- Windows em um computador de verdade, inclusive a janela, o menu e os atalhos (o teste automático só instala, abre e fecha).
+- Windows em um computador de verdade, inclusive a janela, o menu e os atalhos (o teste automático só instala, abre, fecha e instala por cima da versão publicada).
 - Mac com processador Intel.
 - Assinatura da Apple e da Microsoft e a notarização.
 - O aviso de versão nova numa atualização de verdade (só dá para ver quando sair a versão depois desta).

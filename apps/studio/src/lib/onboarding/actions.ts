@@ -9,7 +9,8 @@ import { PLATFORMS } from "@/lib/cards/model";
 import { createClient } from "@/lib/supabase/server";
 import { exampleCards, resolveToday, START_CHOICES, START_DESTINATION } from "./rules";
 
-export type WelcomeState = { error: boolean };
+/** `otherAccount`: a sessão já é de outra conta e nada foi gravado. */
+export type WelcomeState = { error: boolean; otherAccount?: true };
 
 const WelcomeInput = z.object({
   start: z.enum(START_CHOICES),
@@ -19,7 +20,7 @@ const WelcomeInput = z.object({
 /**
  * Conclui as boas-vindas: cria os exemplos (se pedidos), grava a preferência e leva ao destino.
  * Os cartões são gravados com a sessão do usuário (RLS). Duplo envio não duplica: os exemplos só
- * entram numa conta sem cartões, num único insert.
+ * entram numa conta sem cartões, num único insert. `account` é a conta que abriu a tela: outra não grava nada.
  */
 export async function finishOnboarding(
   _prev: WelcomeState,
@@ -36,6 +37,7 @@ export async function finishOnboarding(
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect(SESSION_EXPIRED_PATH);
+  if (formData.get("account") !== data.user.id) return { error: false, otherAccount: true };
 
   if (start === "examples") {
     const { count, error } = await supabase
@@ -69,11 +71,11 @@ export async function finishOnboarding(
   redirect(saved.error && start === "skip" ? "/board" : START_DESTINATION[start]);
 }
 
-/** Dispensa (ou encerra) a lista "Primeiros passos". */
-export async function dismissChecklist(): Promise<{ ok: boolean }> {
+/** Dispensa (ou encerra) a lista "Primeiros passos" da conta `account`, a que a está vendo. */
+export async function dismissChecklist(account: string): Promise<{ ok: boolean }> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return { ok: false };
+  if (!data.user || data.user.id !== account) return { ok: false };
   const { error } = await supabase.auth.updateUser({
     data: { checklist_dismissed_at: new Date().toISOString() },
   });

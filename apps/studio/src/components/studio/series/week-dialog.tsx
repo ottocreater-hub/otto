@@ -104,7 +104,10 @@ export function WeekDialog({
       return;
     }
     setBusy(false);
-    setError(t(fresh ? "error" : "unconfirmed"));
+    const why = t(fresh ? "error" : "unconfirmed");
+    // a pessoa já fechou a caixa: o motivo vai num aviso
+    if (left.current) toast.error(`${t("week")} · ${series.name}`, { description: why });
+    else setError(why);
   }
 
   return (

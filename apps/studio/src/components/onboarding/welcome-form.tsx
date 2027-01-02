@@ -7,6 +7,7 @@ import { OttoMascot } from "@/components/brand/otto-mascot";
 import { LAST_PLATFORM_KEY } from "@/components/studio/card-editor";
 import { PlatformIcon } from "@/components/studio/platform-icon";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_AFTER_LOGIN } from "@/lib/auth/paths";
 import { todayLocal } from "@/lib/cards/calendar";
 import { PLATFORMS, type Platform } from "@/lib/cards/model";
 import { finishOnboarding, type WelcomeState } from "@/lib/onboarding/actions";
@@ -15,8 +16,13 @@ import { cn } from "@/lib/utils";
 const CHOICES = ["examples", "connect", "blank"] as const;
 const INITIAL: WelcomeState = { error: false };
 
-/** Boas-vindas em 2 passos: uma pergunta por vez, sempre com "Pular". */
-export function WelcomeForm() {
+/**
+ * Boas-vindas em 2 passos: uma pergunta por vez, sempre com "Pular". `account` é o id de quem está logado quando a
+ * tela abre: a action não grava nada se, no envio, a sessão for de outra conta.
+ */
+export function WelcomeForm({ account }: { account: string }) {
+  // Fica a conta que abriu o formulário, mesmo que o servidor redesenhe a página já com outra.
+  const [openedBy] = useState(account);
   const t = useTranslations("studio.onboarding.welcome");
   const tPlatform = useTranslations("studio.platform");
   const [step, setStep] = useState<1 | 2>(1);
@@ -24,6 +30,11 @@ export function WelcomeForm() {
   const [state, formAction, pending] = useActionState(finishOnboarding, INITIAL);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+
+  // Outra conta entrou neste navegador: vai para Hoje dela, numa carga nova (sem as escolhas desta).
+  useEffect(() => {
+    if (state.otherAccount) window.location.assign(DEFAULT_AFTER_LOGIN);
+  }, [state]);
 
   // Ao trocar de passo o foco vai para a nova pergunta (teclado e leitor de tela).
   useEffect(() => {
@@ -68,6 +79,7 @@ export function WelcomeForm() {
       >
         {t("skip")}
       </Button>
+      <input type="hidden" name="account" value={openedBy} />
       {platforms.map((p) => (
         <input key={p} type="hidden" name="platform" value={p} />
       ))}

@@ -178,7 +178,8 @@
       "reset_email_failed": "Não conseguimos enviar o e-mail. Tente de novo daqui a pouco.",
       "reset_unavailable": "A recuperação de senha por e-mail ainda não está disponível.",
       "reset_link_invalid": "Este link de redefinição é inválido ou expirou. Peça um novo.",
-      "same_password": "Escolha uma senha que você ainda não usou.",
+      "same_password": "Essa já é a senha da sua conta. Para trocar, escolha outra.",
+      "network": "A conexão falhou e não sabemos se a senha foi salva. Confira sua internet e tente de novo.",
       "account_changed": "Você entrou com outra conta neste navegador. Nenhuma senha foi mudada. <link>Ir para o Otto</link>",
       "generic": "Algo deu errado. Tente de novo.",
       "confirm_link_invalid": "Este link de confirmação é inválido ou expirou. Tente entrar com sua senha."

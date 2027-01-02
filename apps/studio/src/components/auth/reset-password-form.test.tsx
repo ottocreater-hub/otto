@@ -5,9 +5,12 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PasswordForm, ResetPasswordForm } from "./reset-password-form";
+import { createPassword, resetPassword } from "@/lib/auth/actions";
+import { initialFormState } from "@/lib/auth/form-state";
 
 const mounted = vi.hoisted(() => ({
   state: undefined as { value: unknown } | undefined,
+  action: undefined as ((previous: unknown, formData: FormData) => Promise<unknown>) | undefined,
   arrival: "chegada-1",
 }));
 
@@ -17,7 +20,10 @@ vi.mock("react", async (importOriginal) => ({
     mounted.state ??= { value: initial };
     return [mounted.state.value, vi.fn()];
   },
-  useActionState: (_action: unknown, initial: unknown) => [initial, vi.fn(), false],
+  useActionState: (action: typeof mounted.action, initial: unknown) => {
+    mounted.action = action;
+    return [initial, vi.fn(), false];
+  },
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ bfcacheId: mounted.arrival }) }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
@@ -46,6 +52,25 @@ describe.each([
   ["redefinir", false],
   ["criar", true],
 ])("formulário de senha (%s)", (_, create) => {
+  /** O envio como o formulário faz, com a action do servidor falhando do jeito pedido. */
+  function submit(failure: Error) {
+    vi.mocked(create ? createPassword : resetPassword).mockRejectedValueOnce(failure);
+    PasswordForm({ account: "conta-a", create });
+    return mounted.action!(initialFormState, new FormData());
+  }
+
+  it("internet caída vira aviso próprio no formulário", async () => {
+    await expect(submit(new TypeError("Failed to fetch"))).resolves.toEqual({
+      status: "error",
+      code: "network",
+    });
+  });
+
+  it("não engole os outros erros, como o redirect de quando a senha é salva", async () => {
+    const redirect = new Error("NEXT_REDIRECT");
+    await expect(submit(redirect)).rejects.toBe(redirect);
+  });
+
   it("manda a conta que o abriu, mesmo depois de redesenhado com outra", () => {
     expect(sentAccount(PasswordForm({ account: "conta-a", create }))).toBe("conta-a");
     expect(sentAccount(PasswordForm({ account: "conta-b", create }))).toBe("conta-a");

@@ -43,6 +43,11 @@ export async function authorizeDesktop(
   if (!request) return { status: "error", code: "failed" };
 
   const supabase = await createClient();
+  const { data: current } = await supabase.auth.getUser();
+  if (!current.user) return signInAgain(request);
+  // O botão mostrava o e-mail de outra conta: a tela volta com o de agora e o clique é refeito.
+  if (formData.get("account") !== current.user.id) redirect(desktopAuthorizePath(request));
+
   const { data, error } = await supabase.rpc("create_desktop_login_code", {
     p_challenge: request.challenge,
   });
