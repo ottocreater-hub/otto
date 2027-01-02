@@ -43,6 +43,7 @@ async function AuthorizeGate({
       <DesktopAuthorize
         state={request.state}
         challenge={request.challenge}
+        account={data.user.id}
         email={data.user.email ?? ""}
       />
     </>

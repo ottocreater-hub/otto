@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   devGithubInfo,
   DOWNLOAD_FILES,
@@ -52,7 +52,15 @@ const silent = () =>
       }),
   );
 
+// A pausa depois de uma falha fica na memória do módulo: cada teste começa bem depois do anterior.
+let clock = Date.parse("2030-01-01T00:00:00Z");
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
+  vi.setSystemTime((clock += 3_600_000));
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   store.clear();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -189,6 +197,35 @@ describe("última versão publicada (/desktop/latest)", () => {
     github([200, {}], [200, tagged]);
     await getLatestRelease();
     github([200, {}], [403, {}]);
+    expect(await getLatestRelease()).toEqual({ version: "0.5.0", files: ALL });
+  });
+
+  it("GitHub fora do ar: vários pedidos fazem uma pergunta por minuto, e o aviso volta com ele", async () => {
+    const down = fakeFetch({ repo: [200, {}], release: [500, {}] });
+    vi.stubGlobal("fetch", down);
+    const answers = await Promise.all([getLatestRelease(), getLatestRelease()]);
+    answers.push(await getLatestRelease(), await getLatestRelease());
+    expect(answers).toEqual(Array(4).fill({ version: null, files: [] }));
+    expect(down).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 59_000);
+    await getLatestRelease();
+    expect(down).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + 2_000);
+    await getLatestRelease();
+    await getLatestRelease();
+    expect(down).toHaveBeenCalledTimes(2);
+
+    github([200, {}], [200, tagged]);
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(await getLatestRelease()).toEqual({ version: "0.5.0", files: ALL });
+  });
+
+  it("durante a pausa a última versão boa continua valendo", async () => {
+    github([200, {}], [200, tagged]);
+    await getLatestRelease();
+    github([200, {}], [500, {}]);
+    await getLatestRelease();
     expect(await getLatestRelease()).toEqual({ version: "0.5.0", files: ALL });
   });
 

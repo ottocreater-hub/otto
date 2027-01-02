@@ -23,7 +23,7 @@ async function Gate() {
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect(SESSION_EXPIRED_PATH);
   if (!(await needsWelcome())) redirect(DEFAULT_AFTER_LOGIN);
-  return <WelcomeForm />;
+  return <WelcomeForm account={data.user.id} />;
 }
 
 export default async function WelcomePage({ params }: PageProps<"/[locale]/welcome">) {

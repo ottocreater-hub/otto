@@ -30,6 +30,7 @@ import {
   signImages,
   uploadImage,
 } from "@/lib/cards/images-backend";
+import { canHoldLeave } from "@/lib/desktop/leave";
 import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
 /** Quantos envios sobem ao mesmo tempo. */
@@ -57,6 +58,23 @@ export type UploadItem = {
   phase: UploadPhase;
   failure: UploadFailure | null;
 };
+
+/**
+ * Fechar a aba com envio em andamento: pergunta, mas só onde a pergunta aparece (no aplicativo anterior à 0.3.0 a
+ * janela ficava presa, sem dizer por quê). Devolve como desligar.
+ */
+export function holdLeaveWhileSending(
+  items: readonly Pick<UploadItem, "phase">[],
+  target: Pick<Window, "addEventListener" | "removeEventListener">,
+  userAgent: string,
+): (() => void) | undefined {
+  if (!items.some((item) => item.phase !== "failed")) return;
+  const onBeforeUnload = (event: BeforeUnloadEvent) => {
+    if (canHoldLeave(userAgent)) event.preventDefault();
+  };
+  target.addEventListener("beforeunload", onBeforeUnload);
+  return () => target.removeEventListener("beforeunload", onBeforeUnload);
+}
 
 /** Último lote terminado de um cartão (para anunciar "N imagens adicionadas"). */
 export type Finished = { count: number; seq: number };
@@ -430,13 +448,7 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
     [items],
   );
 
-  // Fecha a aba com envio em andamento: o navegador pergunta.
-  useEffect(() => {
-    if (!items.some((i) => i.phase !== "failed")) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [items]);
+  useEffect(() => holdLeaveWhileSending(items, window, navigator.userAgent), [items]);
 
   // Ao desmontar, solta as prévias e cancela o que ficou no ar.
   useEffect(() => {

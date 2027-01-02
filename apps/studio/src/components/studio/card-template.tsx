@@ -29,7 +29,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cardTemplateSaver } from "@/lib/series/card-template-save";
 import { ownTemplateRef } from "@/lib/series/model";
-import { settleClosed } from "@/lib/series/retry-safe";
 import { templatesTable } from "@/lib/series/store";
 import { useUnsavedWork } from "@/lib/auth/use-unsaved-work";
 
@@ -196,7 +195,7 @@ export function SaveTemplateDialog({
   );
 }
 
-function SaveTemplateForm({ card, onClose }: { card: CardText; onClose: () => void }) {
+export function SaveTemplateForm({ card, onClose }: { card: CardText; onClose: () => void }) {
   const t = useTranslations("studio.templates");
   const tc = useTranslations("studio.card");
   const ts = useTranslations("studio.series");
@@ -229,21 +228,21 @@ function SaveTemplateForm({ card, onClose }: { card: CardText; onClose: () => vo
     setError(null);
     const result = await form.send({ name: name.trim(), hook: card.hook, script: card.script });
     setBusy(false);
-    // sem confirmação não há o que fazer aqui: o envio fica guardado e salvar de novo não duplica
-    if (gone.current)
-      return settleClosed(
-        result,
-        () => toast(t("saved")),
-        () => {},
-      );
     if (result.ok) {
-      form.seen();
       toast(t("saved"));
+      // com o diálogo fechado, só o aviso: não mexe no que estiver aberto
+      if (gone.current) return;
+      form.seen();
       onClose();
       return;
     }
-    if (result.reason === "limit") setError(t("limit"));
-    else setError(ts(result.reason === "failed" ? "error" : "unconfirmed"));
+    const why =
+      result.reason === "limit"
+        ? t("limit")
+        : ts(result.reason === "failed" ? "error" : "unconfirmed");
+    // sem a caixa, o motivo vai num aviso; sem confirmação, o envio fica guardado e salvar de novo não duplica
+    if (gone.current) toast.error(ts("templateName", { name: name.trim() }), { description: why });
+    else setError(why);
   }
 
   return (

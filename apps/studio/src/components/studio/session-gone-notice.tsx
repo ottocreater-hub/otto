@@ -66,8 +66,8 @@ function NoticeBody({ labels }: { labels: Labels }) {
   return (
     <>
       <p>{app ? labels.bodyApp : labels.body}</p>
-      {/* O principal fica à direita. No celular os botões usam a largura toda, por baixo do ícone. */}
-      <div className="mt-3 flex justify-end gap-2 max-md:-ml-6">
+      {/* O principal fica à direita. No celular os botões usam a largura toda, por baixo do ícone (que some abaixo de 360 px). */}
+      <div className="mt-3 flex justify-end gap-2 min-[360px]:max-md:-ml-6">
         {app ? [signInButton, copyButton] : [copyButton, signInButton]}
       </div>
       <p role="status" className="not-empty:mt-2">

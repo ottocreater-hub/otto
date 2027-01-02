@@ -12,8 +12,23 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { createPassword, resetPassword } from "@/lib/auth/actions";
-import { initialFormState } from "@/lib/auth/form-state";
+import { initialFormState, type FormState } from "@/lib/auth/form-state";
 import { PASSWORD_MIN_LENGTH } from "@otto/shared/schemas";
+
+/**
+ * Sem internet, a chamada da action falha no navegador (`TypeError` do fetch) e a tela virava o erro genérico. Aqui vira
+ * um aviso no próprio formulário. O resto, inclusive o `redirect` (que chega como erro), segue adiante.
+ */
+function noticeLostConnection(action: typeof resetPassword): typeof resetPassword {
+  return async (previous, formData): Promise<FormState> => {
+    try {
+      return await action(previous, formData);
+    } catch (error) {
+      if (error instanceof TypeError) return { status: "error", code: "network" };
+      throw error;
+    }
+  };
+}
 
 /**
  * Senha nova (link do e-mail) e, com `create`, a primeira senha de quem entra com o Google. `account` é o id
@@ -46,7 +61,7 @@ export function PasswordForm({ account, create = false }: { account: string; cre
   const tAuth = useTranslations("auth.fields");
   const fieldError = useFieldErrorText();
   const [state, formAction, isPending] = useActionState(
-    create ? createPassword : resetPassword,
+    noticeLostConnection(create ? createPassword : resetPassword),
     initialFormState,
   );
   const errors = state.fieldErrors ?? {};

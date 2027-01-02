@@ -178,7 +178,8 @@
       "reset_email_failed": "No pudimos enviar el correo. Inténtalo de nuevo en un momento.",
       "reset_unavailable": "La recuperación de contraseña por correo todavía no está disponible.",
       "reset_link_invalid": "Este enlace para restablecer la contraseña no es válido o caducó. Solicita uno nuevo.",
-      "same_password": "Elige una contraseña que no hayas usado antes.",
+      "same_password": "Esa ya es la contraseña de tu cuenta. Para cambiarla, elige otra.",
+      "network": "Falló la conexión y no sabemos si la contraseña se guardó. Revisa tu internet e inténtalo de nuevo.",
       "account_changed": "Entraste con otra cuenta en este navegador. No se cambió ninguna contraseña. <link>Ir a Otto</link>",
       "generic": "Algo salió mal. Inténtalo de nuevo.",
       "confirm_link_invalid": "Este enlace de confirmación no es válido o caducó. Intenta entrar con tu contraseña."

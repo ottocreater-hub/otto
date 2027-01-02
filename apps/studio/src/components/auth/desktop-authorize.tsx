@@ -20,10 +20,13 @@ const CODE_LIFETIME_MS = 55_000;
 export function DesktopAuthorize({
   state,
   challenge,
+  account,
   email,
 }: {
   state: string;
   challenge: string;
+  /** Id da conta do `email`: a action não cria código se a sessão já for de outra. */
+  account: string;
   email: string;
 }) {
   const t = useTranslations("auth.desktop");
@@ -58,6 +61,7 @@ export function DesktopAuthorize({
     <>
       <input type="hidden" name="state" value={state} />
       <input type="hidden" name="code_challenge" value={challenge} />
+      <input type="hidden" name="account" value={account} />
     </>
   );
 
