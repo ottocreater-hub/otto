@@ -149,8 +149,34 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Instalar a versão nova por cima da publicada, com o app fechado e aberto, sem perder dados.
+  # Máquina à parte, para começar sem nenhum Otto instalado. Sem chave nenhuma.
+  windows-upgrade:
+    needs: [check, windows]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows
+          path: ${{ runner.temp }}/new
+      - name: Install over the published version
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: node apps/desktop/scripts/check-windows-upgrade.cjs "$env:RUNNER_TEMP\new\Otto-windows-x64.exe" $env:VERSION
+
   draft:
-    needs: [check, mac, windows]
+    needs: [check, mac, windows, windows-upgrade]
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
