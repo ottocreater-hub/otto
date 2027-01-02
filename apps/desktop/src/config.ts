@@ -7,8 +7,6 @@ export const PRODUCTION_STORAGE_ORIGIN = "https://mrjlgelcwwsdtkzbcohx.supabase.
  * Tem de ser igual ao `appId` de `electron-builder.config.cjs`.
  */
 export const APP_ID = "app.useotto.desktop";
-/** Onde as versões do aplicativo são publicadas. */
-export const RELEASES_REPO = "ottocreater-hub/otto";
 /** Tela em que o aplicativo entra. Sem sessão, o próprio site leva ao login. */
 export const START_PATH = "/today";
 

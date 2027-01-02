@@ -7,7 +7,6 @@ import {
   Menu,
   type MessageBoxOptions,
   nativeTheme,
-  net,
   screen,
   session,
   shell,
@@ -46,7 +45,6 @@ import {
 } from "./sign-in";
 import { COLORS, statusPage } from "./status-page";
 import { frameOptions, themeFrom, themeWatchScript } from "./theme";
-import { assetName, downloadUrl, findNewerVersion } from "./update";
 import { MIN_SIZE, restoreWindowState } from "./window-state";
 
 /** Quanto esperar o site responder antes de mostrar a tela de sem internet. */
@@ -574,29 +572,14 @@ function restrictPermissions() {
   current.setDevicePermissionHandler(() => false);
 }
 
-async function checkForUpdate() {
-  const arch = app.runningUnderARM64Translation ? "arm64" : process.arch;
-  const asset = assetName(process.platform, arch);
-  if (!asset) return;
-  const version = await findNewerVersion(app.getVersion(), (url, init) => net.fetch(url, init));
-  if (!version || !mainWindow) return;
-  const t = STRINGS[locale];
-  const { response } = await showBox(mainWindow, {
-    type: "info",
-    message: t.updateTitle,
-    detail: t.updateBody.replace("{version}", version).replace("{current}", app.getVersion()),
-    buttons: [t.download, t.later],
-    defaultId: 0,
-    cancelId: 1,
-  });
-  if (response === 0) void shell.openExternal(downloadUrl(asset));
-}
-
 function start() {
   if (process.platform === "win32") app.setAppUserModelId(APP_ID);
   app.on("web-contents-created", (_event, contents) => hardenContents(contents));
-  // O site usa isto só para mostrar "Entrar pelo navegador"; não é prova de segurança.
-  app.userAgentFallback = `${app.userAgentFallback} OttoDesktop/${app.getVersion()}`;
+  // O site usa isto para mostrar "Entrar pelo navegador" e o aviso de versão nova; não é prova de
+  // segurança. O processador vai à parte porque todo Mac se diz "Intel" no user agent, e o Intel
+  // rodando traduzido num chip Apple conta como Apple.
+  const arch = app.runningUnderARM64Translation ? "arm64" : process.arch;
+  app.userAgentFallback = `${app.userAgentFallback} OttoDesktop/${app.getVersion()} OttoArch/${arch}`;
   // Antes do `ready`, senão o Mac perde o link que abriu o aplicativo. Fechado, ele não tem pedido
   // em andamento: o código não é usado, e o Otto abre e avisa.
   app.on("open-url", (event, url) => {
@@ -628,7 +611,6 @@ function start() {
     app.on("activate", () => {
       if (!mainWindow) createWindow();
     });
-    if (app.isPackaged) setTimeout(() => void checkForUpdate(), 5000);
   });
 }
 

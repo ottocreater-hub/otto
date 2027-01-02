@@ -2,6 +2,14 @@
 
 App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta é a mesma do site.
 
+## O que muda na 0.4.0
+
+- **Aviso de versão nova.** Sai a caixa do sistema. Das próximas vezes, o aviso aparece dentro do Otto, depois de entrar na conta.
+- **Idioma.** O menu e as telas do app voltam a acompanhar o idioma escolhido no Otto.
+- **Ícone novo.**
+
+Antes de instalar por cima da versão anterior, salve o que estiver escrevendo e feche o Otto. No Mac, arraste para Aplicativos e substitua.
+
 ## Como o app funciona
 
 - **Janela.** No Mac, sem a barra de título: os três botões ficam sobre a página. No Windows, a barra comum do sistema, com o menu.
@@ -22,7 +30,7 @@ App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta 
 
 ## Avisos
 
-- **Sem atualização automática.** Quando sair versão nova, o app avisa e abre o download.
+- **Sem atualização automática.** Quando sair versão nova, o Otto avisa na tela, com o botão de baixar. Quem instala é você.
 - **Sem assinatura, o sistema avisa na primeira vez.** No Mac: tente abrir, depois Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim. No Windows: Mais informações > Executar assim mesmo.
 
 ## Ainda não testado
@@ -30,7 +38,8 @@ App do Otto para Mac e Windows. Ele abre o Otto em uma janela própria: a conta 
 - Windows em um computador de verdade, inclusive a janela, o menu e os atalhos (o teste automático só instala, abre e fecha).
 - Mac com processador Intel.
 - Assinatura da Apple e da Microsoft e a notarização.
-- O aviso de versão nova.
+- O aviso de versão nova numa atualização de verdade (só dá para ver quando sair a versão depois desta).
+- Instalar por cima no Windows com a janela do instalador na tela (o teste automático instala em silêncio).
 - O aviso do computador no Windows. No Mac, foi testado só com um app de teste, sem atualizar por cima de outra versão.
 - Baixar anexos do armazenamento de produção.
 - A pergunta de mudanças não salvas no Windows e quando o computador é desligado.

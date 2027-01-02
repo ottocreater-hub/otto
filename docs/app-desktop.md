@@ -81,6 +81,19 @@ Quando a página segura a saída (`beforeunload`), o Electron cancela calado: fe
 
 O app usa o idioma do site, guardado no cookie `otto_locale` (`pt-BR`, `es` ou `en`), o único que ele lê, sempre pelo nome. Se o cookie não existe na abertura, o app grava o idioma do computador; um valor que já existe não é sobrescrito. A cada página carregada ele relê o cookie, e o menu e as telas do app acompanham a troca feita no site.
 
+## Versão nova
+
+Desde a 0.4.0 o app não consulta o GitHub nem mostra caixa: quem avisa é o site, com um card na tela, depois de entrar na conta. O app só se anuncia no user agent:
+
+- `OttoDesktop/<versão>`
+- `OttoArch/arm64` ou `OttoArch/x64`, porque todo Mac se diz "Intel" no user agent. O app Intel rodando traduzido num chip ARM (`app.runningUnderARM64Translation`) anuncia `arm64`. Isso vale também no Windows em ARM, para o qual não há arquivo próprio.
+
+O user agent é só aparência (qualquer navegador pode imitar) e nunca libera dado nem ação. O botão de baixar é um link comum em janela nova: o app o abre no navegador do computador. O site não escolhe nada que o app baixe ou execute, e não há ponte entre os dois.
+
+- **Quem usa a 0.3.0 ou anterior** continua vendo a caixa do sistema, que o site não consegue desligar.
+- **Ordem:** o site com o aviso vai ao ar **antes** da versão do app. Ao contrário, quem instalasse ficaria sem aviso nenhum.
+- **Voltar atrás:** marcar a versão anterior como **latest** no GitHub. Quem já instalou não volta sozinho.
+
 ## Arquivo de sim ou não
 
 `signed-in.json`, na pasta de dados do app, guarda só `true` ou `false`: havia uma conta aberta na última tela vista. Vira `true` em `/today`, `/board`, `/calendar`, `/cards`, `/connect`, `/series`, `/numbers` e `/welcome`, e `false` em `/login`, `/signup` e `/forgot-password`. Serve apenas para escolher o desenho das telas "abrindo" e "sem internet" do próprio app, com ou sem barra lateral. Não diz nada sobre a conta.
@@ -103,8 +116,10 @@ No Windows o app usa o nome `app.useotto.desktop` (o `appId`), que liga o aviso 
 
 1. Suba a versão em `apps/desktop/package.json` e atualize `apps/desktop/release-notes.md` (principalmente o que não foi testado). Passe pelo PR normal até a `main`.
 2. Crie a tag `app-vX.Y.Z` (igual à versão do `package.json`) no commit da `main`. **Só a tag cria versão.** Rodar o workflow `release-desktop` manualmente na `main` é um ensaio: monta Mac e Windows e guarda os arquivos por 7 dias na própria execução, sem criar release.
-3. A esteira confere tag, versão e se o commit está na `main`, monta Mac e Windows, instala e abre no Windows, gera `SHA256SUMS`, atesta a origem dos arquivos e cria um **rascunho** (atestado e rascunho só na rodada por tag).
-4. Quem tira do rascunho é o Fernando, depois da aprovação da Helena e da Beatriz.
+3. A esteira confere tag, versão e se o commit está na `main`, monta Mac e Windows, instala e abre no Windows, instala por cima da versão publicada, gera `SHA256SUMS`, atesta a origem dos arquivos e cria um **rascunho** (atestado e rascunho só na rodada por tag).
+4. Quem tira do rascunho é o Fernando, depois da aprovação da Helena e da Beatriz, e com o site que a versão precisa já no ar.
+
+**Instalar por cima** (`apps/desktop/scripts/check-windows-upgrade.cjs`, só na máquina da esteira): baixa o instalador publicado, confere a soma, instala e grava um cookie persistente por uma página local. Depois instala a versão nova por cima, uma vez com o app fechado e outra com ele aberto, e confere a versão, o `OttoArch` e o cookie. O instalador roda com `/S`: o aviso de que o Otto está aberto se responde sozinho e o programa é encerrado pelo sistema, sem a pergunta de texto não salvo. O teste não cobre o que a pessoa vê nessa hora nem os avisos do Windows. Rodada manual feita depois de publicar a própria versão só testa a reinstalação, e avisa.
 
 A página de download usa `https://github.com/ottocreater-hub/otto/releases/latest/download/<arquivo>`, com estes nomes fixos:
 
@@ -153,12 +168,12 @@ codesign --verify --deep --strict --verbose=2 Otto.app
 npx @electron/fuses read --app Otto.app
 ```
 
-### Limites conhecidos da 0.3.0
+### Limites conhecidos da 0.4.0
 
 - **Cookies sem criptografia extra** (`enableCookieEncryption` desligado): a sessão fica na pasta do usuário, protegida só pelas permissões do sistema. Ligar exige assinatura estável.
-- **Sem atualização automática.** O app avisa quando há versão nova e abre o download. Correção séria do Electron pede versão nova. O Electron 45 deixa de receber correções em **27/04/2027**.
+- **Sem atualização automática.** O site avisa quando há versão nova; baixar e instalar é com a pessoa. Na tela de entrada não há aviso. Correção séria do Electron pede versão nova. O Electron 45 deixa de receber correções em **27/04/2027**.
 - **Porta de depuração.** O app montado descarta `--remote-debugging-port` e `--remote-debugging-pipe` na partida, porque a porta abre sem senha e entrega até o cookie da sessão. É reforço, não barreira: quem já consegue iniciar programas na conta da pessoa tem outros caminhos, e as fuses não cobrem essas opções.
-- **Pendências para depois da 0.3.0:**
+- **Pendências:**
   - alerta de segurança no `plist` 3.1.0, dependência de montagem do electron-builder, que não vai dentro do app (corrigido no 5.0.1; `pnpm audit --prod` em `apps/desktop` não acusa nada). `tar`, `minimatch` e `semver` têm versão fixada em `apps/desktop/pnpm-workspace.yaml`;
   - downloads do mesmo site;
   - link `https` aberto no navegador sem clique da pessoa.

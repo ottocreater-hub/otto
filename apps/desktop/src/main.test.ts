@@ -16,8 +16,8 @@ const fake = vi.hoisted(() => {
       on(name: string, listener: Listener) {
         listeners.set(name, [...(listeners.get(name) ?? []), listener]);
       },
-      emit(name: string, event: unknown) {
-        for (const listener of listeners.get(name) ?? []) listener(event);
+      emit(name: string, ...args: unknown[]) {
+        for (const listener of listeners.get(name) ?? []) listener(...args);
       },
       setWindowOpenHandler(handler: WindowOpen) {
         contents.windowOpen = handler;
@@ -78,6 +78,7 @@ const fake = vi.hoisted(() => {
       getPreferredSystemLanguages: () => ["pt-BR"],
       // Pasta que não existe: nada é lido nem gravado.
       getPath: () => "/nonexistent/otto-test",
+      runningUnderARM64Translation: false,
       focus: () => {},
       quit: () => {},
       setAppUserModelId: (id: string) =>
@@ -90,7 +91,6 @@ const fake = vi.hoisted(() => {
       showMessageBoxSync: vi.fn((..._args: unknown[]) => 0),
     },
     nativeTheme: { shouldUseDarkColors: false, themeSource: "system" },
-    net: { fetch: vi.fn() },
     screen: { getPrimaryDisplay: () => display, getAllDisplays: () => [display] },
     session: {
       defaultSession: {
@@ -99,7 +99,12 @@ const fake = vi.hoisted(() => {
         ),
         clearStorageData: vi.fn(() => Promise.resolve()),
         clearCache: vi.fn(() => Promise.resolve()),
-        cookies: { get: () => Promise.resolve([]), set: () => Promise.resolve() },
+        cookies: {
+          get: vi.fn((_filter: { name: string }): Promise<{ value: string }[]> =>
+            Promise.resolve([]),
+          ),
+          set: () => Promise.resolve(),
+        },
         setPermissionRequestHandler: (handler: Request) => (permissions.request = handler),
         setPermissionCheckHandler: (handler: typeof permissions.check) =>
           (permissions.check = handler),
@@ -176,6 +181,16 @@ describe("⌘+clique e botão do meio (janela nova)", () => {
     expect(clickWithCommand("https://example.com/x")).toEqual({ action: "deny" });
     expect(openExternal).toHaveBeenCalledExactlyOnceWith("https://example.com/x");
     expect(loaded()).toEqual([`${ORIGIN}/board`]);
+  });
+});
+
+describe("botão Baixar do aviso de versão nova (link em janela nova, do site)", () => {
+  it("abre no navegador, sem o app baixar nada", () => {
+    const url = "https://github.com/ottocreater-hub/otto/releases/latest/download/Otto-mac-x64.dmg";
+    expect(clickWithCommand(url)).toEqual({ action: "deny" });
+    expect(openExternal).toHaveBeenCalledExactlyOnceWith(url);
+    expect(contents.downloadURL).not.toHaveBeenCalled();
+    expect(loaded()).toEqual([]);
   });
 });
 
@@ -437,5 +452,62 @@ describe("nome do app no Windows", () => {
   it("não é chamado no Mac, onde a função não existe", async () => {
     await start("darwin");
     expect(fake.appUserModelIds).toEqual([]);
+  });
+});
+
+/** Sobe o `main.ts` de novo, do zero, com o Electron falso como o teste o deixou. */
+async function restart() {
+  fake.windows.length = 0;
+  vi.resetModules();
+  await import("./main");
+  await vi.advanceTimersByTimeAsync(0);
+}
+
+describe("o que o app anuncia ao site no user agent", () => {
+  const arch = process.arch;
+  const { app } = fake.electron;
+  afterAll(() => {
+    Object.defineProperty(process, "arch", { value: arch });
+    app.runningUnderARM64Translation = false;
+  });
+
+  it.each([
+    ["chip Apple", "arm64", false, "arm64"],
+    ["Intel", "x64", false, "x64"],
+    ["versão Intel traduzida num chip ARM", "x64", true, "arm64"],
+  ])("%s", async (_name, processArch, translated, announced) => {
+    Object.defineProperty(process, "arch", { value: processArch });
+    app.runningUnderARM64Translation = translated;
+    app.userAgentFallback = "Mozilla/5.0";
+    await restart();
+    expect(app.userAgentFallback).toBe(`Mozilla/5.0 OttoDesktop/0.0.0 OttoArch/${announced}`);
+  });
+});
+
+describe("idioma escolhido no site", () => {
+  const { get } = fake.electron.session.defaultSession.cookies;
+  afterAll(() => get.mockImplementation(() => Promise.resolve([])));
+
+  /** O título da pergunta de texto não salvo, na janela que acabou de subir. */
+  function dialogLanguage() {
+    const ask = fake.electron.dialog.showMessageBoxSync;
+    ask.mockClear();
+    fake.windows[0]!.webContents.emit("will-prevent-unload", { preventDefault: () => {} });
+    return (ask.mock.calls[0]![1] as { message: string }).message;
+  }
+
+  it("vem do cookie `otto_locale`, na abertura e a cada página", async () => {
+    let chosen = "es";
+    // Qualquer outro cookie diz inglês: só o certo pode decidir.
+    get.mockImplementation(({ name }) =>
+      Promise.resolve([{ value: name === "otto_locale" ? chosen : "en" }]),
+    );
+    await restart();
+    expect(dialogLanguage()).toBe(STRINGS.es.unsavedTitle);
+
+    chosen = "pt-BR";
+    fake.windows[0]!.webContents.emit("did-navigate", {}, `${ORIGIN}/today`);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(dialogLanguage()).toBe(STRINGS["pt-BR"].unsavedTitle);
   });
 });
